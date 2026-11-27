@@ -18,8 +18,8 @@ from sqlalchemy import (
     create_engine,
     event,
     func,
+    inspect,
     or_,
-    select,
 )
 
 from accountable.rules import CONTACT_STATUSES, STAGE_CHANGE, STAGES, USER_ACTIVITY_TYPES
@@ -124,6 +124,6 @@ def drop_tables(engine: Engine) -> None:
     metadata.drop_all(engine)
 
 
-def is_empty(engine: Engine) -> bool:
-    with engine.connect() as conn:
-        return conn.execute(select(organizations.c.id).limit(1)).first() is None
+def is_new(engine: Engine) -> bool:
+    """True until the tables have been created. Deleting every record doesn't make it new."""
+    return not inspect(engine).has_table(organizations.name)

@@ -14,8 +14,11 @@ def engine(tmp_path):
     return engine
 
 
-def test_new_database_is_empty(engine):
-    assert db.is_empty(engine)
+def test_database_is_new_until_tables_exist(tmp_path):
+    engine = db.make_engine(tmp_path / "fresh.db")
+    assert db.is_new(engine)
+    db.create_tables(engine)
+    assert not db.is_new(engine)
 
 
 def test_foreign_keys_are_enforced(engine):
