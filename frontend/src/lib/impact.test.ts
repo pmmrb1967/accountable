@@ -15,8 +15,13 @@ describe("organizationImpactText (R30)", () => {
 describe("contactImpactText (R31, concern 5)", () => {
   it("counts activities, those also on deals, and kept deals", () => {
     expect(contactImpactText({ activities: 3, activities_on_deals: 2, deals: 1 })).toEqual([
-      "3 activities will be deleted, 2 of them also on deals.",
+      "3 activities will be deleted, including 2 shown on deals.",
       "Their 1 deal will be kept, with no main contact.",
+    ]);
+  });
+  it("says when the one activity is shown on a deal", () => {
+    expect(contactImpactText({ activities: 1, activities_on_deals: 1, deals: 0 })).toEqual([
+      "1 activity will be deleted, including 1 shown on a deal.",
     ]);
   });
   it("handles none", () => {

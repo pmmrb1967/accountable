@@ -569,7 +569,9 @@ tr.is-late .close-date {
   font-weight: 600;
 }
 
-.field .req {
+/* Required marker drawn in CSS so it stays out of the field's accessible name. */
+.field label.required::after {
+  content: "*";
   color: var(--raspberry-text);
   margin-left: 2px;
 }
@@ -1067,4 +1069,11 @@ tr.is-late .close-date {
 
 .load-error {
   color: var(--raspberry-text);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
 }

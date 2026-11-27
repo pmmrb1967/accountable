@@ -18,7 +18,8 @@ export function contactImpactText(i: ContactImpact): string[] {
   if (i.activities === 0 && i.deals === 0) return ["They have no activities or deals."];
   const lines: string[] = [];
   if (i.activities) {
-    const onDeals = i.activities_on_deals ? `, ${i.activities_on_deals} of them also on deals` : "";
+    const k = i.activities_on_deals;
+    const onDeals = k ? `, including ${k} shown on ${k === 1 ? "a deal" : "deals"}` : "";
     lines.push(`${activities(i.activities)} will be deleted${onDeals}.`);
   }
   if (i.deals) lines.push(`Their ${plural(i.deals, "deal")} will be kept, with no main contact.`);

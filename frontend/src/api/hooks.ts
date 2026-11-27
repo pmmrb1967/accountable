@@ -63,7 +63,13 @@ export const useDeleteImpact = <K extends ImpactKind>(kind: K, id: number | null
 
 function useChange<V, R>(fn: (vars: V) => Promise<R>) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: fn, onSettled: () => qc.invalidateQueries() });
+  return useMutation({
+    mutationFn: fn,
+    // Refresh in the background: the form can close as soon as the save succeeds.
+    onSettled: () => {
+      void qc.invalidateQueries();
+    },
+  });
 }
 
 export const useCreateOrganization = () =>

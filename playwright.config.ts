@@ -15,7 +15,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  timeout: 30_000,
+  // Generous: Vite compiles pages on first load, which is slow on some machines.
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
     channel: "chrome",
