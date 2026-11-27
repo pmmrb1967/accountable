@@ -1,6 +1,31 @@
-The project has not yet started.
+# Status
+
+The MVP is built from `docs/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
+
+## How to run it
+
+You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 by itself.
+
+```
+npm install        # installs the frontend and the backend (runs uv sync)
+npm run dev        # starts the API and the web app
+```
+
+Open http://localhost:5173. The first start creates `data/accountable.db` and fills it with the sample data.
+
+- `npm run seed` wipes the database and fills it with fresh sample data, dated around today.
+- `npm test` runs the frontend unit tests (Vitest), the backend tests (pytest) and the end-to-end tests (Playwright, in the installed Google Chrome). The tests use their own database and ports, so they never touch your data.
+- If port 5173 or 8000 is already taken, set `ACCOUNTABLE_WEB_PORT` or `ACCOUNTABLE_API_PORT`, for example `ACCOUNTABLE_WEB_PORT=5300 npm run dev` (on Windows PowerShell: `$env:ACCOUNTABLE_WEB_PORT=5300; npm run dev`).
+- `ACCOUNTABLE_DB` points the app at another database file.
+
+## Log
 
 - 2026-11-26: Clarified `docs/intent.md` (delete behaviour, stage probabilities, activity links, close dates on Won/Lost, late deals, required fields, dashboard range, organization timeline).
 - 2026-11-27: Wrote `docs/spec.md` (requirements R1–R57, design, and 13 concerns, all answers agreed).
 - 2026-11-27: Made three mockups of the dashboard and pipeline in `docs/mockups/` (A Steady, B Stage band, C Night desk), with screenshots. Mockup B (Stage band) chosen and recorded in `docs/spec.md`.
 - 2026-11-27: Wrote `docs/plan.md` (files that change, eleven phases, risks, proof). No code yet.
+- 2026-11-27: Built phases 0–9: scaffold, data model and rules, CRUD API, dashboard API, sample data, frontend foundation, tables and forms, record pages and activities, pipeline board, dashboard.
+
+## Ideas for later
+
+(Add ideas here while using the app.)

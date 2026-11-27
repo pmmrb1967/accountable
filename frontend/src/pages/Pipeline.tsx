@@ -273,7 +273,7 @@ export function Pipeline() {
         </div>
         <DragOverlay>
           {active ? (
-            <article className={`card overlay-card${active.is_late ? " late" : ""}`}>
+            <article className={`card overlay-card${active.is_late ? " late" : ""}`} aria-hidden>
               <CardBody deal={active} />
             </article>
           ) : null}

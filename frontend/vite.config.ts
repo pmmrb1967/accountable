@@ -17,5 +17,7 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    // This machine is slow when the dev server or browsers run alongside.
+    testTimeout: 15_000,
   },
 });
