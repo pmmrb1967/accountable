@@ -1,0 +1,23 @@
+{
+  "name": "accountable",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "postinstall": "uv sync",
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run --directory backend python -m accountable.serve",
+    "dev:web": "npm run dev -w frontend",
+    "seed": "uv run --directory backend python -m accountable.seed --reset",
+    "test": "npm run test:unit && npm run test:api && npm run test:e2e",
+    "test:unit": "npm run test -w frontend",
+    "test:api": "uv run pytest -q",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0"
+  }
+}
