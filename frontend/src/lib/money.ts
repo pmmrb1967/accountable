@@ -6,7 +6,9 @@ export function formatMoney(value: number): string {
 }
 
 function trim(n: number, digits: number): string {
-  return n.toFixed(digits).replace(/\.?0+$/, "");
+  const s = n.toFixed(digits);
+  // Drop zeros after the decimal point only: "1.50" → "1.5", but "100" stays.
+  return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
 }
 
 /** "$1.2M USD", "$68.5K USD": short form for charts and summary figures. */

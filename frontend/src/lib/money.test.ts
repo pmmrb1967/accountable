@@ -25,4 +25,9 @@ describe("formatMoneyCompact", () => {
   it("leaves small amounts whole", () => {
     expect(formatMoneyCompact(950)).toBe("$950 USD");
   });
+  it("keeps the zeros of round amounts", () => {
+    expect(formatMoneyCompact(100_000)).toBe("$100K USD");
+    expect(formatMoneyCompact(10_000)).toBe("$10K USD");
+    expect(formatMoneyCompact(20_000_000)).toBe("$20M USD");
+  });
 });
