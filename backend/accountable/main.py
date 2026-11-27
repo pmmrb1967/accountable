@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from accountable import config, db
-from accountable.routers import activities, contacts, deals, organizations
+from accountable.routers import activities, contacts, dashboard, deals, organizations
 
 
 def create_app(db_path: Path | None = None, seed_if_empty: bool = True) -> FastAPI:
@@ -18,7 +18,7 @@ def create_app(db_path: Path | None = None, seed_if_empty: bool = True) -> FastA
     def health() -> dict:
         return {"status": "ok"}
 
-    for module in (organizations, contacts, deals, activities):
+    for module in (organizations, contacts, deals, activities, dashboard):
         app.include_router(module.router)
     return app
 
