@@ -1,18 +1,17 @@
-import { StrictMode, useEffect, useState } from "react";
+import "@fontsource/instrument-sans/400.css";
+import "@fontsource/instrument-sans/500.css";
+import "@fontsource/instrument-sans/600.css";
+import "@fontsource/instrument-sans/700.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "./styles/global.css";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-
-function Placeholder() {
-  const [status, setStatus] = useState("…");
-  useEffect(() => {
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then((d) => setStatus(d.status));
-  }, []);
-  return <h1>Accountable API: {status}</h1>;
-}
+import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Placeholder />
+    <App />
   </StrictMode>,
 );

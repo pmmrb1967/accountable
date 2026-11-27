@@ -24,7 +24,8 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "uv run --directory backend python -m accountable.serve",
+      command:
+        "uv run --directory backend python -m accountable.seed --reset && uv run --directory backend python -m accountable.serve",
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       env,
       reuseExistingServer: false,
