@@ -238,7 +238,7 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 
 **Routes:** `/` Dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`. Unknown routes show a plain "Page not found" with a link to the dashboard.
 
-**Shell:** a left sidebar (Midnight background, Sea Mist text) with the Accountable wordmark and the five sections, active one marked with a Sea Green pill. The main area has the page title and the page's main action (Add…) at top right, on the `#F0F4F5` background with white rounded panels.
+**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a white rounded holder (active tab Midnight with white text), and the page's main action (Add…) as a Sea Green pill button at top right. Pages sit on the `#F0F4F5` background in white panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
 
 **Shared components:**
 - `DataTable`: TanStack Table with search box, sortable headings, row actions menu (Edit, Delete), empty state, used by all three tables.
@@ -253,16 +253,21 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 
 ### Look and feel
 
-- **Type:** Instrument Sans for headings and body; Instrument Serif for the dashboard greeting line only; JetBrains Mono for money, percentages, counts and dates in tables.
-- **Surfaces:** page `#F0F4F5`, white panels and cards, 12px radius, soft shadow, no outlines, no single-edge borders, no gradient fills beyond at most a subtle one under the line chart.
+- **Type:** Instrument Sans for headings and body; Instrument Serif for the display headline on the dashboard ("Open pipeline, $567K USD") and page titles; JetBrains Mono for money, percentages, counts and dates in tables.
+- **Surfaces:** page `#F0F4F5`, white panels (20px radius) and cards (14px radius), soft shadow, no outlines, no single-edge borders, no gradient fills beyond at most a subtle one under the line chart.
 - **Ink:** Midnight `#073B4C` for text, at lower opacity for secondary text.
-- **Stage colors:** New Cerulean `#118AB2`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Midnight `#073B4C`, Won Sea Green `#06D6A0`, Lost Midnight at 35%. Tags use a light tint of the color with darkened text so small text stays readable (Sea Green and Marigold are darkened for text).
+- **Stage colors:** New Cerulean `#118AB2`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Midnight `#073B4C`, Won Sea Green `#06D6A0`, Lost Midnight at 35%. Tags use a light tint of the color with darkened text so small text stays readable (Sea Green and Marigold are darkened for text). On solid stage blocks, New and Negotiation take white text, the others Midnight.
 - **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green.
 - **Alert:** Raspberry `#EF476F` only for late deals, overdue follow-ups and delete buttons.
-- **Primary buttons:** Sea Green with Midnight text. Secondary: white with Midnight text.
-- **Charts:** line chart in Sea Green, bar chart in Cerulean, funnel in stage colors; light gridlines, Mono axis labels, tooltips with money and counts.
+- **Primary buttons:** Sea Green pills with Midnight text. Secondary: white pills with Midnight text.
+- **Dashboard layout (mockup B):** a hero panel with the open pipeline headline, then expected revenue, won this month and overdue follow-ups figures, then the stage band: one block per open stage, as wide as its share of open value, showing value, count and expected revenue. Below it the revenue line chart and deals-won bar chart side by side, then the stepped funnel beside the follow-ups, then recent activity across the full width in two columns.
+- **Pipeline layout (mockup B):** board totals beside the serif title; each column headed by a solid block in its stage color showing count, value and expected revenue; cards with a probability bar in the stage color; late cards with a Raspberry outline and "Late" tag; Add deal at the foot of each column.
+- **Charts:** line chart in Midnight with Sea Green points, bar chart in Sea Green with the current month in Midnight, funnel as stepped bars in stage colors; light gridlines, Mono axis labels, tooltips with money and counts.
 - **Tone:** short plain labels ("Add deal", "Log activity", "Mark done"), no exclamation marks, no jargon. Dates as "27 Nov 2026"; times as "14:30".
-- **Mockups:** three dashboard and pipeline mockups go in `docs/mockups/`; the chosen one and the reasons are recorded here.
+- **Mockups:** three directions in `docs/mockups/`, each with a dashboard and a pipeline screenshot beside the HTML. They share the same sample figures (`shared.js`). The mockups load fonts from Google Fonts for convenience; the app bundles them (concern 1). **Mockup B, Stage band, was chosen on 2026-11-27** and is the reference for the build's layout and styling.
+  - **A, Steady** (`a-steady.html`): dark Midnight sidebar, four summary tiles, line chart beside a horizontal-bar funnel, then deals won, follow-ups and recent activity in three panels. Board columns are grey lanes with a stage dot and white cards.
+  - **B, Stage band** (`b-stage-band.html`): no sidebar, pill tabs across the top. The dashboard opens with a large Instrument Serif headline and a band showing each open stage's share of the pipeline, then the charts, a stepped funnel and follow-ups. Board column headers are solid stage-colour blocks, and cards have a probability bar and a Raspberry outline when late.
+  - **C, Night desk** (`c-night-desk.html`): narrow icon rail. The dashboard opens with a Midnight panel holding expected revenue and the revenue line chart, followed by deals won, a tapered funnel and follow-ups. Board columns are tinted in their stage colour, and late cards have a pale Raspberry fill.
 
 ### Testing
 
