@@ -20,9 +20,12 @@ const schema = z.object({
   close_date: optionalDate,
 });
 
-export type DealFormValues = Omit<DealInput, "probability"> & {
+export type DealFormValues = Omit<DealInput, "probability" | "close_date"> & {
   /** null unless typed by hand in this edit, so the server applies the stage rules (R33, concern 7). */
   probability: number | null;
+  /** Left out when editing and the user didn't change it, so moving to Won or Lost
+   * sets today (R34) while a date the user set is kept. */
+  close_date?: string | null;
 };
 
 interface Props {
@@ -39,6 +42,8 @@ interface Props {
 export function DealForm({ initial, defaultStage = "new", organizations, contacts, onSubmit, onCancel }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const probabilityTyped = useRef(false);
+  // Set by any edit to the close date, even one that ends on the date it started with.
+  const closeDateTyped = useRef(false);
   const stage = initial?.stage ?? defaultStage;
   const {
     register,
@@ -62,7 +67,13 @@ export function DealForm({ initial, defaultStage = "new", organizations, contact
   const submit = handleSubmit(async (values) => {
     setServerError(null);
     try {
-      await onSubmit({ ...values, probability: probabilityTyped.current ? values.probability : null });
+      const { close_date, ...rest } = values;
+      const sendCloseDate = !initial || closeDateTyped.current;
+      await onSubmit({
+        ...rest,
+        ...(sendCloseDate ? { close_date } : {}),
+        probability: probabilityTyped.current ? values.probability : null,
+      });
     } catch (e) {
       setServerError((e as Error).message);
     }
@@ -117,7 +128,15 @@ export function DealForm({ initial, defaultStage = "new", organizations, contact
         label="Close date"
         hint="Expected close date while open; set to the day it's won or lost."
       >
-        <input id="deal-close" type="date" {...register("close_date")} />
+        <input
+          id="deal-close"
+          type="date"
+          {...register("close_date", {
+            onChange: () => {
+              closeDateTyped.current = true;
+            },
+          })}
+        />
       </Field>
       <Field id="deal-org" label="Organization">
         <Controller

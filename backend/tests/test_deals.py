@@ -19,6 +19,26 @@ def test_create_with_hand_set_probability(api):
     assert api.deal(stage="proposal", probability=60)["probability"] == 60
 
 
+def test_create_as_won_or_lost_with_no_close_date_sets_today(api):
+    assert api.deal(stage="won")["close_date"] == "2026-11-27"
+    assert api.deal(stage="lost")["close_date"] == "2026-11-27"
+
+
+def test_create_as_won_keeps_a_given_close_date(api):
+    assert api.deal(stage="won", close_date="2026-10-03")["close_date"] == "2026-10-03"
+
+
+def test_create_open_deal_with_no_close_date_keeps_none(api):
+    assert api.deal(stage="proposal")["close_date"] is None
+
+
+def test_deal_created_as_won_counts_on_the_dashboard(api):
+    api.deal(stage="won", value=4000)
+    tiles = api.get("/api/dashboard")["tiles"]
+    assert tiles["won_this_month_value"] == 4000
+    assert tiles["won_this_month_count"] == 1
+
+
 def test_new_deal_goes_to_top_of_its_column(api):
     a = api.deal(stage="qualified")
     b = api.deal(stage="qualified")
@@ -55,11 +75,17 @@ def test_patch_to_won_sets_close_date_today(api):
     assert api.patch(f"/api/deals/{d['id']}", {"stage": "won"})["close_date"] == "2026-11-27"
 
 
-def test_form_save_to_won_with_unchanged_close_date_sets_today(api):
-    # The deal form sends every field, including the close date it was opened with.
+def test_patch_to_won_with_close_date_keeps_that_date(api):
     d = api.deal(stage="negotiation", close_date="2027-01-10")
-    body = {"stage": "won", "close_date": "2027-01-10", "name": d["name"]}
-    assert api.patch(f"/api/deals/{d['id']}", body)["close_date"] == "2026-11-27"
+    body = {"stage": "won", "close_date": "2026-11-20"}
+    assert api.patch(f"/api/deals/{d['id']}", body)["close_date"] == "2026-11-20"
+
+
+def test_patch_to_won_keeps_a_close_date_sent_equal_to_the_stored_one(api):
+    # The form only sends the close date when the user set it, so it wins even unchanged.
+    d = api.deal(stage="negotiation", close_date="2026-11-20")
+    body = {"stage": "won", "close_date": "2026-11-20"}
+    assert api.patch(f"/api/deals/{d['id']}", body)["close_date"] == "2026-11-20"
 
 
 def test_form_save_to_lost_with_no_close_date_sets_today(api):

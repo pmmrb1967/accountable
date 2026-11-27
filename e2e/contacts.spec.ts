@@ -55,3 +55,10 @@ test("deleting a contact deletes their activities and keeps their deals (R31)", 
   await page.getByRole("searchbox", { name: "Search deals" }).fill("Online store rebuild");
   await expect(page.getByRole("row", { name: /Online store rebuild/ })).toContainText("None");
 });
+
+test("an unknown status in the address shows every contact", async ({ page }) => {
+  await page.goto("/contacts?status=nonsense");
+  await expect(page.getByRole("heading", { name: "Contacts" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("row")).not.toHaveCount(1);
+});

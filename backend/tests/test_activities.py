@@ -61,3 +61,18 @@ def test_occurred_at_defaults_to_now(api, client):
     resp = client.post("/api/activities", json=body)
     assert resp.status_code == 201
     assert resp.json()["occurred_at"]
+
+
+def test_long_description_is_saved(api):
+    c = api.contact()
+    text = "Long call notes. " * 50
+    a = api.activity(contact_id=c["id"], description=text)
+    assert a["description"] == text.strip()
+    edited = api.patch(f"/api/activities/{a['id']}", {"description": text + "More."})
+    assert edited["description"].endswith("More.")
+
+
+def test_empty_description_is_rejected(api):
+    c = api.contact()
+    resp = api.c.post("/api/activities", json={"type": "note", "contact_id": c["id"], "description": "  "})
+    assert resp.status_code == 422

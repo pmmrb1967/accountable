@@ -239,7 +239,13 @@ function FollowUps({ data }: { data: DashboardData }) {
                     aria-label={`Mark done: ${a.description}`}
                     title="Mark done"
                     onClick={() =>
-                      update.mutate({ id: a.id, done: true }, { onSuccess: () => toast.success("Follow-up marked done") })
+                      update.mutate(
+                        { id: a.id, done: true },
+                        {
+                          onSuccess: () => toast.success("Follow-up marked done"),
+                          onError: (e) => toast.error(`Couldn't mark the follow-up done: ${e.message}`),
+                        },
+                      )
                     }
                   >
                     <Check size={13} strokeWidth={3} aria-hidden />

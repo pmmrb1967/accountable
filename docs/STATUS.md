@@ -28,6 +28,9 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 - 2026-11-27: Phase 10: full test run green (58 unit, 105 API, 27 end-to-end). `npm test` now works while `npm run dev` is open.
 - 2026-11-27: Whole-branch review. Fixed: saving a deal as Won or Lost from the edit form kept the old close date, so the win never reached the dashboard; and a card dropped on the board jumped back until the server replied. Tests cover both.
 
+- 2026-11-27: Second review (docs/REVIEW.md). Fixed: activity descriptions over 200 characters were refused by the API (now up to 5000, as the form allows); `/contacts?status=` with an unknown status crashed the page (now shows All); the deal form now sends the close date only when the user changed it, so a date they set when marking a deal Won or Lost is kept, and an untouched one becomes today. Tests cover all three (60 unit, 108 API, 28 end-to-end).
+- 2026-11-27: Fixes from the third review. A deal created as Won or Lost (such as with Add deal in the Won column) now takes today as its close date, so it counts on the dashboard. On the board, a second drop made while the first is still saving no longer jumps back, and a failed move puts back only that card. The stage track, Mark done and deleting an activity now say so when the save fails. Re-typing a deal's close date to the same day counts as setting it. Removed the unused `@dnd-kit/sortable` and `@dnd-kit/utilities`, pinned the Playwright MCP server to 0.0.85, and brought `docs/spec.md` and `docs/plan.md` in line with the code (R34, R43, file layout, libraries). Tests: 62 unit, 112 API, 29 end-to-end.
+
 ## Ideas for later
 
 (Add ideas here while using the app.)

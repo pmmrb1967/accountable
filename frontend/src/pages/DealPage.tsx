@@ -61,7 +61,10 @@ export function DealPage() {
                   !current &&
                   update.mutate(
                     { id: deal.id, stage: s.key },
-                    { onSuccess: () => toast.success(`Moved to ${stageLabel(s.key)}`) },
+                    {
+                      onSuccess: () => toast.success(`Moved to ${stageLabel(s.key)}`),
+                      onError: (e) => toast.error(`Couldn't move to ${stageLabel(s.key)}: ${e.message}`),
+                    },
                   )
                 }
               >

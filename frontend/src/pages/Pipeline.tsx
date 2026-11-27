@@ -23,7 +23,7 @@ import type { Deal, Stage } from "../api/types";
 import { LateTag, LoadError, Loading } from "../components/bits";
 import { DealEditor } from "../components/Editors";
 import { formatDate, todayISO } from "../lib/dates";
-import { type Board, boardTotals, buildBoard, columnTotals, moveOnBoard, neighbours } from "../lib/deals";
+import { type Board, boardTotals, buildBoard, columnTotals, moveOnBoard, neighbours, putBack } from "../lib/deals";
 import { formatMoney, formatMoneyCompact } from "../lib/money";
 import { STAGES, type StageInfo, isOpen, stageLabel } from "../lib/stages";
 
@@ -163,12 +163,16 @@ export function Pipeline() {
   const [addingTo, setAddingTo] = useState<Stage | null>(null);
   const today = todayISO();
 
-  // Follow the server's data when it changes, but not in the middle of a drag. Ending a
-  // drag alone must not rebuild the board, or the card would jump back until the
-  // server replies (R40).
+  // Follow the server's data when it changes, but not in the middle of a drag or while a
+  // move is still saving. Ending a drag alone must not rebuild the board, and nor must
+  // data fetched after one move but before the next one saved, or a card would jump
+  // back until the server replies (R40).
   const synced = useRef<typeof data>(undefined);
+  const latest = useRef<typeof data>(undefined);
+  const saving = useRef(0);
+  latest.current = data;
   useEffect(() => {
-    if (data && activeId === null && data !== synced.current) {
+    if (data && activeId === null && saving.current === 0 && data !== synced.current) {
       synced.current = data;
       setBoard(buildBoard(data));
     }
@@ -208,9 +212,11 @@ export function Pipeline() {
     const { stage, index } = dropTarget(over.id, id, rect.top + rect.height / 2);
     const before = board;
     const original = Object.values(before).flat().find((d) => d.id === id)!;
-    if (original.stage === stage && before[stage].findIndex((d) => d.id === id) === index) return;
+    const originalIndex = before[original.stage].findIndex((d) => d.id === id);
+    if (original.stage === stage && originalIndex === index) return;
     const after = moveOnBoard(before, id, stage, index, today);
     setBoard(after);
+    saving.current += 1;
     // A promise per move, so each move gets its own message even when several are in flight.
     move
       .mutateAsync({ id, stage, ...neighbours(after[stage], id) })
@@ -218,8 +224,15 @@ export function Pipeline() {
         if (original.stage !== stage) toast.success(`${original.name} moved to ${stageLabel(stage)}`);
       })
       .catch((e: Error) => {
-        setBoard(before);
+        // Put back only this card, so another move still saving stays where it was dropped.
+        setBoard((b) => (b ? putBack(b, original, originalIndex) : b));
         toast.error(`Couldn't move ${original.name}: ${e.message}`);
+      })
+      .finally(() => {
+        saving.current -= 1;
+        // Data already here may predate this move; the refetch every save starts
+        // brings the board up to date.
+        if (saving.current === 0) synced.current = latest.current;
       });
   };
 

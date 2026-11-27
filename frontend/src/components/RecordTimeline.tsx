@@ -52,7 +52,13 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
         onEdit={setEditing}
         onDelete={setDeleting}
         onMarkDone={(a) =>
-          update.mutate({ id: a.id, done: true }, { onSuccess: () => toast.success("Follow-up marked done") })
+          update.mutate(
+            { id: a.id, done: true },
+            {
+              onSuccess: () => toast.success("Follow-up marked done"),
+              onError: (e) => toast.error(`Couldn't mark the follow-up done: ${e.message}`),
+            },
+          )
         }
       />
       <SidePanel
@@ -94,7 +100,11 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
         onConfirm={() => {
           const target = deleting;
           setDeleting(null);
-          if (target) remove.mutate(target.id, { onSuccess: () => toast.success("Activity deleted") });
+          if (target)
+            remove.mutate(target.id, {
+              onSuccess: () => toast.success("Activity deleted"),
+              onError: (e) => toast.error(`Couldn't delete the activity: ${e.message}`),
+            });
         }}
       />
     </section>

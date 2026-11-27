@@ -17,6 +17,7 @@ Everything is new except the docs and `.gitignore`.
 | `.python-version` | `3.12`, so uv installs and uses 3.12 even where 3.13 is the system Python |
 | `.gitignore` | add `data/*.db`, `data/*.db-*` |
 | `data/.gitkeep` | keeps the database folder in git |
+| `.mcp.json` | Playwright MCP server, pinned version, so a coding agent can drive the app in a browser for the walk-through and reviews (dev only) |
 
 ### Backend (`backend/`)
 
@@ -42,22 +43,23 @@ Everything is new except the docs and `.gitignore`.
 
 | File | Purpose |
 | --- | --- |
-| `frontend/package.json` | React, React DOM, React Router, TanStack Query, TanStack Table, Recharts, `@dnd-kit/core`, `@dnd-kit/sortable`, React Hook Form, Zod, `@hookform/resolvers`, Radix Dialog / Dropdown Menu / Popover, cmdk (combobox), Lucide, date-fns, Sonner, the three `@fontsource` fonts; dev: Vite, TypeScript, Vitest, Testing Library, jsdom |
+| `frontend/package.json` | React, React DOM, React Router, TanStack Query, TanStack Table, Recharts, `@dnd-kit/core`, React Hook Form, Zod, `@hookform/resolvers`, Radix Dialog / Dropdown Menu / Popover, cmdk (combobox), Lucide, date-fns, Sonner, the three `@fontsource` fonts; dev: Vite, TypeScript, Vitest, Testing Library, jsdom |
 | `frontend/vite.config.ts` | React plugin, `/api` proxy to the API port, ports from `ACCOUNTABLE_WEB_PORT` / `ACCOUNTABLE_API_PORT`, Vitest config |
 | `frontend/tsconfig.json`, `frontend/index.html` | standard |
 | `frontend/src/main.tsx` | fonts, global styles, QueryClient, router, Toaster |
-| `frontend/src/styles/tokens.css`, `global.css` | brand colors, surfaces, radii, type scale from mockup B |
+| `frontend/src/styles/global.css` | brand colors and surfaces as CSS variables, radii, type scale from mockup B |
 | `frontend/src/lib/money.ts`, `dates.ts`, `stages.ts`, `deals.ts` | formatting, stage colors and probabilities, `isLate`, `expectedRevenue`, board totals |
 | `frontend/src/api/client.ts`, `types.ts`, `hooks.ts` | typed fetch, TanStack Query hooks and mutations with invalidation; sends `today` |
 | `frontend/src/components/AppShell.tsx` | top bar, pill tabs, Add button slot |
 | `frontend/src/components/DataTable.tsx` | search, sort, row actions, empty state (R13–R16, R20) |
 | `frontend/src/components/SidePanel.tsx`, `ConfirmDialog.tsx`, `Combobox.tsx` | shared UI |
-| `frontend/src/components/Money.tsx`, `StageTag.tsx`, `StatusTag.tsx`, `LateTag.tsx` | small display pieces |
+| `frontend/src/components/bits.tsx` | small display pieces: `Money`, `StageTag`, `StatusTag`, `LateTag`, loading and error states |
+| `frontend/src/components/Editors.tsx`, `DeleteDialogs.tsx`, `RecordTimeline.tsx` | add/edit side panels, delete dialogs with impact text, timeline panel with log, edit, delete and mark done |
 | `frontend/src/components/Timeline.tsx`, `ActivityForm.tsx` | R25–R29 |
 | `frontend/src/components/forms/OrganizationForm.tsx`, `ContactForm.tsx`, `DealForm.tsx` | add and edit forms with Zod validation |
-| `frontend/src/pages/Dashboard.tsx` + `dashboard/StageBand.tsx`, `RevenueChart.tsx`, `WonChart.tsx`, `Funnel.tsx`, `FollowUps.tsx`, `RecentActivity.tsx` | R43–R49 |
+| `frontend/src/pages/Dashboard.tsx` | R43–R49: hero and stage band, revenue and deals-won charts, funnel, follow-ups, recent activity, as components in one file |
 | `frontend/src/pages/Organizations.tsx`, `OrganizationPage.tsx`, `Contacts.tsx`, `ContactPage.tsx`, `Deals.tsx`, `DealPage.tsx` | tables and record pages |
-| `frontend/src/pages/Pipeline.tsx` + `pipeline/Column.tsx`, `DealCard.tsx` | R37–R42 |
+| `frontend/src/pages/Pipeline.tsx` | R37–R42: board, columns and cards, as components in one file |
 | `frontend/src/pages/NotFound.tsx` | unknown routes |
 | `frontend/src/**/*.test.ts(x)` | see Proof |
 

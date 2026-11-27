@@ -120,6 +120,71 @@ describe("DealForm", () => {
     );
   });
 
+  it("leaves out an unchanged close date when editing, so Won sets today (R34)", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const deal = {
+      name: "D",
+      value: 1000,
+      stage: "negotiation",
+      probability: 75,
+      close_date: "2027-01-10",
+      organization_id: null,
+      contact_id: null,
+    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
+    await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("close_date");
+  });
+
+  it("sends a close date the user changed when editing", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const deal = {
+      name: "D",
+      value: 1000,
+      stage: "negotiation",
+      probability: 75,
+      close_date: "2027-01-10",
+      organization_id: null,
+      contact_id: null,
+    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
+    await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+    const close = screen.getByLabelText(/Close date/);
+    await user.clear(close);
+    await user.type(close, "2026-11-20");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "won", close_date: "2026-11-20" })),
+    );
+  });
+
+  it("sends a close date re-typed to the same day when editing", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const deal = {
+      name: "D",
+      value: 1000,
+      stage: "negotiation",
+      probability: 75,
+      close_date: "2026-11-20",
+      organization_id: null,
+      contact_id: null,
+    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
+    await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+    const close = screen.getByLabelText(/Close date/);
+    await user.clear(close);
+    await user.type(close, "2026-11-20");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "won", close_date: "2026-11-20" })),
+    );
+  });
+
   it("rejects a negative value", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();

@@ -116,7 +116,7 @@ export type DealInput = {
   contact_id: number | null;
   stage: Stage;
   probability?: number | null;
-  close_date: string | null;
+  close_date?: string | null;
 };
 export type ActivityInput = {
   type: UserActivityType;

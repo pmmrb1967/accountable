@@ -49,6 +49,10 @@ def create_deal(body: DealIn, conn: Connection = q.Conn, today: date = q.Today):
     data = body.model_dump()
     if data["probability"] is None:
         data["probability"] = rules.STAGE_PROBABILITY[data["stage"]]
+    if data["stage"] in rules.CLOSED_STAGES and data["close_date"] is None:
+        # Created as Won or Lost: it closed today unless a date is given (R34), so a
+        # win reaches the dashboard, which counts wins by close date (R44).
+        data["close_date"] = today
     data["position"] = q.top_position(conn, data["stage"])
     new_id = conn.execute(insert(deals).values(**data)).inserted_primary_key[0]
     return q.get_deal(conn, new_id, today)
@@ -70,9 +74,10 @@ def update_deal(deal_id: int, body: DealPatch, conn: Connection = q.Conn, today:
         stage_changes = _change_stage(conn, deal, data.pop("stage"), today, data.pop("probability", None))
         if "stage" in stage_changes:
             stage_changes["position"] = q.top_position(conn, stage_changes["stage"])
-            # A close date typed in the same edit wins over today's date. The form sends
-            # every field, so only a date that differs from the stored one was typed.
-            if "close_date" in data and data["close_date"] != deal["close_date"]:
+            # A close date given in the same edit wins over today's date (the form only
+            # sends it when the user changed it). An empty one doesn't stop Won or Lost
+            # setting today (R34).
+            if data.get("close_date") is not None:
                 stage_changes.pop("close_date", None)
             elif "close_date" in stage_changes:
                 data.pop("close_date", None)

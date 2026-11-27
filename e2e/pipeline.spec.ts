@@ -120,6 +120,21 @@ test("a deal added in a column starts at that stage (R41)", async ({ page }) => 
   await expect(card(page, "Depot expansion")).toContainText("75%");
 });
 
+test("a deal added in the Won column closes today and counts on the dashboard (R34, R43)", async ({ page }) => {
+  await openSection(page, "Dashboard");
+  const wonBefore = money(await page.getByTestId("tile-won").innerText());
+  await openSection(page, "Pipeline");
+  await page.getByRole("button", { name: "Add deal in Won" }).click();
+  const panel = page.getByRole("dialog", { name: "Add deal" });
+  await panel.getByLabel("Name", { exact: true }).fill("Walk-in renewal");
+  await panel.getByLabel("Value (USD)").fill("7000");
+  await panel.getByRole("button", { name: "Add deal" }).click();
+  await expect(panel).toBeHidden();
+  await expect(card(page, "Walk-in renewal")).not.toContainText("—");
+  await openSection(page, "Dashboard");
+  await expect.poll(async () => money(await page.getByTestId("tile-won").innerText())).toBe(wonBefore + 7000);
+});
+
 test("late deals stand out on their card", async ({ page }) => {
   await expect(card(page, "Booking portal")).toHaveClass(/late/);
   await expect(card(page, "Booking portal").getByText("Late")).toBeVisible();

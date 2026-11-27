@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Deal } from "../api/types";
-import { boardTotals, buildBoard, columnTotals, expectedRevenue, isLate, moveOnBoard, neighbours } from "./deals";
+import { boardTotals, buildBoard, columnTotals, expectedRevenue, isLate, moveOnBoard, neighbours, putBack } from "./deals";
 
 const today = "2026-11-27";
 
@@ -97,5 +97,20 @@ describe("neighbours", () => {
     expect(neighbours(board.new, 2)).toEqual({ before_id: 1, after_id: 3 });
     expect(neighbours(board.new, 1)).toEqual({ before_id: null, after_id: 2 });
     expect(neighbours(board.new, 3)).toEqual({ before_id: 2, after_id: null });
+  });
+});
+
+describe("putBack", () => {
+  it("returns a failed card to its old place and keeps other moves", () => {
+    const board = buildBoard([deal(1, "new", 100), deal(2, "new", 200), deal(3, "proposal", 300)]);
+    const original = board.new[0];
+    // Card 1 moved to Won, then card 3 moved to New, both still saving.
+    let now = moveOnBoard(board, 1, "won", 0, today);
+    now = moveOnBoard(now, 3, "new", 1, today);
+    const after = putBack(now, original, 0);
+    expect(after.new.map((d) => d.id)).toEqual([1, 2, 3]);
+    expect(after.won).toEqual([]);
+    expect(after.new[0]).toEqual(original);
+    expect(after.proposal).toEqual([]);
   });
 });

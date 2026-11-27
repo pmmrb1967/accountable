@@ -80,7 +80,7 @@ Requirement IDs (R1, R2…) are referenced by the plan and tests.
 ### Deal rules
 
 - **R33** When a deal's stage changes, its probability becomes the new stage's usual probability, unless the same edit also sets the probability (concern 7).
-- **R34** When a deal moves to Won or Lost, its close date becomes today. It can be edited after.
+- **R34** When a deal moves to Won or Lost, its close date becomes today. It can be edited after. A deal created as Won or Lost (such as with Add deal in the Won column) takes today as its close date unless one is given, so it counts on the dashboard.
 - **R35** A deal is late when its stage is not Won or Lost and its close date is before today.
 - **R36** Expected revenue of a deal = value × probability ÷ 100, rounded to whole dollars.
 
@@ -95,7 +95,7 @@ Requirement IDs (R1, R2…) are referenced by the plan and tests.
 
 ### Dashboard
 
-- **R43** Summary tiles: Open pipeline (total value of open deals, with count), Expected revenue (sum over open deals), Won this month (revenue and count), and Follow-ups overdue (count, in Raspberry when above zero).
+- **R43** Summary tiles: Open pipeline (total value of open deals, with count, and how many are running late), Expected revenue (sum over open deals), Won this month (revenue and count), and Follow-ups overdue (count, in Raspberry when above zero, with how many are due today).
 - **R44** Line chart: revenue won per month for the last 12 months, including the current month, by close date of Won deals. Months with nothing show as zero.
 - **R45** Bar chart: number of deals won per month over the same 12 months.
 - **R46** Pipeline visual: a funnel of value reaching each stage, New to Won (concern 3), with each stage's value and count, in stage colors.
@@ -174,7 +174,7 @@ Cross-platform: scripts call `uv`, `vite` and `playwright` directly, with no she
 | Server data and caching | TanStack Query |
 | Tables (search, sort) | TanStack Table |
 | Charts | Recharts |
-| Drag and drop | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) |
+| Drag and drop | dnd-kit (`@dnd-kit/core`: draggable cards, a droppable per column; the drop place comes from the card's position over the column) |
 | Forms and validation | React Hook Form + Zod |
 | Dialogs, side panels, menus | Radix UI primitives |
 | Icons | Lucide |
@@ -224,7 +224,7 @@ JSON over `/api`. Requests that depend on "today" take `?today=YYYY-MM-DD` from 
 | `POST`, `GET`, `PATCH`, `DELETE /api/contacts/{id}` | as above; GET includes organization, deals, timeline |
 | `GET /api/contacts/{id}/delete-impact` | activities to delete (and how many are also on deals), deals to unlink |
 | `GET /api/deals` | list with organization, contact, `is_late`, `expected_revenue` |
-| `POST /api/deals` | create; probability defaults from stage; position at top of stage |
+| `POST /api/deals` | create; probability defaults from stage; close date today when created Won or Lost without one; position at top of stage |
 | `GET`, `PATCH`, `DELETE /api/deals/{id}` | GET includes timeline; PATCH applies stage rules when stage changes |
 | `GET /api/deals/{id}/delete-impact` | activities to delete |
 | `POST /api/deals/{id}/move` | body `{ stage, before_id, after_id }`; sets stage (with rules) and position in one transaction; returns the deal |
@@ -245,7 +245,7 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 - `SidePanel`: Radix Dialog sliding from the right, holding the add and edit forms.
 - `ConfirmDialog`: names the record and lists the effects from `delete-impact`; the confirm button is Raspberry and says "Delete".
 - `Timeline`: vertical list with type icons (note, call, email, stage change), follow-up chip, Mark done, edit and delete for user entries.
-- `Money`: formats `$12,500 USD` or compact `$1.2M USD` in JetBrains Mono, tabular figures.
+- `Money` (in `bits.tsx` with the tags): formats `$12,500 USD` or compact `$1.2M USD` in JetBrains Mono, tabular figures.
 - `StageTag`, `StatusTag`, `LateTag`: small rounded tags in the colors below.
 - Selects for organization and contact are searchable comboboxes.
 

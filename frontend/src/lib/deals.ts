@@ -70,3 +70,15 @@ export function neighbours(column: Deal[], dealId: number): { before_id: number 
     after_id: i >= 0 && i < column.length - 1 ? column[i + 1].id : null,
   };
 }
+
+/** The board with one card put back where it was before a move that failed, leaving
+ * every other card as it is now, so a later move still in flight isn't undone (R40). */
+export function putBack(board: Board, original: Deal, index: number): Board {
+  const next = Object.fromEntries(
+    Object.entries(board).map(([k, list]) => [k, list.filter((d) => d.id !== original.id)]),
+  ) as Board;
+  const column = [...next[original.stage]];
+  column.splice(Math.max(0, Math.min(index, column.length)), 0, original);
+  next[original.stage] = column;
+  return next;
+}

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
+Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
 UserActivityType = Literal["note", "call", "email"]
@@ -134,7 +135,7 @@ class ActivityIn(Strict):
     type: UserActivityType
     contact_id: int | None = None
     deal_id: int | None = None
-    description: Name
+    description: Description
     occurred_at: datetime | None = None
     follow_up_date: date | None = None
     done: bool = False
@@ -142,7 +143,7 @@ class ActivityIn(Strict):
 
 class ActivityPatch(Strict):
     type: UserActivityType | None = None
-    description: Name | None = None
+    description: Description | None = None
     occurred_at: datetime | None = None
     follow_up_date: date | None = None
     done: bool | None = None

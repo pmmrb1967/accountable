@@ -48,7 +48,9 @@ const columns: ColumnDef<Contact>[] = [
 export function Contacts() {
   const { data, error, isPending } = useContacts();
   const [params, setParams] = useSearchParams();
-  const status = (params.get("status") as ContactStatus | null) ?? null;
+  // An unknown status in the address shows everyone, as All does.
+  const asked = params.get("status");
+  const status = STATUSES.some((s) => s.key === asked) ? (asked as ContactStatus) : null;
   const [editing, setEditing] = useState<Contact | null>(null);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Target | null>(null);
