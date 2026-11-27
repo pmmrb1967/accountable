@@ -25,6 +25,8 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 - 2026-11-27: Made three mockups of the dashboard and pipeline in `docs/mockups/` (A Steady, B Stage band, C Night desk), with screenshots. Mockup B (Stage band) chosen and recorded in `docs/spec.md`.
 - 2026-11-27: Wrote `docs/plan.md` (files that change, eleven phases, risks, proof). No code yet.
 - 2026-11-27: Built phases 0–9: scaffold, data model and rules, CRUD API, dashboard API, sample data, frontend foundation, tables and forms, record pages and activities, pipeline board, dashboard.
+- 2026-11-27: Phase 10: full test run green (58 unit, 105 API, 27 end-to-end). `npm test` now works while `npm run dev` is open.
+- 2026-11-27: Whole-branch review. Fixed: saving a deal as Won or Lost from the edit form kept the old close date, so the win never reached the dashboard; and a card dropped on the board jumped back until the server replied. Tests cover both.
 
 ## Ideas for later
 

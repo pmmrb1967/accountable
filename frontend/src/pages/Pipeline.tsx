@@ -15,7 +15,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { Plus } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useDeals, useMoveDeal } from "../api/hooks";
@@ -163,9 +163,15 @@ export function Pipeline() {
   const [addingTo, setAddingTo] = useState<Stage | null>(null);
   const today = todayISO();
 
-  // Follow the server's data, except in the middle of a drag.
+  // Follow the server's data when it changes, but not in the middle of a drag. Ending a
+  // drag alone must not rebuild the board, or the card would jump back until the
+  // server replies (R40).
+  const synced = useRef<typeof data>(undefined);
   useEffect(() => {
-    if (data && activeId === null) setBoard(buildBoard(data));
+    if (data && activeId === null && data !== synced.current) {
+      synced.current = data;
+      setBoard(buildBoard(data));
+    }
   }, [data, activeId]);
 
   const sensors = useSensors(
@@ -205,18 +211,16 @@ export function Pipeline() {
     if (original.stage === stage && before[stage].findIndex((d) => d.id === id) === index) return;
     const after = moveOnBoard(before, id, stage, index, today);
     setBoard(after);
-    move.mutate(
-      { id, stage, ...neighbours(after[stage], id) },
-      {
-        onSuccess: () => {
-          if (original.stage !== stage) toast.success(`${original.name} moved to ${stageLabel(stage)}`);
-        },
-        onError: (e) => {
-          setBoard(before);
-          toast.error(`Couldn't move ${original.name}: ${e.message}`);
-        },
-      },
-    );
+    // A promise per move, so each move gets its own message even when several are in flight.
+    move
+      .mutateAsync({ id, stage, ...neighbours(after[stage], id) })
+      .then(() => {
+        if (original.stage !== stage) toast.success(`${original.name} moved to ${stageLabel(stage)}`);
+      })
+      .catch((e: Error) => {
+        setBoard(before);
+        toast.error(`Couldn't move ${original.name}: ${e.message}`);
+      });
   };
 
   return (
@@ -271,7 +275,9 @@ export function Pipeline() {
             />
           ))}
         </div>
-        <DragOverlay>
+        {/* No drop animation: the card is already in its new place when it is dropped,
+            and an animation towards that place could leave the copy stuck on top. */}
+        <DragOverlay dropAnimation={null}>
           {active ? (
             <article className={`card overlay-card${active.is_late ? " late" : ""}`} aria-hidden>
               <CardBody deal={active} />

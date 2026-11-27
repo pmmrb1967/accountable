@@ -55,6 +55,18 @@ def test_patch_to_won_sets_close_date_today(api):
     assert api.patch(f"/api/deals/{d['id']}", {"stage": "won"})["close_date"] == "2026-11-27"
 
 
+def test_form_save_to_won_with_unchanged_close_date_sets_today(api):
+    # The deal form sends every field, including the close date it was opened with.
+    d = api.deal(stage="negotiation", close_date="2027-01-10")
+    body = {"stage": "won", "close_date": "2027-01-10", "name": d["name"]}
+    assert api.patch(f"/api/deals/{d['id']}", body)["close_date"] == "2026-11-27"
+
+
+def test_form_save_to_lost_with_no_close_date_sets_today(api):
+    d = api.deal(stage="proposal")
+    assert api.patch(f"/api/deals/{d['id']}", {"stage": "lost", "close_date": None})["close_date"] == "2026-11-27"
+
+
 def test_patch_without_stage_change_logs_nothing(api):
     d = api.deal()
     api.patch(f"/api/deals/{d['id']}", {"name": "Renamed", "stage": "new"})

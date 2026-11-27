@@ -11,7 +11,7 @@ const order = (page: Page, stage: string) =>
 const money = (text: string) => Number(text.replace(/[^0-9]/g, ""));
 
 /** Drag a card with the mouse and drop it above or below another card. */
-async function drag(page: Page, source: Locator, target: Locator, where: "above" | "below") {
+async function drag(page: Page, source: Locator, target: Locator, where: "above" | "below", wait = true) {
   // Bring both cards into view, as a person would, away from the auto-scroll edges.
   const a = (await source.boundingBox())!;
   const b = (await target.boundingBox())!;
@@ -26,7 +26,7 @@ async function drag(page: Page, source: Locator, target: Locator, where: "above"
   const t2 = (await target.boundingBox())!;
   const y2 = where === "above" ? t2.y + 4 : t2.y + t2.height - 4;
   await page.mouse.move(t2.x + t2.width / 2, y2, { steps: 10 });
-  const saved = page.waitForResponse((r) => r.url().includes("/move") && r.request().method() === "POST");
+  const saved = wait ? page.waitForResponse((r) => r.url().includes("/move") && r.request().method() === "POST") : null;
   await page.mouse.up();
   await saved;
 }
@@ -129,4 +129,42 @@ test("late deals stand out on their card", async ({ page }) => {
 test("clicking a card opens the deal", async ({ page }) => {
   await card(page, "Patient analytics").click({ position: { x: 20, y: 60 } });
   await expect(page.getByRole("heading", { level: 1, name: "Patient analytics" })).toBeVisible();
+});
+
+test("the board changes the moment a card is dropped, before the server replies (R40)", async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/api/deals/*/move*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const countBefore = await page.getByTestId("value-new").innerText();
+
+  await drag(page, card(page, "Clinic expansion pilot"), card(page, "Driver app"), "below", false);
+
+  // The server hasn't replied yet.
+  await expect(column(page, "qualified").locator("article.card", { hasText: "Clinic expansion pilot" })).toBeVisible();
+  await expect(page.getByTestId("value-new")).not.toHaveText(countBefore);
+  await page.waitForTimeout(1500);
+  await expect(column(page, "qualified").locator("article.card", { hasText: "Clinic expansion pilot" })).toBeVisible();
+
+  const saved = page.waitForResponse((r) => r.url().includes("/move"));
+  release();
+  await saved;
+  await expect(column(page, "qualified").locator("article.card", { hasText: "Clinic expansion pilot" })).toBeVisible();
+});
+
+test("a move the server refuses puts the card back and says so", async ({ page, consoleProblems }) => {
+  await page.route("**/api/deals/*/move*", (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Database is busy" }) }),
+  );
+  await drag(page, card(page, "POS rollout"), card(page, "ERP pilot"), "above");
+
+  await expect(page.getByText("Couldn't move POS rollout: Database is busy")).toBeVisible();
+  await expect(column(page, "new").locator("article.card", { hasText: "POS rollout" })).toBeVisible();
+  await expect(column(page, "qualified").locator("article.card", { hasText: "POS rollout" })).toHaveCount(0);
+
+  // The browser reports the refused request itself; that one is expected here.
+  const expected = (p: string) => p.includes("status of 500");
+  consoleProblems.splice(0, consoleProblems.length, ...consoleProblems.filter((p) => !expected(p)));
 });

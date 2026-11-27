@@ -70,9 +70,12 @@ def update_deal(deal_id: int, body: DealPatch, conn: Connection = q.Conn, today:
         stage_changes = _change_stage(conn, deal, data.pop("stage"), today, data.pop("probability", None))
         if "stage" in stage_changes:
             stage_changes["position"] = q.top_position(conn, stage_changes["stage"])
-            # A close date typed in the same edit wins over today's date.
-            if "close_date" in data:
+            # A close date typed in the same edit wins over today's date. The form sends
+            # every field, so only a date that differs from the stored one was typed.
+            if "close_date" in data and data["close_date"] != deal["close_date"]:
                 stage_changes.pop("close_date", None)
+            elif "close_date" in stage_changes:
+                data.pop("close_date", None)
         data.update(stage_changes)
     if data:
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**data))
