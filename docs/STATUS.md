@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built from `docs/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
+The MVP is built from `docs/changes/mvp/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
 
 ## How to run it
 
@@ -30,6 +30,7 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 
 - 2026-11-27: Second review (docs/REVIEW.md). Fixed: activity descriptions over 200 characters were refused by the API (now up to 5000, as the form allows); `/contacts?status=` with an unknown status crashed the page (now shows All); the deal form now sends the close date only when the user changed it, so a date they set when marking a deal Won or Lost is kept, and an untouched one becomes today. Tests cover all three (60 unit, 108 API, 28 end-to-end).
 - 2026-11-27: Fixes from the third review. A deal created as Won or Lost (such as with Add deal in the Won column) now takes today as its close date, so it counts on the dashboard. On the board, a second drop made while the first is still saving no longer jumps back, and a failed move puts back only that card. The stage track, Mark done and deleting an activity now say so when the save fails. Re-typing a deal's close date to the same day counts as setting it. Removed the unused `@dnd-kit/sortable` and `@dnd-kit/utilities`, pinned the Playwright MCP server to 0.0.85, and brought `docs/spec.md` and `docs/plan.md` in line with the code (R34, R43, file layout, libraries). Tests: 62 unit, 112 API, 29 end-to-end.
+- 2026-11-28: Reorganized the docs for future changes. `docs/spec.md` now describes the whole product as it is today, including the problem statement, and is the reference. The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`; each later change gets its own `docs/changes/<branch name>/`. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed.
 
 ## Ideas for later
 
