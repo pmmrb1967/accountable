@@ -7,6 +7,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/spec.md`: read this first. What Accountable is and does today, and how it's built. It's the reference for the product.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: how to run it, and what's done so far
+- `docs/STANDARDS.md`: the coding standards; follow them when writing code and tests
 - `docs/REVIEW.md`: the review policy
 
 ## Changes
