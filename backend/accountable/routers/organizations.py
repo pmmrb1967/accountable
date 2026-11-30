@@ -3,11 +3,11 @@
 from datetime import date
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, func, insert, or_, select, update
+from sqlalchemy import Connection, func, or_, select, update
 
 from accountable import queries as q
 from accountable import rules
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, insert_row, organizations
 from accountable.schemas import (
     OrganizationDetail,
     OrganizationIn,
@@ -20,7 +20,9 @@ router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 
 
 def _get(conn: Connection, org_id: int) -> dict:
-    row = conn.execute(select(organizations).where(organizations.c.id == org_id)).first()
+    row = conn.execute(
+        select(organizations).where(organizations.c.id == org_id)
+    ).first()
     if row is None:
         raise q.not_found("Organization")
     return dict(row._mapping)
@@ -62,7 +64,7 @@ def list_organizations(conn: Connection = q.Conn):
 
 @router.post("", response_model=OrganizationOut, status_code=201)
 def create_organization(body: OrganizationIn, conn: Connection = q.Conn):
-    new_id = conn.execute(insert(organizations).values(**body.model_dump())).inserted_primary_key[0]
+    new_id = insert_row(conn, organizations, **body.model_dump())
     return _get(conn, new_id)
 
 
@@ -77,17 +79,24 @@ def get_organization(org_id: int, conn: Connection = q.Conn, today: date = q.Tod
         "deals": q.list_deals(conn, today, deals.c.organization_id == org_id),
         "timeline": q.timeline(
             conn,
-            or_(activities.c.contact_id.in_(contact_ids), activities.c.deal_id.in_(deal_ids)),
+            or_(
+                activities.c.contact_id.in_(contact_ids),
+                activities.c.deal_id.in_(deal_ids),
+            ),
         ),
     }
 
 
 @router.patch("/{org_id}", response_model=OrganizationOut)
-def update_organization(org_id: int, body: OrganizationPatch, conn: Connection = q.Conn):
+def update_organization(
+    org_id: int, body: OrganizationPatch, conn: Connection = q.Conn
+):
     _get(conn, org_id)
     data = q.changes_from(body, required=("name",))
     if data:
-        conn.execute(update(organizations).where(organizations.c.id == org_id).values(**data))
+        conn.execute(
+            update(organizations).where(organizations.c.id == org_id).values(**data)
+        )
     return _get(conn, org_id)
 
 

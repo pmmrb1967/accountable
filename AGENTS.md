@@ -17,4 +17,8 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after its g
 - Read only the current branch's folder. The other folders are history: don't read them or follow them.
 - A change updates `docs/spec.md` in the same branch, so the spec always describes the product as it is.
 
+## Checks
+
+Run `npm run check` before calling a change done; it must pass. It runs formatting, linting, complexity, type checks, the secrets scan and all the tests with coverage. `npm run check:quick` skips the end-to-end tests, for quick feedback while you work, and `npm run format` fixes the formatting. Fix what the checks find; don't weaken a rule or skip a check without asking. A pre-commit hook (lefthook) formats and checks staged files; don't bypass it.
+
 Update `docs/STATUS.md` when you finish a piece of work

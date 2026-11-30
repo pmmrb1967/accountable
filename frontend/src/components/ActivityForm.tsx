@@ -29,6 +29,16 @@ interface Props {
   onCancel: () => void;
 }
 
+function defaultValues(initial: Props["initial"]): z.input<typeof schema> {
+  return {
+    type: initial?.type ?? "note",
+    description: initial?.description ?? "",
+    occurred_at: initial?.occurred_at?.slice(0, 16) ?? localDateTimeInput(),
+    follow_up_date: initial?.follow_up_date ?? "",
+    done: initial?.done ?? false,
+  };
+}
+
 /** Log or edit a note, call or email, with an optional follow-up date (R25). */
 export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -41,13 +51,7 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
     formState: { errors, isSubmitting },
   } = useForm<z.input<typeof schema>, unknown, ActivityValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      type: initial?.type ?? "note",
-      description: initial?.description ?? "",
-      occurred_at: initial?.occurred_at?.slice(0, 16) ?? localDateTimeInput(),
-      follow_up_date: initial?.follow_up_date ?? "",
-      done: initial?.done ?? false,
-    },
+    defaultValues: defaultValues(initial),
   });
   const hasFollowUp = Boolean(watch("follow_up_date"));
   const submit = handleSubmit(async (values) => {
@@ -70,9 +74,18 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
           control={control}
           name="type"
           render={({ field }) => (
-            <div className="type-picker" role="group" aria-labelledby="activity-type">
+            <div
+              className="type-picker"
+              role="group"
+              aria-labelledby="activity-type"
+            >
               {TYPES.map(({ key, label, icon: Icon }) => (
-                <button key={key} type="button" aria-pressed={field.value === key} onClick={() => field.onChange(key)}>
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={field.value === key}
+                  onClick={() => field.onChange(key)}
+                >
                   <Icon size={15} aria-hidden />
                   {label}
                 </button>
@@ -81,15 +94,36 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
           )}
         />
       </div>
-      <Field id="activity-description" label="What happened" required error={errors.description?.message}>
-        <textarea id="activity-description" autoFocus {...register("description")} />
+      <Field
+        id="activity-description"
+        label="What happened"
+        required
+        error={errors.description?.message}
+      >
+        <textarea
+          id="activity-description"
+          data-autofocus
+          {...register("description")}
+        />
       </Field>
       <div className="field-row">
-        <Field id="activity-when" label="When" error={errors.occurred_at?.message}>
-          <input id="activity-when" type="datetime-local" {...register("occurred_at")} />
+        <Field
+          id="activity-when"
+          label="When"
+          error={errors.occurred_at?.message}
+        >
+          <input
+            id="activity-when"
+            type="datetime-local"
+            {...register("occurred_at")}
+          />
         </Field>
         <Field id="activity-follow-up" label="Follow-up date">
-          <input id="activity-follow-up" type="date" {...register("follow_up_date")} />
+          <input
+            id="activity-follow-up"
+            type="date"
+            {...register("follow_up_date")}
+          />
         </Field>
       </div>
       {editing && hasFollowUp && (
@@ -97,7 +131,11 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
           <input type="checkbox" {...register("done")} /> Follow-up done
         </label>
       )}
-      <FormActions submitLabel={editing ? "Save changes" : "Log activity"} busy={isSubmitting} onCancel={onCancel} />
+      <FormActions
+        submitLabel={editing ? "Save changes" : "Log activity"}
+        busy={isSubmitting}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

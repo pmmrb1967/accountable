@@ -28,7 +28,15 @@ export function Field({ id, label, required, error, hint, children }: Props) {
   );
 }
 
-export function FormActions({ submitLabel, busy, onCancel }: { submitLabel: string; busy?: boolean; onCancel: () => void }) {
+export function FormActions({
+  submitLabel,
+  busy,
+  onCancel,
+}: {
+  submitLabel: string;
+  busy?: boolean;
+  onCancel: () => void;
+}) {
   return (
     <div className="form-actions">
       <button type="button" className="btn btn-secondary" onClick={onCancel}>
@@ -42,7 +50,11 @@ export function FormActions({ submitLabel, busy, onCancel }: { submitLabel: stri
 }
 
 /** Required text: trimmed, not empty. */
-export const requiredName = z.string().trim().min(1, "Enter a name").max(200, "Keep it under 200 characters");
+export const requiredName = z
+  .string()
+  .trim()
+  .min(1, "Enter a name")
+  .max(200, "Keep it under 200 characters");
 
 /** Optional text: trimmed, empty becomes null. */
 export const optionalText = z

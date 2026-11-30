@@ -4,7 +4,13 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useDeals } from "../api/hooks";
 import type { Deal } from "../api/types";
-import { LateTag, LoadError, Loading, Money, StageTag } from "../components/bits";
+import {
+  LateTag,
+  LoadError,
+  Loading,
+  Money,
+  StageTag,
+} from "../components/bits";
 import { DataTable } from "../components/DataTable";
 import { DealEditor } from "../components/Editors";
 import { DeleteDeal, type Target } from "../components/DeleteDialogs";
@@ -29,7 +35,9 @@ const columns: ColumnDef<Deal>[] = [
     header: "Organization",
     cell: ({ row }) =>
       row.original.organization_id ? (
-        <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>
+        <Link to={`/organizations/${row.original.organization_id}`}>
+          {row.original.organization_name}
+        </Link>
       ) : (
         <span className="cell-sub">None</span>
       ),
@@ -39,7 +47,9 @@ const columns: ColumnDef<Deal>[] = [
     header: "Main contact",
     cell: ({ row }) =>
       row.original.contact_id ? (
-        <Link to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</Link>
+        <Link to={`/contacts/${row.original.contact_id}`}>
+          {row.original.contact_name}
+        </Link>
       ) : (
         <span className="cell-sub">None</span>
       ),
@@ -49,7 +59,9 @@ const columns: ColumnDef<Deal>[] = [
     accessorFn: (d) => stageLabel(d.stage),
     header: "Stage",
     cell: ({ row }) => <StageTag stage={row.original.stage} />,
-    sortingFn: (a, b) => STAGE_ORDER.indexOf(a.original.stage) - STAGE_ORDER.indexOf(b.original.stage),
+    sortingFn: (a, b) =>
+      STAGE_ORDER.indexOf(a.original.stage) -
+      STAGE_ORDER.indexOf(b.original.stage),
   },
   {
     accessorKey: "value",
@@ -94,10 +106,16 @@ export function Deals() {
         <div>
           <h1 className="page-title">Deals</h1>
           <p className="page-sub">
-            {data ? `${plural(data.length, "deal")}${late ? `, ${late} running late` : ""}` : " "}
+            {data
+              ? `${plural(data.length, "deal")}${late ? `, ${late} running late` : ""}`
+              : " "}
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setAdding(true)}
+        >
           <Plus size={16} aria-hidden />
           Add deal
         </button>
@@ -117,7 +135,11 @@ export function Deals() {
           rowClassName={(d) => (d.is_late ? "is-late" : undefined)}
         />
       )}
-      <DealEditor open={adding || editing !== null} record={editing} onClose={() => (setAdding(false), setEditing(null))} />
+      <DealEditor
+        open={adding || editing !== null}
+        record={editing}
+        onClose={() => (setAdding(false), setEditing(null))}
+      />
       <DeleteDeal target={deleting} onClose={() => setDeleting(null)} />
     </>
   );

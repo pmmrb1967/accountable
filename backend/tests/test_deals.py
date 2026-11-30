@@ -48,7 +48,12 @@ def test_new_deal_goes_to_top_of_its_column(api):
 def test_list_shows_names_and_lateness(api):
     org = api.org(name="Quarry Bank")
     c = api.contact(name="Priya Nair")
-    api.deal(organization_id=org["id"], contact_id=c["id"], stage="proposal", close_date="2026-11-20")
+    api.deal(
+        organization_id=org["id"],
+        contact_id=c["id"],
+        stage="proposal",
+        close_date="2026-11-20",
+    )
     [d] = api.get("/api/deals")
     assert d["organization_name"] == "Quarry Bank"
     assert d["contact_name"] == "Priya Nair"
@@ -72,7 +77,10 @@ def test_patch_with_stage_and_probability_keeps_typed_probability(api):
 
 def test_patch_to_won_sets_close_date_today(api):
     d = api.deal(stage="negotiation", close_date="2027-01-10")
-    assert api.patch(f"/api/deals/{d['id']}", {"stage": "won"})["close_date"] == "2026-11-27"
+    assert (
+        api.patch(f"/api/deals/{d['id']}", {"stage": "won"})["close_date"]
+        == "2026-11-27"
+    )
 
 
 def test_patch_to_won_with_close_date_keeps_that_date(api):
@@ -90,7 +98,12 @@ def test_patch_to_won_keeps_a_close_date_sent_equal_to_the_stored_one(api):
 
 def test_form_save_to_lost_with_no_close_date_sets_today(api):
     d = api.deal(stage="proposal")
-    assert api.patch(f"/api/deals/{d['id']}", {"stage": "lost", "close_date": None})["close_date"] == "2026-11-27"
+    assert (
+        api.patch(f"/api/deals/{d['id']}", {"stage": "lost", "close_date": None})[
+            "close_date"
+        ]
+        == "2026-11-27"
+    )
 
 
 def test_patch_without_stage_change_logs_nothing(api):

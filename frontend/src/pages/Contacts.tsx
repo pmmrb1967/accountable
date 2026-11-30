@@ -28,21 +28,39 @@ const columns: ColumnDef<Contact>[] = [
     accessorFn: (c) => statusInfo(c.status).label,
     header: "Status",
     cell: ({ row }) => <StatusTag status={row.original.status} />,
-    sortingFn: (a, b) => STATUS_ORDER.indexOf(a.original.status) - STATUS_ORDER.indexOf(b.original.status),
+    sortingFn: (a, b) =>
+      STATUS_ORDER.indexOf(a.original.status) -
+      STATUS_ORDER.indexOf(b.original.status),
   },
   {
     accessorKey: "organization_name",
     header: "Organization",
     cell: ({ row }) =>
       row.original.organization_id ? (
-        <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>
+        <Link to={`/organizations/${row.original.organization_id}`}>
+          {row.original.organization_name}
+        </Link>
       ) : (
         <span className="cell-sub">None</span>
       ),
   },
-  { accessorKey: "job_title", header: "Job title", cell: ({ getValue }) => getValue() ?? "" },
-  { accessorKey: "email", header: "Email", cell: ({ getValue }) => getValue() ?? "" },
-  { accessorKey: "phone", header: "Phone", cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? ""}</span> },
+  {
+    accessorKey: "job_title",
+    header: "Job title",
+    cell: ({ getValue }) => getValue() ?? "",
+  },
+  {
+    accessorKey: "email",
+    header: "Email",
+    cell: ({ getValue }) => getValue() ?? "",
+  },
+  {
+    accessorKey: "phone",
+    header: "Phone",
+    cell: ({ getValue }) => (
+      <span className="num">{(getValue() as string) ?? ""}</span>
+    ),
+  },
 ];
 
 export function Contacts() {
@@ -50,7 +68,9 @@ export function Contacts() {
   const [params, setParams] = useSearchParams();
   // An unknown status in the address shows everyone, as All does.
   const asked = params.get("status");
-  const status = STATUSES.some((s) => s.key === asked) ? (asked as ContactStatus) : null;
+  const status = STATUSES.some((s) => s.key === asked)
+    ? (asked as ContactStatus)
+    : null;
   const [editing, setEditing] = useState<Contact | null>(null);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Target | null>(null);
@@ -60,16 +80,32 @@ export function Contacts() {
     for (const x of data ?? []) c[x.status] = (c[x.status] ?? 0) + 1;
     return c;
   }, [data]);
-  const shown = useMemo(() => (data ?? []).filter((c) => !status || c.status === status), [data, status]);
+  const shown = useMemo(
+    () => (data ?? []).filter((c) => !status || c.status === status),
+    [data, status],
+  );
 
   const filter = (
     <div className="segmented" role="group" aria-label="Filter by status">
-      <button type="button" aria-pressed={status === null} onClick={() => setParams({})}>
+      <button
+        type="button"
+        aria-pressed={status === null}
+        onClick={() => setParams({})}
+      >
         All <span className="count">{data?.length ?? 0}</span>
       </button>
       {STATUSES.map((s) => (
-        <button key={s.key} type="button" aria-pressed={status === s.key} onClick={() => setParams({ status: s.key })}>
-          {s.label === "Lead" ? "Leads" : s.label === "Customer" ? "Customers" : s.label}
+        <button
+          key={s.key}
+          type="button"
+          aria-pressed={status === s.key}
+          onClick={() => setParams({ status: s.key })}
+        >
+          {s.label === "Lead"
+            ? "Leads"
+            : s.label === "Customer"
+              ? "Customers"
+              : s.label}
           <span className="count">{counts[s.key] ?? 0}</span>
         </button>
       ))}
@@ -81,9 +117,17 @@ export function Contacts() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Contacts</h1>
-          <p className="page-sub">{data ? `${plural(data.length, "person", "people")} we deal with, from leads to customers` : " "}</p>
+          <p className="page-sub">
+            {data
+              ? `${plural(data.length, "person", "people")} we deal with, from leads to customers`
+              : " "}
+          </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setAdding(true)}
+        >
           <Plus size={16} aria-hidden />
           Add contact
         </button>
@@ -101,7 +145,11 @@ export function Contacts() {
           onEdit={setEditing}
           onDelete={setDeleting}
           toolbar={filter}
-          emptyMessage={status ? `No contacts with the ${statusInfo(status).label} status.` : undefined}
+          emptyMessage={
+            status
+              ? `No contacts with the ${statusInfo(status).label} status.`
+              : undefined
+          }
         />
       )}
       <ContactEditor

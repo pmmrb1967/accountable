@@ -7,13 +7,15 @@ from sqlalchemy import Connection, insert, select, update
 
 from accountable import queries as q
 from accountable import rules
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, insert_row, organizations
 from accountable.schemas import DealDetail, DealIn, DealMove, DealOut, DealPatch
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
 
 
-def _log_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str) -> None:
+def _log_stage_change(
+    conn: Connection, deal_id: int, from_stage: str, to_stage: str
+) -> None:
     """The timeline entry for a change of stage (R29). Linked to the deal only (concern 5)."""
     conn.execute(
         insert(activities).values(
@@ -54,7 +56,7 @@ def create_deal(body: DealIn, conn: Connection = q.Conn, today: date = q.Today):
         # win reaches the dashboard, which counts wins by close date (R44).
         data["close_date"] = today
     data["position"] = q.top_position(conn, data["stage"])
-    new_id = conn.execute(insert(deals).values(**data)).inserted_primary_key[0]
+    new_id = insert_row(conn, deals, **data)
     return q.get_deal(conn, new_id, today)
 
 
@@ -65,13 +67,17 @@ def get_deal(deal_id: int, conn: Connection = q.Conn, today: date = q.Today):
 
 
 @router.patch("/{deal_id}", response_model=DealOut)
-def update_deal(deal_id: int, body: DealPatch, conn: Connection = q.Conn, today: date = q.Today):
+def update_deal(
+    deal_id: int, body: DealPatch, conn: Connection = q.Conn, today: date = q.Today
+):
     deal = q.get_deal(conn, deal_id, today)
     data = q.changes_from(body, required=("name", "value", "stage", "probability"))
     q.ensure_linked(conn, organizations, data.get("organization_id"), "Organization")
     q.ensure_linked(conn, contacts, data.get("contact_id"), "Contact")
     if "stage" in data:
-        stage_changes = _change_stage(conn, deal, data.pop("stage"), today, data.pop("probability", None))
+        stage_changes = _change_stage(
+            conn, deal, data.pop("stage"), today, data.pop("probability", None)
+        )
         if "stage" in stage_changes:
             stage_changes["position"] = q.top_position(conn, stage_changes["stage"])
             # A close date given in the same edit wins over today's date (the form only
@@ -88,7 +94,9 @@ def update_deal(deal_id: int, body: DealPatch, conn: Connection = q.Conn, today:
 
 
 @router.post("/{deal_id}/move", response_model=DealOut)
-def move_deal(deal_id: int, body: DealMove, conn: Connection = q.Conn, today: date = q.Today):
+def move_deal(
+    deal_id: int, body: DealMove, conn: Connection = q.Conn, today: date = q.Today
+):
     """Drop a card on the board: change stage (with its rules) and place it between
     before_id (the card above) and after_id (the card below) in that column."""
     deal = q.get_deal(conn, deal_id, today)
@@ -101,7 +109,9 @@ def move_deal(deal_id: int, body: DealMove, conn: Connection = q.Conn, today: da
         )
     ]
     positions = dict(
-        conn.execute(select(deals.c.id, deals.c.position).where(deals.c.stage == body.stage)).all()
+        conn.execute(
+            select(deals.c.id, deals.c.position).where(deals.c.stage == body.stage)
+        ).all()
     )
     for neighbour in (body.before_id, body.after_id):
         if neighbour is not None and neighbour not in column:
@@ -120,7 +130,9 @@ def move_deal(deal_id: int, body: DealMove, conn: Connection = q.Conn, today: da
     if rules.needs_renumber(prev_pos, next_pos):
         order = column[:index] + [deal_id] + column[index:]
         for pos, card_id in enumerate(order):
-            conn.execute(update(deals).where(deals.c.id == card_id).values(position=float(pos)))
+            conn.execute(
+                update(deals).where(deals.c.id == card_id).values(position=float(pos))
+            )
     else:
         changes["position"] = rules.position_between(prev_pos, next_pos)
     if changes:

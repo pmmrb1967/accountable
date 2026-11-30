@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDue, formatWhen, localDateTimeInput, todayISO } from "./dates";
+import {
+  formatDate,
+  formatDue,
+  formatWhen,
+  localDateTimeInput,
+  todayISO,
+} from "./dates";
 
 describe("todayISO", () => {
   it("uses the local date, not UTC", () => {
@@ -43,6 +49,8 @@ describe("formatDue", () => {
 
 describe("localDateTimeInput", () => {
   it("formats a date for a datetime-local input", () => {
-    expect(localDateTimeInput(new Date(2026, 10, 27, 9, 5))).toBe("2026-11-27T09:05");
+    expect(localDateTimeInput(new Date(2026, 10, 27, 9, 5))).toBe(
+      "2026-11-27T09:05",
+    );
   });
 });

@@ -23,7 +23,15 @@ import type { Deal, Stage } from "../api/types";
 import { LateTag, LoadError, Loading } from "../components/bits";
 import { DealEditor } from "../components/Editors";
 import { formatDate, todayISO } from "../lib/dates";
-import { type Board, boardTotals, buildBoard, columnTotals, moveOnBoard, neighbours, putBack } from "../lib/deals";
+import {
+  type Board,
+  boardTotals,
+  buildBoard,
+  columnTotals,
+  moveOnBoard,
+  neighbours,
+  putBack,
+} from "../lib/deals";
 import { formatMoney, formatMoneyCompact } from "../lib/money";
 import { STAGES, type StageInfo, isOpen, stageLabel } from "../lib/stages";
 
@@ -37,9 +45,15 @@ interface DropTarget {
   index: number;
 }
 
-function dropTarget(overId: string | number, activeId: number, middleY: number): DropTarget {
+function dropTarget(
+  overId: string | number,
+  activeId: number,
+  middleY: number,
+): DropTarget {
   const stage = String(overId).slice(COLUMN_PREFIX.length) as Stage;
-  const cards = document.querySelectorAll<HTMLElement>(`section.column[data-stage="${stage}"] article.card`);
+  const cards = document.querySelectorAll<HTMLElement>(
+    `section.column[data-stage="${stage}"] .card`,
+  );
   let index = 0;
   cards.forEach((el) => {
     if (Number(el.dataset.dealId) === activeId) return;
@@ -59,23 +73,34 @@ function CardBody({ deal }: { deal: Deal }) {
   const stage = STAGES.find((s) => s.key === deal.stage)!;
   return (
     <>
-      <Link className="card-name" to={`/deals/${deal.id}`} onClick={(e) => e.stopPropagation()}>
+      <Link
+        className="card-name"
+        to={`/deals/${deal.id}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         {deal.name}
       </Link>
-      <div className="card-org">{deal.organization_name ?? "No organization"}</div>
+      <div className="card-org">
+        {deal.organization_name ?? "No organization"}
+      </div>
       {isOpen(deal.stage) && (
         <div className="meter" aria-hidden>
-          <i style={{ width: `${deal.probability}%`, background: stage.color }} />
+          <i
+            style={{ width: `${deal.probability}%`, background: stage.color }}
+          />
         </div>
       )}
       <div className="card-foot">
         <span className="num card-value">{formatMoney(deal.value)}</span>
-        {isOpen(deal.stage) && <span className="num card-prob">{deal.probability}%</span>}
+        {isOpen(deal.stage) && (
+          <span className="num card-prob">{deal.probability}%</span>
+        )}
       </div>
       <div className="card-date">
         {deal.is_late && <LateTag />}
         <span>
-          {isOpen(deal.stage) ? "Expected" : "Closed"} {formatDate(deal.close_date)}
+          {isOpen(deal.stage) ? "Expected" : "Closed"}{" "}
+          {formatDate(deal.close_date)}
         </span>
       </div>
     </>
@@ -84,9 +109,13 @@ function CardBody({ deal }: { deal: Deal }) {
 
 function DealCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: deal.id });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: deal.id,
+  });
   return (
-    <article
+    // dnd-kit's spread props make the card a button; spelling out the role and
+    // the key handler lets the accessibility lint see it.
+    <div
       ref={setNodeRef}
       className={`card${deal.is_late ? " late" : ""}${isDragging ? " dragging" : ""}`}
       data-deal-id={deal.id}
@@ -94,9 +123,12 @@ function DealCard({ deal }: { deal: Deal }) {
       onClick={() => navigate(`/deals/${deal.id}`)}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => listeners?.onKeyDown?.(event)}
     >
       <CardBody deal={deal} />
-    </article>
+    </div>
   );
 }
 
@@ -124,15 +156,23 @@ function Column({
       aria-label={`${stage.label} column`}
       data-stage={stage.key}
     >
-      <header className="column-head" style={{ background: stage.color, color: stage.onColor }}>
+      <header
+        className="column-head"
+        style={{ background: stage.color, color: stage.onColor }}
+      >
         <div className="column-title">
           <h2>{stage.label}</h2>
-          <span className="num">{totals.count === 1 ? "1 deal" : `${totals.count} deals`}</span>
+          <span className="num">
+            {totals.count === 1 ? "1 deal" : `${totals.count} deals`}
+          </span>
         </div>
         <div className="column-value num" data-testid={`value-${stage.key}`}>
           {formatMoneyCompact(totals.value)}
         </div>
-        <div className="column-expected num" data-testid={`expected-${stage.key}`}>
+        <div
+          className="column-expected num"
+          data-testid={`expected-${stage.key}`}
+        >
           {formatMoneyCompact(totals.expected)} expected
         </div>
       </header>
@@ -145,7 +185,11 @@ function Column({
         ))}
         {dropAt !== null && dropAt >= others.length && line}
       </div>
-      <button type="button" className="add-card" onClick={() => onAdd(stage.key)}>
+      <button
+        type="button"
+        className="add-card"
+        onClick={() => onAdd(stage.key)}
+      >
         <Plus size={14} aria-hidden />
         Add deal
         <span className="sr-only"> in {stage.label}</span>
@@ -170,9 +214,16 @@ export function Pipeline() {
   const synced = useRef<typeof data>(undefined);
   const latest = useRef<typeof data>(undefined);
   const saving = useRef(0);
-  latest.current = data;
   useEffect(() => {
-    if (data && activeId === null && saving.current === 0 && data !== synced.current) {
+    latest.current = data;
+  }, [data]);
+  useEffect(() => {
+    if (
+      data &&
+      activeId === null &&
+      saving.current === 0 &&
+      data !== synced.current
+    ) {
       synced.current = data;
       setBoard(buildBoard(data));
     }
@@ -183,20 +234,35 @@ export function Pipeline() {
     useSensor(KeyboardSensor),
   );
 
-  const totals = useMemo(() => boardTotals(board ? Object.values(board).flat() : []), [board]);
-  const active = board && activeId !== null ? Object.values(board).flat().find((d) => d.id === activeId) : undefined;
+  const totals = useMemo(
+    () => boardTotals(board ? Object.values(board).flat() : []),
+    [board],
+  );
+  const active =
+    board && activeId !== null
+      ? Object.values(board)
+          .flat()
+          .find((d) => d.id === activeId)
+      : undefined;
 
   if (isPending || (!board && !error)) return <Loading />;
   if (error) return <LoadError error={error} />;
   if (!board) return null;
 
-  const onDragStart = ({ active }: DragStartEvent) => setActiveId(Number(active.id));
+  const onDragStart = ({ active }: DragStartEvent) =>
+    setActiveId(Number(active.id));
 
   const onDragMove = ({ active, over }: DragMoveEvent) => {
     const rect = active.rect.current.translated;
     if (!over || !rect) return setTarget(null);
-    const next = dropTarget(over.id, Number(active.id), rect.top + rect.height / 2);
-    setTarget((t) => (t && t.stage === next.stage && t.index === next.index ? t : next));
+    const next = dropTarget(
+      over.id,
+      Number(active.id),
+      rect.top + rect.height / 2,
+    );
+    setTarget((t) =>
+      t && t.stage === next.stage && t.index === next.index ? t : next,
+    );
   };
 
   const finish = () => {
@@ -209,9 +275,15 @@ export function Pipeline() {
     finish();
     if (!over || !rect) return;
     const id = Number(active.id);
-    const { stage, index } = dropTarget(over.id, id, rect.top + rect.height / 2);
+    const { stage, index } = dropTarget(
+      over.id,
+      id,
+      rect.top + rect.height / 2,
+    );
     const before = board;
-    const original = Object.values(before).flat().find((d) => d.id === id)!;
+    const original = Object.values(before)
+      .flat()
+      .find((d) => d.id === id)!;
     const originalIndex = before[original.stage].findIndex((d) => d.id === id);
     if (original.stage === stage && originalIndex === index) return;
     const after = moveOnBoard(before, id, stage, index, today);
@@ -221,7 +293,8 @@ export function Pipeline() {
     move
       .mutateAsync({ id, stage, ...neighbours(after[stage], id) })
       .then(() => {
-        if (original.stage !== stage) toast.success(`${original.name} moved to ${stageLabel(stage)}`);
+        if (original.stage !== stage)
+          toast.success(`${original.name} moved to ${stageLabel(stage)}`);
       })
       .catch((e: Error) => {
         // Put back only this card, so another move still saving stays where it was dropped.
@@ -260,7 +333,11 @@ export function Pipeline() {
             </div>
           </div>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setAddingTo("new")}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setAddingTo("new")}
+        >
           <Plus size={16} aria-hidden />
           Add deal
         </button>
@@ -292,13 +369,20 @@ export function Pipeline() {
             and an animation towards that place could leave the copy stuck on top. */}
         <DragOverlay dropAnimation={null}>
           {active ? (
-            <article className={`card overlay-card${active.is_late ? " late" : ""}`} aria-hidden>
+            <article
+              className={`card overlay-card${active.is_late ? " late" : ""}`}
+              aria-hidden
+            >
               <CardBody deal={active} />
             </article>
           ) : null}
         </DragOverlay>
       </DndContext>
-      <DealEditor open={addingTo !== null} defaultStage={addingTo ?? "new"} onClose={() => setAddingTo(null)} />
+      <DealEditor
+        open={addingTo !== null}
+        defaultStage={addingTo ?? "new"}
+        onClose={() => setAddingTo(null)}
+      />
     </>
   );
 }

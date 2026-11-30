@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import Connection, ColumnElement, Table, func, select
+from sqlalchemy import ColumnElement, Connection, Table, func, select
 
 from accountable import rules
 from accountable.db import activities, contacts, deals, organizations
@@ -34,7 +34,9 @@ def invalid(message: str) -> HTTPException:
     return HTTPException(status_code=422, detail=message)
 
 
-def ensure_linked(conn: Connection, table: Table, row_id: int | None, what: str) -> None:
+def ensure_linked(
+    conn: Connection, table: Table, row_id: int | None, what: str
+) -> None:
     """422 when a link points at a record that doesn't exist."""
     if row_id is None:
         return
@@ -72,11 +74,15 @@ def deal_select():
 def deal_out(row: Any, today: date) -> dict[str, Any]:
     data = dict(row._mapping)
     data["is_late"] = rules.is_late(data["stage"], data["close_date"], today)
-    data["expected_revenue"] = rules.expected_revenue(data["value"], data["probability"])
+    data["expected_revenue"] = rules.expected_revenue(
+        data["value"], data["probability"]
+    )
     return data
 
 
-def list_deals(conn: Connection, today: date, where: ColumnElement | None = None) -> list[dict]:
+def list_deals(
+    conn: Connection, today: date, where: ColumnElement | None = None
+) -> list[dict]:
     query = deal_select().order_by(deals.c.name, deals.c.id)
     if where is not None:
         query = query.where(where)
@@ -91,7 +97,9 @@ def get_deal(conn: Connection, deal_id: int, today: date) -> dict[str, Any]:
 
 
 def top_position(conn: Connection, stage: str) -> float:
-    lowest = conn.execute(select(func.min(deals.c.position)).where(deals.c.stage == stage)).scalar()
+    lowest = conn.execute(
+        select(func.min(deals.c.position)).where(deals.c.stage == stage)
+    ).scalar()
     return rules.position_between(None, lowest)
 
 
@@ -102,7 +110,9 @@ _contact_org = organizations.alias("contact_org")
 
 def contact_select():
     return select(contacts, _contact_org.c.name.label("organization_name")).select_from(
-        contacts.outerjoin(_contact_org, contacts.c.organization_id == _contact_org.c.id)
+        contacts.outerjoin(
+            _contact_org, contacts.c.organization_id == _contact_org.c.id
+        )
     )
 
 
@@ -133,12 +143,16 @@ def activity_select():
         activities,
         _act_contact.c.name.label("contact_name"),
         _act_deal.c.name.label("deal_name"),
-        func.coalesce(_act_deal_org.c.name, _act_contact_org.c.name).label("organization_name"),
+        func.coalesce(_act_deal_org.c.name, _act_contact_org.c.name).label(
+            "organization_name"
+        ),
     ).select_from(
         activities.outerjoin(_act_contact, activities.c.contact_id == _act_contact.c.id)
         .outerjoin(_act_deal, activities.c.deal_id == _act_deal.c.id)
         .outerjoin(_act_deal_org, _act_deal.c.organization_id == _act_deal_org.c.id)
-        .outerjoin(_act_contact_org, _act_contact.c.organization_id == _act_contact_org.c.id)
+        .outerjoin(
+            _act_contact_org, _act_contact.c.organization_id == _act_contact_org.c.id
+        )
     )
 
 
@@ -147,7 +161,10 @@ def newest_first(query):
 
 
 def timeline(conn: Connection, where: ColumnElement) -> list[dict]:
-    return [dict(r._mapping) for r in conn.execute(newest_first(activity_select().where(where)))]
+    return [
+        dict(r._mapping)
+        for r in conn.execute(newest_first(activity_select().where(where)))
+    ]
 
 
 def get_activity(conn: Connection, activity_id: int) -> dict[str, Any]:
@@ -158,4 +175,6 @@ def get_activity(conn: Connection, activity_id: int) -> dict[str, Any]:
 
 
 def count(conn: Connection, table: Table, where: ColumnElement) -> int:
-    return conn.execute(select(func.count()).select_from(table).where(where)).scalar_one()
+    return conn.execute(
+        select(func.count()).select_from(table).where(where)
+    ).scalar_one()

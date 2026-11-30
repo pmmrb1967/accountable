@@ -143,7 +143,9 @@ Requirement IDs (R1, R2…) are referenced by the plan and tests.
 ### Quality
 
 - **R55** No errors or warnings in the browser console on any screen or action.
-- **R56** `npm test` runs frontend unit tests, backend unit tests and Playwright end-to-end tests against a database of their own, and fails if any fails.
+- **R56** `npm test` runs frontend unit tests, backend unit tests and Playwright end-to-end tests against a database of their own, and fails if any fails. Unit-test coverage is at least 80% for the frontend and the backend.
+- **R58** `npm run check` runs every check and fails if any fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`), `tsc` and `ty` type checks, gitleaks over the repo and its history (the git-ignored `.env` is allowed), and `npm test`. `npm run check:quick` does the same without the end-to-end tests. `npm run format` fixes the formatting.
+- **R59** Hooks keep the checks close to the work: a lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks, without the tests. In Claude Code, finishing a turn runs `npm run check:quick` and sends a failure back once (the next stop goes through, so it can't loop), and any edit to `.env` is refused.
 - **R57** Before a change is called done, a person uses every section and action it touches in a real browser, the way a salesperson would, and checks each screen by eye with the console open. Passing tests is necessary but not enough.
 
 ## Design
@@ -200,7 +202,12 @@ docs/
 | --- | --- |
 | `npm install` | installs the frontend and runs `uv sync` for the backend (postinstall) |
 | `npm run dev` | starts backend (`uv run python -m accountable.serve`) and frontend (`vite`) together with `concurrently` |
-| `npm test` | `vitest run`, then `uv run pytest`, then `playwright test`; stops at the first failure |
+| `npm test` | `vitest run --coverage`, then `uv run pytest --cov`, then `playwright test`; stops at the first failure; under 80% unit coverage fails |
+| `npm run check` | `check:static` (the `lint:*` and `types:*` scripts and `secrets`), then `npm test`, with `npm-run-all2`, carrying on past a failure and failing at the end |
+| `npm run check:quick` | the same without `test:e2e` |
+| `lefthook.yml` | pre-commit: Prettier and ruff format on the staged files (re-staged), then ESLint, ruff check, `tsc`, `ty`, `gitleaks git --pre-commit --staged`; installed by `postinstall` |
+| `.claude/settings.json` | Claude Code hooks: Stop runs `.claude/hooks/check-on-stop.mjs`, PreToolUse runs `.claude/hooks/protect-env.mjs` |
+| `npm run format` | `prettier --write` on `frontend/`, `e2e/` and `playwright.config.ts`, then `ruff format` |
 | `npm run seed` | `uv run python -m accountable.seed --reset` |
 
 Cross-platform: scripts call `uv`, `vite` and `playwright` directly, with no shell-specific syntax. Environment variables are set with `cross-env` where needed.
@@ -222,7 +229,8 @@ Cross-platform: scripts call `uv`, `vite` and `playwright` directly, with no she
 | Toasts | Sonner |
 | Backend | FastAPI, SQLAlchemy Core, Pydantic, Uvicorn |
 | Tests | Vitest + Testing Library, pytest + httpx TestClient, Playwright Test (`channel: "chrome"`) |
-| Dev runner | concurrently, cross-env |
+| Dev runner | concurrently, cross-env, npm-run-all2 |
+| Checks | Prettier, ESLint (typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y), ruff, ty, gitleaks, `@vitest/coverage-v8`, pytest-cov |
 
 ### Data model
 

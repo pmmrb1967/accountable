@@ -3,7 +3,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { OrganizationInput } from "../../api/types";
-import { Field, FormActions, FormError, optionalText, requiredName } from "./Field";
+import {
+  Field,
+  FormActions,
+  FormError,
+  optionalText,
+  requiredName,
+} from "./Field";
 
 const schema = z.object({
   name: requiredName,
@@ -46,18 +52,30 @@ export function OrganizationForm({ initial, onSubmit, onCancel }: Props) {
     <form className="form" onSubmit={submit} noValidate>
       <FormError message={serverError} />
       <Field id="org-name" label="Name" required error={errors.name?.message}>
-        <input id="org-name" autoFocus {...register("name")} />
+        <input id="org-name" data-autofocus {...register("name")} />
       </Field>
       <Field id="org-website" label="Website">
-        <input id="org-website" placeholder="https://" {...register("website")} />
+        <input
+          id="org-website"
+          placeholder="https://"
+          {...register("website")}
+        />
       </Field>
       <Field id="org-industry" label="Industry">
-        <input id="org-industry" placeholder="Retail, Healthcare, Software…" {...register("industry")} />
+        <input
+          id="org-industry"
+          placeholder="Retail, Healthcare, Software…"
+          {...register("industry")}
+        />
       </Field>
       <Field id="org-notes" label="Notes">
         <textarea id="org-notes" {...register("notes")} />
       </Field>
-      <FormActions submitLabel={initial ? "Save changes" : "Add organization"} busy={isSubmitting} onCancel={onCancel} />
+      <FormActions
+        submitLabel={initial ? "Save changes" : "Add organization"}
+        busy={isSubmitting}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

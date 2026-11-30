@@ -24,32 +24,62 @@ import type {
 // Queries
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: ["organizations"], queryFn: () => api<OrganizationRow[]>("GET", "/organizations") });
+  useQuery({
+    queryKey: ["organizations"],
+    queryFn: () => api<OrganizationRow[]>("GET", "/organizations"),
+  });
 
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: ["organization", id], queryFn: () => api<OrganizationDetail>("GET", `/organizations/${id}`) });
+  useQuery({
+    queryKey: ["organization", id],
+    queryFn: () => api<OrganizationDetail>("GET", `/organizations/${id}`),
+  });
 
 export const useContacts = (status?: ContactStatus) =>
   useQuery({
     queryKey: ["contacts", status ?? "all"],
-    queryFn: () => api<Contact[]>("GET", status ? `/contacts?status=${status}` : "/contacts"),
+    queryFn: () =>
+      api<Contact[]>(
+        "GET",
+        status ? `/contacts?status=${status}` : "/contacts",
+      ),
   });
 
 export const useContact = (id: number) =>
-  useQuery({ queryKey: ["contact", id], queryFn: () => api<ContactDetail>("GET", `/contacts/${id}`) });
+  useQuery({
+    queryKey: ["contact", id],
+    queryFn: () => api<ContactDetail>("GET", `/contacts/${id}`),
+  });
 
-export const useDeals = () => useQuery({ queryKey: ["deals"], queryFn: () => api<Deal[]>("GET", "/deals") });
+export const useDeals = () =>
+  useQuery({
+    queryKey: ["deals"],
+    queryFn: () => api<Deal[]>("GET", "/deals"),
+  });
 
 export const useDeal = (id: number) =>
-  useQuery({ queryKey: ["deal", id], queryFn: () => api<DealDetail>("GET", `/deals/${id}`) });
+  useQuery({
+    queryKey: ["deal", id],
+    queryFn: () => api<DealDetail>("GET", `/deals/${id}`),
+  });
 
 export const useDashboard = () =>
-  useQuery({ queryKey: ["dashboard"], queryFn: () => api<Dashboard>("GET", "/dashboard") });
+  useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<Dashboard>("GET", "/dashboard"),
+  });
 
 type ImpactKind = "organizations" | "contacts" | "deals";
-type ImpactOf<K> = K extends "organizations" ? OrganizationImpact : K extends "contacts" ? ContactImpact : DealImpact;
+type ImpactOf<K> = K extends "organizations"
+  ? OrganizationImpact
+  : K extends "contacts"
+    ? ContactImpact
+    : DealImpact;
 
-export const useDeleteImpact = <K extends ImpactKind>(kind: K, id: number | null) =>
+export const useDeleteImpact = <K extends ImpactKind>(
+  kind: K,
+  id: number | null,
+) =>
   useQuery({
     queryKey: ["impact", kind, id],
     queryFn: () => api<ImpactOf<K>>("GET", `/${kind}/${id}/delete-impact`),
@@ -73,31 +103,53 @@ function useChange<V, R>(fn: (vars: V) => Promise<R>) {
 }
 
 export const useCreateOrganization = () =>
-  useChange((body: OrganizationInput) => api<Organization>("POST", "/organizations", body));
+  useChange((body: OrganizationInput) =>
+    api<Organization>("POST", "/organizations", body),
+  );
 export const useUpdateOrganization = () =>
   useChange(({ id, ...body }: Partial<OrganizationInput> & { id: number }) =>
     api<Organization>("PATCH", `/organizations/${id}`, body),
   );
-export const useDeleteOrganization = () => useChange((id: number) => api<void>("DELETE", `/organizations/${id}`));
+export const useDeleteOrganization = () =>
+  useChange((id: number) => api<void>("DELETE", `/organizations/${id}`));
 
-export const useCreateContact = () => useChange((body: ContactInput) => api<Contact>("POST", "/contacts", body));
+export const useCreateContact = () =>
+  useChange((body: ContactInput) => api<Contact>("POST", "/contacts", body));
 export const useUpdateContact = () =>
-  useChange(({ id, ...body }: Partial<ContactInput> & { id: number }) => api<Contact>("PATCH", `/contacts/${id}`, body));
-export const useDeleteContact = () => useChange((id: number) => api<void>("DELETE", `/contacts/${id}`));
+  useChange(({ id, ...body }: Partial<ContactInput> & { id: number }) =>
+    api<Contact>("PATCH", `/contacts/${id}`, body),
+  );
+export const useDeleteContact = () =>
+  useChange((id: number) => api<void>("DELETE", `/contacts/${id}`));
 
-export const useCreateDeal = () => useChange((body: DealInput) => api<Deal>("POST", "/deals", body));
+export const useCreateDeal = () =>
+  useChange((body: DealInput) => api<Deal>("POST", "/deals", body));
 export const useUpdateDeal = () =>
-  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) => api<Deal>("PATCH", `/deals/${id}`, body));
-export const useDeleteDeal = () => useChange((id: number) => api<void>("DELETE", `/deals/${id}`));
+  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) =>
+    api<Deal>("PATCH", `/deals/${id}`, body),
+  );
+export const useDeleteDeal = () =>
+  useChange((id: number) => api<void>("DELETE", `/deals/${id}`));
 export const useMoveDeal = () =>
   useChange(
-    ({ id, ...body }: { id: number; stage: Stage; before_id: number | null; after_id: number | null }) =>
-      api<Deal>("POST", `/deals/${id}/move`, body),
+    ({
+      id,
+      ...body
+    }: {
+      id: number;
+      stage: Stage;
+      before_id: number | null;
+      after_id: number | null;
+    }) => api<Deal>("POST", `/deals/${id}/move`, body),
   );
 
-export const useCreateActivity = () => useChange((body: ActivityInput) => api<Activity>("POST", "/activities", body));
+export const useCreateActivity = () =>
+  useChange((body: ActivityInput) =>
+    api<Activity>("POST", "/activities", body),
+  );
 export const useUpdateActivity = () =>
   useChange(({ id, ...body }: Partial<ActivityInput> & { id: number }) =>
     api<Activity>("PATCH", `/activities/${id}`, body),
   );
-export const useDeleteActivity = () => useChange((id: number) => api<void>("DELETE", `/activities/${id}`));
+export const useDeleteActivity = () =>
+  useChange((id: number) => api<void>("DELETE", `/activities/${id}`));

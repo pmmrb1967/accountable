@@ -3,7 +3,9 @@ def test_logging_on_deal_links_main_contact(api):
     d = api.deal(contact_id=c["id"])
     a = api.activity(deal_id=d["id"], type="call")
     assert a["contact_id"] == c["id"]
-    assert [x["id"] for x in api.get(f"/api/contacts/{c['id']}")["timeline"]] == [a["id"]]
+    assert [x["id"] for x in api.get(f"/api/contacts/{c['id']}")["timeline"]] == [
+        a["id"]
+    ]
 
 
 def test_logging_on_deal_without_contact_links_deal_only(api):
@@ -16,7 +18,9 @@ def test_changing_main_contact_does_not_move_old_activities(api):
     d = api.deal(contact_id=c1["id"])
     a = api.activity(deal_id=d["id"])
     api.patch(f"/api/deals/{d['id']}", {"contact_id": c2["id"]})
-    assert [x["id"] for x in api.get(f"/api/contacts/{c1['id']}")["timeline"]] == [a["id"]]
+    assert [x["id"] for x in api.get(f"/api/contacts/{c1['id']}")["timeline"]] == [
+        a["id"]
+    ]
     assert api.get(f"/api/contacts/{c2['id']}")["timeline"] == []
 
 
@@ -35,7 +39,12 @@ def test_stage_change_cannot_be_edited_or_deleted(api, client):
     d = api.deal()
     api.patch(f"/api/deals/{d['id']}", {"stage": "qualified"})
     [entry] = api.get(f"/api/deals/{d['id']}")["timeline"]
-    assert client.patch(f"/api/activities/{entry['id']}", json={"description": "y"}).status_code == 422
+    assert (
+        client.patch(
+            f"/api/activities/{entry['id']}", json={"description": "y"}
+        ).status_code
+        == 422
+    )
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 422
 
 
@@ -43,7 +52,9 @@ def test_edit_and_mark_done(api):
     c = api.contact()
     a = api.activity(contact_id=c["id"], follow_up_date="2026-12-01")
     assert a["done"] is False
-    updated = api.patch(f"/api/activities/{a['id']}", {"done": True, "description": "Changed"})
+    updated = api.patch(
+        f"/api/activities/{a['id']}", {"done": True, "description": "Changed"}
+    )
     assert updated["done"] is True
     assert updated["description"] == "Changed"
 
@@ -74,5 +85,8 @@ def test_long_description_is_saved(api):
 
 def test_empty_description_is_rejected(api):
     c = api.contact()
-    resp = api.c.post("/api/activities", json={"type": "note", "contact_id": c["id"], "description": "  "})
+    resp = api.c.post(
+        "/api/activities",
+        json={"type": "note", "contact_id": c["id"], "description": "  "},
+    )
     assert resp.status_code == 422

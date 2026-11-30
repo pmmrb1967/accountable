@@ -9,7 +9,14 @@ TODAY = date(2026, 11, 27)
 
 @pytest.mark.parametrize(
     "stage,prob",
-    [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
+    [
+        ("new", 10),
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_usual_probability_for_each_stage(stage, prob):
     assert rules.STAGE_PROBABILITY[stage] == prob
@@ -53,11 +60,16 @@ def test_same_stage_is_not_a_change():
 
 def test_same_stage_with_probability_only_updates_probability():
     deal = {"stage": "proposal", "probability": 50, "close_date": None}
-    assert rules.apply_stage_change(deal, "proposal", TODAY, probability=55) == {"probability": 55}
+    assert rules.apply_stage_change(deal, "proposal", TODAY, probability=55) == {
+        "probability": 55
+    }
 
 
 def test_stage_change_text():
-    assert rules.stage_change_text("proposal", "negotiation") == "Moved from Proposal to Negotiation"
+    assert (
+        rules.stage_change_text("proposal", "negotiation")
+        == "Moved from Proposal to Negotiation"
+    )
 
 
 @pytest.mark.parametrize(
@@ -76,7 +88,8 @@ def test_is_late(stage, close, late):
 
 
 @pytest.mark.parametrize(
-    "value,prob,expected", [(10000, 25, 2500), (0, 50, 0), (101, 50, 51), (12345, 10, 1235), (999, 0, 0)]
+    "value,prob,expected",
+    [(10000, 25, 2500), (0, 50, 0), (101, 50, 51), (12345, 10, 1235), (999, 0, 0)],
 )
 def test_expected_revenue_rounds_to_whole_dollars(value, prob, expected):
     assert rules.expected_revenue(value, prob) == expected

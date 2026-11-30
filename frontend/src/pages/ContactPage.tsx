@@ -2,7 +2,14 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useContact } from "../api/hooks";
-import { LateTag, LoadError, Loading, Money, StageTag, StatusTag } from "../components/bits";
+import {
+  LateTag,
+  LoadError,
+  Loading,
+  Money,
+  StageTag,
+  StatusTag,
+} from "../components/bits";
 import { DeleteContact, type Target } from "../components/DeleteDialogs";
 import { ContactEditor } from "../components/Editors";
 import { RecordTimeline } from "../components/RecordTimeline";
@@ -26,12 +33,18 @@ export function ContactPage() {
         <div>
           <h1 className="page-title">{contact.name}</h1>
           <p className="page-sub">
-            {[contact.job_title, contact.organization_name].filter(Boolean).join(" at ") || "No organization"} ·{" "}
-            <StatusTag status={contact.status} />
+            {[contact.job_title, contact.organization_name]
+              .filter(Boolean)
+              .join(" at ") || "No organization"}{" "}
+            · <StatusTag status={contact.status} />
           </p>
         </div>
         <div className="head-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setEditing(true)}
+          >
             <Pencil size={15} aria-hidden />
             Edit
           </button>
@@ -49,24 +62,40 @@ export function ContactPage() {
       <div className="record-grid">
         <div className="record-side">
           <section className="panel" aria-labelledby="details-title">
-            <h2 className="panel-title" id="details-title" style={{ marginBottom: 14 }}>
+            <h2
+              className="panel-title"
+              id="details-title"
+              style={{ marginBottom: 14 }}
+            >
               Details
             </h2>
             <dl className="details">
               <dt>Organization</dt>
               <dd>
                 {contact.organization_id ? (
-                  <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                  <Link to={`/organizations/${contact.organization_id}`}>
+                    {contact.organization_name}
+                  </Link>
                 ) : (
                   <span className="muted">None</span>
                 )}
               </dd>
               <dt>Job title</dt>
-              <dd>{contact.job_title ?? <span className="muted">None</span>}</dd>
+              <dd>
+                {contact.job_title ?? <span className="muted">None</span>}
+              </dd>
               <dt>Email</dt>
-              <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span className="muted">None</span>}</dd>
+              <dd>
+                {contact.email ? (
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                ) : (
+                  <span className="muted">None</span>
+                )}
+              </dd>
               <dt>Phone</dt>
-              <dd className="num">{contact.phone ?? <span className="muted">None</span>}</dd>
+              <dd className="num">
+                {contact.phone ?? <span className="muted">None</span>}
+              </dd>
             </dl>
           </section>
           <section className="panel" aria-labelledby="deals-title">
@@ -75,7 +104,9 @@ export function ContactPage() {
             </h2>
             <p className="panel-sub">Where they are the main contact</p>
             <ul className="link-list">
-              {contact.deals.length === 0 && <li className="empty">No deals yet.</li>}
+              {contact.deals.length === 0 && (
+                <li className="empty">No deals yet.</li>
+              )}
               {contact.deals.map((d) => (
                 <li key={d.id}>
                   <span>
@@ -98,8 +129,16 @@ export function ContactPage() {
         />
       </div>
 
-      <ContactEditor open={editing} record={contact} onClose={() => setEditing(false)} />
-      <DeleteContact target={deleting} onClose={() => setDeleting(null)} onDeleted={() => navigate("/contacts")} />
+      <ContactEditor
+        open={editing}
+        record={contact}
+        onClose={() => setEditing(false)}
+      />
+      <DeleteContact
+        target={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={() => navigate("/contacts")}
+      />
     </>
   );
 }

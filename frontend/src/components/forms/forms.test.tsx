@@ -23,19 +23,31 @@ describe("OrganizationForm", () => {
     await user.type(screen.getByLabelText(/Name/), "Acme");
     await user.click(screen.getByRole("button", { name: "Add organization" }));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ name: "Acme", website: null, industry: null, notes: null }),
+      expect(onSubmit).toHaveBeenCalledWith({
+        name: "Acme",
+        website: null,
+        industry: null,
+        notes: null,
+      }),
     );
   });
 
   it("says Save changes when editing", () => {
     render(
       <OrganizationForm
-        initial={{ name: "Acme", website: null, industry: "Retail", notes: null }}
+        initial={{
+          name: "Acme",
+          website: null,
+          industry: "Retail",
+          notes: null,
+        }}
         onSubmit={() => {}}
         onCancel={() => {}}
       />,
     );
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Save changes" }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/Industry/)).toHaveValue("Retail");
   });
 });
@@ -44,7 +56,13 @@ describe("ContactForm", () => {
   it("needs a name and defaults to Lead", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup();
-    render(<ContactForm organizations={[]} onSubmit={onSubmit} onCancel={() => {}} />);
+    render(
+      <ContactForm
+        organizations={[]}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "Add contact" }));
     expect(await screen.findByText("Enter a name")).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Name/), "Maya Singh");
@@ -85,7 +103,12 @@ describe("DealForm", () => {
     await user.click(screen.getByRole("button", { name: "Add deal" }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ name: "Big deal", value: 12500, stage: "proposal", probability: null }),
+        expect.objectContaining({
+          name: "Big deal",
+          value: 12500,
+          stage: "proposal",
+          probability: null,
+        }),
       ),
     );
   });
@@ -108,7 +131,16 @@ describe("DealForm", () => {
       close_date: null,
       organization_id: null,
       contact_id: null,
-    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    } as Pick<
+      Deal,
+      | "name"
+      | "value"
+      | "stage"
+      | "probability"
+      | "close_date"
+      | "organization_id"
+      | "contact_id"
+    >;
     render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
     await user.selectOptions(screen.getByLabelText(/Stage/), "negotiation");
     const prob = screen.getByLabelText(/Probability/);
@@ -116,7 +148,9 @@ describe("DealForm", () => {
     await user.type(prob, "60");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "negotiation", probability: 60 })),
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ stage: "negotiation", probability: 60 }),
+      ),
     );
   });
 
@@ -131,7 +165,16 @@ describe("DealForm", () => {
       close_date: "2027-01-10",
       organization_id: null,
       contact_id: null,
-    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    } as Pick<
+      Deal,
+      | "name"
+      | "value"
+      | "stage"
+      | "probability"
+      | "close_date"
+      | "organization_id"
+      | "contact_id"
+    >;
     render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
     await user.selectOptions(screen.getByLabelText(/Stage/), "won");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
@@ -150,7 +193,16 @@ describe("DealForm", () => {
       close_date: "2027-01-10",
       organization_id: null,
       contact_id: null,
-    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    } as Pick<
+      Deal,
+      | "name"
+      | "value"
+      | "stage"
+      | "probability"
+      | "close_date"
+      | "organization_id"
+      | "contact_id"
+    >;
     render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
     await user.selectOptions(screen.getByLabelText(/Stage/), "won");
     const close = screen.getByLabelText(/Close date/);
@@ -158,7 +210,9 @@ describe("DealForm", () => {
     await user.type(close, "2026-11-20");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "won", close_date: "2026-11-20" })),
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ stage: "won", close_date: "2026-11-20" }),
+      ),
     );
   });
 
@@ -173,7 +227,16 @@ describe("DealForm", () => {
       close_date: "2026-11-20",
       organization_id: null,
       contact_id: null,
-    } as Pick<Deal, "name" | "value" | "stage" | "probability" | "close_date" | "organization_id" | "contact_id">;
+    } as Pick<
+      Deal,
+      | "name"
+      | "value"
+      | "stage"
+      | "probability"
+      | "close_date"
+      | "organization_id"
+      | "contact_id"
+    >;
     render(<DealForm {...props} initial={deal} onSubmit={onSubmit} />);
     await user.selectOptions(screen.getByLabelText(/Stage/), "won");
     const close = screen.getByLabelText(/Close date/);
@@ -181,7 +244,9 @@ describe("DealForm", () => {
     await user.type(close, "2026-11-20");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "won", close_date: "2026-11-20" })),
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ stage: "won", close_date: "2026-11-20" }),
+      ),
     );
   });
 
@@ -192,7 +257,9 @@ describe("DealForm", () => {
     await user.type(screen.getByLabelText(/^Name/), "D");
     await user.type(screen.getByLabelText(/Value/), "-5");
     await user.click(screen.getByRole("button", { name: "Add deal" }));
-    expect(await screen.findByText("Enter a value in US dollars")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Enter a value in US dollars"),
+    ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -24,7 +24,10 @@ const columns: ColumnDef<Row>[] = [
 ];
 
 function names() {
-  return screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+  return screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => within(r).getAllByRole("cell")[0].textContent);
 }
 
 function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
@@ -57,7 +60,9 @@ describe("DataTable", () => {
   it("says plainly when nothing matches", async () => {
     const { user } = setup();
     await user.type(screen.getByRole("searchbox"), "zzz");
-    expect(screen.getByText('No organizations match "zzz"')).toBeInTheDocument();
+    expect(
+      screen.getByText('No organizations match "zzz"'),
+    ).toBeInTheDocument();
   });
 
   it("sorts ascending, then descending, then clears", async () => {

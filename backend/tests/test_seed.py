@@ -33,7 +33,11 @@ def test_organizations_across_industries(engine):
 def test_contacts_at_every_status_some_without_organization(engine):
     contacts = rows(engine, db.contacts)
     assert 35 <= len(contacts) <= 45
-    assert set(Counter(c["status"] for c in contacts)) == {"lead", "qualified", "customer"}
+    assert set(Counter(c["status"] for c in contacts)) == {
+        "lead",
+        "qualified",
+        "customer",
+    }
     assert any(c["organization_id"] is None for c in contacts)
     assert all(c["email"].endswith(".example") for c in contacts if c["email"])
 
@@ -48,7 +52,11 @@ def test_deals_at_every_stage_with_the_right_shape(engine):
     late = [d for d in deals if rules.is_late(d["stage"], d["close_date"], TODAY)]
     assert 3 <= len(late) <= 4
     open_future = [
-        d for d in deals if d["stage"] in rules.OPEN_STAGES and d["close_date"] and d["close_date"] >= TODAY
+        d
+        for d in deals
+        if d["stage"] in rules.OPEN_STAGES
+        and d["close_date"]
+        and d["close_date"] >= TODAY
     ]
     assert all(d["close_date"] <= TODAY + timedelta(days=125) for d in open_future)
     assert all(2000 <= d["value"] <= 180000 for d in deals)
@@ -67,7 +75,10 @@ def test_follow_ups_overdue_today_and_soon(engine):
     open_follow_ups = [a for a in acts if a["follow_up_date"] and not a["done"]]
     assert 8 <= len(open_follow_ups) <= 12
     assert any(a["follow_up_date"] < TODAY for a in open_follow_ups)
-    assert any(TODAY < a["follow_up_date"] <= TODAY + timedelta(days=14) for a in open_follow_ups)
+    assert any(
+        TODAY < a["follow_up_date"] <= TODAY + timedelta(days=14)
+        for a in open_follow_ups
+    )
     assert any(a["follow_up_date"] and a["done"] for a in acts)
     assert {a["type"] for a in acts} == {"note", "call", "email", "stage_change"}
     assert all(a["occurred_at"].date() <= TODAY for a in acts)
