@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built from `docs/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
+The MVP is built from `docs/changes/mvp/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
 
 ## How to run it
 
@@ -15,6 +15,9 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 
 - `npm run seed` wipes the database and fills it with fresh sample data, dated around today.
 - `npm test` runs the frontend unit tests (Vitest), the backend tests (pytest) and the end-to-end tests (Playwright, in the installed Google Chrome). The tests use their own database and ports, so they never touch your data.
+- `npm run check` runs every check: Prettier, ESLint, ruff, the complexity limit, `tsc`, `ty`, gitleaks and `npm test` with at least 80% unit-test coverage. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting. gitleaks isn't an npm package: install it once (`winget install Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on Mac, or a release from github.com/gitleaks/gitleaks) and open a new terminal.
+- Git hooks (lefthook, installed by `npm install`): before each commit, the staged files are formatted (Prettier, ruff format) and re-staged, then ESLint, ruff check, `tsc`, `ty` and gitleaks (on the staged changes) run. The tests are left to `npm run check`. Skip the hook once with `LEFTHOOK=0 git commit ...`.
+- Claude Code hooks (`.claude/settings.json`): when Claude finishes a turn, `npm run check:quick` runs and any failure goes back to Claude to fix, once per turn. Claude can't edit `.env` with its file tools or shell. Review or turn them off with `/hooks`.
 - If port 5173 or 8000 is already taken, set `ACCOUNTABLE_WEB_PORT` or `ACCOUNTABLE_API_PORT`, for example `ACCOUNTABLE_WEB_PORT=5300 npm run dev` (on Windows PowerShell: `$env:ACCOUNTABLE_WEB_PORT=5300; npm run dev`).
 - `ACCOUNTABLE_DB` points the app at another database file.
 
@@ -30,6 +33,10 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 
 - 2026-11-27: Second review (docs/REVIEW.md). Fixed: activity descriptions over 200 characters were refused by the API (now up to 5000, as the form allows); `/contacts?status=` with an unknown status crashed the page (now shows All); the deal form now sends the close date only when the user changed it, so a date they set when marking a deal Won or Lost is kept, and an untouched one becomes today. Tests cover all three (60 unit, 108 API, 28 end-to-end).
 - 2026-11-27: Fixes from the third review. A deal created as Won or Lost (such as with Add deal in the Won column) now takes today as its close date, so it counts on the dashboard. On the board, a second drop made while the first is still saving no longer jumps back, and a failed move puts back only that card. The stage track, Mark done and deleting an activity now say so when the save fails. Re-typing a deal's close date to the same day counts as setting it. Removed the unused `@dnd-kit/sortable` and `@dnd-kit/utilities`, pinned the Playwright MCP server to 0.0.85, and brought `docs/spec.md` and `docs/plan.md` in line with the code (R34, R43, file layout, libraries). Tests: 62 unit, 112 API, 29 end-to-end.
+- 2026-11-28: Reorganized the docs for future changes. `docs/spec.md` now describes the whole product as it is today, including the problem statement, and is the reference. The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`; each later change gets its own `docs/changes/<branch name>/`. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed.
+- 2026-11-28: Added `npm run check`, `npm run check:quick` and `npm run format`: Prettier, ESLint (TypeScript, React Hooks, accessibility, complexity 15), ruff format and check (C901 at 15), `tsc`, `ty`, gitleaks, and the tests with an 80% unit-coverage floor. Formatted the code and fixed what the checks found: autofocus now goes through the side panel's open focus, the combobox has `aria-controls`, the pipeline card is an explicit `role="button"`, the deal form keeps its "typed" flags in state, not refs, inserts return their ids through `db.insert_row`, and the dashboard's totals are typed. Frontend unit coverage went from 30% to 97.5% (209 unit, 112 API, 29 end-to-end tests).
+- 2026-11-30: Added hooks. A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks. Two Claude Code hooks: a Stop hook that runs `npm run check:quick` and sends failures back once, and a PreToolUse hook that blocks edits to `.env`.
+- 2026-11-30: Added GitHub Actions CI (`.github/workflows/ci.yml`): on every push to any branch, one `check` job runs gitleaks over the whole history and the working tree first, then installs Node 24 and uv and runs `npm run check` in the runner's Google Chrome. On a failure it uploads the Playwright HTML report and traces. Playwright writes the HTML report only when `CI` is set.
 
 ## Ideas for later
 

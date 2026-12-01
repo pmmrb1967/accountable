@@ -5,7 +5,11 @@ import {
   useDeleteImpact,
   useDeleteOrganization,
 } from "../api/hooks";
-import { contactImpactText, dealImpactText, organizationImpactText } from "../lib/impact";
+import {
+  contactImpactText,
+  dealImpactText,
+  organizationImpactText,
+} from "../lib/impact";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 export interface Target {
@@ -21,7 +25,11 @@ interface Props {
 
 /** Close the dialog (and leave the record's page) before deleting, so nothing on screen
  * asks for the deleted record again. */
-function useConfirm(target: Target | null, remove: (id: number) => Promise<unknown>, props: Props) {
+function useConfirm(
+  target: Target | null,
+  remove: (id: number) => Promise<unknown>,
+  props: Props,
+) {
   return async () => {
     if (!target) return;
     props.onClose();
@@ -38,7 +46,11 @@ function useConfirm(target: Target | null, remove: (id: number) => Promise<unkno
 export function DeleteOrganization({ target, onClose, onDeleted }: Props) {
   const impact = useDeleteImpact("organizations", target?.id ?? null);
   const remove = useDeleteOrganization();
-  const confirm = useConfirm(target, remove.mutateAsync, { target, onClose, onDeleted });
+  const confirm = useConfirm(target, remove.mutateAsync, {
+    target,
+    onClose,
+    onDeleted,
+  });
   return (
     <ConfirmDialog
       open={target !== null}
@@ -54,7 +66,11 @@ export function DeleteOrganization({ target, onClose, onDeleted }: Props) {
 export function DeleteContact({ target, onClose, onDeleted }: Props) {
   const impact = useDeleteImpact("contacts", target?.id ?? null);
   const remove = useDeleteContact();
-  const confirm = useConfirm(target, remove.mutateAsync, { target, onClose, onDeleted });
+  const confirm = useConfirm(target, remove.mutateAsync, {
+    target,
+    onClose,
+    onDeleted,
+  });
   return (
     <ConfirmDialog
       open={target !== null}
@@ -70,7 +86,11 @@ export function DeleteContact({ target, onClose, onDeleted }: Props) {
 export function DeleteDeal({ target, onClose, onDeleted }: Props) {
   const impact = useDeleteImpact("deals", target?.id ?? null);
   const remove = useDeleteDeal();
-  const confirm = useConfirm(target, remove.mutateAsync, { target, onClose, onDeleted });
+  const confirm = useConfirm(target, remove.mutateAsync, {
+    target,
+    onClose,
+    onDeleted,
+  });
   return (
     <ConfirmDialog
       open={target !== null}

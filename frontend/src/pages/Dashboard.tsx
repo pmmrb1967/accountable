@@ -15,7 +15,11 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 import { useDashboard, useUpdateActivity } from "../api/hooks";
-import type { Activity, ActivityType, Dashboard as DashboardData } from "../api/types";
+import type {
+  Activity,
+  ActivityType,
+  Dashboard as DashboardData,
+} from "../api/types";
 import { LoadError, Loading } from "../components/bits";
 import { formatDue, formatLongDay, formatWhen } from "../lib/dates";
 import { plural } from "../lib/impact";
@@ -25,23 +29,34 @@ import { OPEN_STAGES, stageInfo } from "../lib/stages";
 const INK = "#073B4C";
 const SEA_GREEN = "#06D6A0";
 const GRID = "rgba(7, 59, 76, 0.08)";
-const AXIS = { fill: "rgba(7, 59, 76, 0.6)", fontSize: 11, fontFamily: "JetBrains Mono, monospace" };
+const AXIS = {
+  fill: "rgba(7, 59, 76, 0.6)",
+  fontSize: 11,
+  fontFamily: "JetBrains Mono, monospace",
+};
 const CHART_SIZE = { width: 640, height: 250 };
 
-const axisMoney = (v: number) => (v === 0 ? "0" : formatMoneyCompact(v).replace(" USD", ""));
+const axisMoney = (v: number) =>
+  v === 0 ? "0" : formatMoneyCompact(v).replace(" USD", "");
 
 function Hero({ data }: { data: DashboardData }) {
   const { tiles } = data;
   const open = data.stages.filter((s) => OPEN_STAGES.includes(s.stage));
   const total = open.reduce((a, s) => a + s.value, 0);
-  const monthName = new Date(`${data.today}T12:00:00`).toLocaleDateString("en-GB", { month: "long" });
+  const monthName = new Date(`${data.today}T12:00:00`).toLocaleDateString(
+    "en-GB",
+    { month: "long" },
+  );
   return (
     <section className="panel hero" aria-label="Open pipeline">
       <div className="hero-top">
         <div>
-          <h1 className="hero-title">Open pipeline, {formatMoneyCompact(tiles.open_value)}</h1>
+          <h1 className="hero-title">
+            Open pipeline, {formatMoneyCompact(tiles.open_value)}
+          </h1>
           <p className="page-sub">
-            {formatLongDay(data.today)}. {plural(tiles.open_count, "open deal")} across four stages
+            {formatLongDay(data.today)}. {plural(tiles.open_count, "open deal")}{" "}
+            across four stages
             {tiles.late_deals ? `, ${tiles.late_deals} running late` : ""}.
           </p>
         </div>
@@ -57,14 +72,21 @@ function Hero({ data }: { data: DashboardData }) {
             <div className="figure-value" data-testid="tile-won">
               {formatMoney(tiles.won_this_month_value)}
             </div>
-            <div className="figure-note">{plural(tiles.won_this_month_count, "deal")}</div>
+            <div className="figure-note">
+              {plural(tiles.won_this_month_count, "deal")}
+            </div>
           </div>
           <div>
             <div className="figure-label">Overdue follow-ups</div>
-            <div className={`figure-value${tiles.overdue_follow_ups ? " alert" : ""}`} data-testid="tile-overdue">
+            <div
+              className={`figure-value${tiles.overdue_follow_ups ? " alert" : ""}`}
+              data-testid="tile-overdue"
+            >
               {tiles.overdue_follow_ups}
             </div>
-            <div className="figure-note">{tiles.due_today_follow_ups} due today</div>
+            <div className="figure-note">
+              {tiles.due_today_follow_ups} due today
+            </div>
           </div>
         </div>
       </div>
@@ -79,7 +101,11 @@ function Hero({ data }: { data: DashboardData }) {
               role="listitem"
               key={s.stage}
               className="band-seg"
-              style={{ flexGrow: share, background: info.color, color: info.onColor }}
+              style={{
+                flexGrow: share,
+                background: info.color,
+                color: info.onColor,
+              }}
               aria-label={`${info.label}: ${plural(s.count, "deal")}, ${formatMoney(s.value)}, ${formatMoney(s.expected_revenue)} expected`}
             >
               <span className="band-name">
@@ -87,8 +113,12 @@ function Hero({ data }: { data: DashboardData }) {
                 <span className="num">{s.count}</span>
               </span>
               <span>
-                <span className="band-value num">{formatMoneyCompact(s.value)}</span>
-                <span className="band-expected num">{formatMoneyCompact(s.expected_revenue)} expected</span>
+                <span className="band-value num">
+                  {formatMoneyCompact(s.value)}
+                </span>
+                <span className="band-expected num">
+                  {formatMoneyCompact(s.expected_revenue)} expected
+                </span>
               </span>
             </Link>
           );
@@ -110,16 +140,42 @@ function RevenueChart({ data }: { data: DashboardData }) {
       <h2 className="panel-title" id="revenue-title">
         Revenue won
       </h2>
-      <p className="panel-sub">By month, last 12 months: {formatMoney(total)} in all</p>
-      <div className="chart" role="img" aria-label="Line chart of revenue won by month">
-        <ResponsiveContainer width="100%" height={250} initialDimension={CHART_SIZE}>
-          <LineChart data={data.months} margin={{ top: 10, right: 16, bottom: 0, left: 4 }}>
+      <p className="panel-sub">
+        By month, last 12 months: {formatMoney(total)} in all
+      </p>
+      <div
+        className="chart"
+        role="img"
+        aria-label="Line chart of revenue won by month"
+      >
+        <ResponsiveContainer
+          width="100%"
+          height={250}
+          initialDimension={CHART_SIZE}
+        >
+          <LineChart
+            data={data.months}
+            margin={{ top: 10, right: 16, bottom: 0, left: 4 }}
+          >
             <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={axisMoney} tick={AXIS} axisLine={false} tickLine={false} width={56} />
+            <XAxis
+              dataKey="label"
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              tickFormatter={axisMoney}
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+              width={56}
+            />
             <Tooltip
               formatter={(v) => [formatMoney(Number(v)), "Won"]}
-              labelFormatter={(l, p) => (p?.[0] ? `${l} ${String(p[0].payload.month).slice(0, 4)}` : l)}
+              labelFormatter={(l, p) =>
+                p?.[0] ? `${l} ${String(p[0].payload.month).slice(0, 4)}` : l
+              }
             />
             <Line
               type="monotone"
@@ -155,18 +211,50 @@ function WonChart({ data }: { data: DashboardData }) {
         Deals won
       </h2>
       <p className="panel-sub">Count by month, this month in Midnight</p>
-      <div className="chart" role="img" aria-label="Bar chart of deals won by month">
-        <ResponsiveContainer width="100%" height={250} initialDimension={CHART_SIZE}>
-          <BarChart data={data.months} margin={{ top: 18, right: 8, bottom: 0, left: -18 }}>
+      <div
+        className="chart"
+        role="img"
+        aria-label="Bar chart of deals won by month"
+      >
+        <ResponsiveContainer
+          width="100%"
+          height={250}
+          initialDimension={CHART_SIZE}
+        >
+          <BarChart
+            data={data.months}
+            margin={{ top: 18, right: 8, bottom: 0, left: -18 }}
+          >
             <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
-            <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
-            <Tooltip formatter={(v) => [String(v), "Deals won"]} cursor={{ fill: "rgba(7,59,76,0.05)" }} />
-            <Bar dataKey="won_count" radius={[8, 8, 8, 8]} isAnimationActive={false}>
+            <XAxis
+              dataKey="label"
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              allowDecimals={false}
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              formatter={(v) => [String(v), "Deals won"]}
+              cursor={{ fill: "rgba(7,59,76,0.05)" }}
+            />
+            <Bar
+              dataKey="won_count"
+              radius={[8, 8, 8, 8]}
+              isAnimationActive={false}
+            >
               {data.months.map((m, i) => (
                 <Cell key={m.month} fill={i === last ? INK : SEA_GREEN} />
               ))}
-              <LabelList dataKey="won_count" position="top" style={{ ...AXIS, fontWeight: 500 }} />
+              <LabelList
+                dataKey="won_count"
+                position="top"
+                style={{ ...AXIS, fontWeight: 500 }}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -182,16 +270,37 @@ function Funnel({ data }: { data: DashboardData }) {
       <h2 className="panel-title" id="funnel-title">
         Sales funnel
       </h2>
-      <p className="panel-sub">Value that reached each stage, open and won deals</p>
-      <div className="funnel" role="list" aria-label="Value that reached each stage">
+      <p className="panel-sub">
+        Value that reached each stage, open and won deals
+      </p>
+      <div
+        className="funnel"
+        role="list"
+        aria-label="Value that reached each stage"
+      >
         {data.funnel.map((f) => {
           const info = stageInfo(f.stage);
           return (
-            <div className="funnel-step" role="listitem" key={f.stage} aria-label={`${info.label}: ${formatMoney(f.value)}`}>
-              <span className="funnel-value num">{formatMoneyCompact(f.value)}</span>
-              <span className="funnel-bar" style={{ height: `${Math.max((f.value / max) * 100, 4)}%`, background: info.color }} />
+            <div
+              className="funnel-step"
+              role="listitem"
+              key={f.stage}
+              aria-label={`${info.label}: ${formatMoney(f.value)}`}
+            >
+              <span className="funnel-value num">
+                {formatMoneyCompact(f.value)}
+              </span>
+              <span
+                className="funnel-bar"
+                style={{
+                  height: `${Math.max((f.value / max) * 100, 4)}%`,
+                  background: info.color,
+                }}
+              />
               <span className="funnel-name">{info.label}</span>
-              <span className="funnel-count num">{plural(f.count, "deal")}</span>
+              <span className="funnel-count num">
+                {plural(f.count, "deal")}
+              </span>
             </div>
           );
         })}
@@ -219,18 +328,30 @@ function FollowUps({ data }: { data: DashboardData }) {
         Follow-ups
       </h2>
       <p className="panel-sub">Overdue and next 14 days</p>
-      {none && <p className="empty-state">Nothing to follow up. Add a follow-up date when you log an activity.</p>}
+      {none && (
+        <p className="empty-state">
+          Nothing to follow up. Add a follow-up date when you log an activity.
+        </p>
+      )}
       {groups
         .filter((g) => g.items.length > 0)
         .map((g) => (
-          <div key={g.key} className={`fu-group ${g.key}`} role="group" aria-label={g.title}>
+          <div
+            key={g.key}
+            className={`fu-group ${g.key}`}
+            role="group"
+            aria-label={g.title}
+          >
             <div className="fu-title">
               {g.title}
               <span className="fu-count">{g.items.length}</span>
             </div>
             {g.items.map((a) => {
               const link = recordLink(a);
-              const other = a.deal_id && a.contact_name ? a.contact_name : a.organization_name;
+              const other =
+                a.deal_id && a.contact_name
+                  ? a.contact_name
+                  : a.organization_name;
               return (
                 <div className="fu" key={a.id}>
                   <button
@@ -242,8 +363,12 @@ function FollowUps({ data }: { data: DashboardData }) {
                       update.mutate(
                         { id: a.id, done: true },
                         {
-                          onSuccess: () => toast.success("Follow-up marked done"),
-                          onError: (e) => toast.error(`Couldn't mark the follow-up done: ${e.message}`),
+                          onSuccess: () =>
+                            toast.success("Follow-up marked done"),
+                          onError: (e) =>
+                            toast.error(
+                              `Couldn't mark the follow-up done: ${e.message}`,
+                            ),
                         },
                       )
                     }
@@ -257,7 +382,9 @@ function FollowUps({ data }: { data: DashboardData }) {
                       {other ? ` · ${other}` : ""}
                     </div>
                   </div>
-                  <div className="fu-due">{formatDue(a.follow_up_date!, data.today)}</div>
+                  <div className="fu-due">
+                    {formatDue(a.follow_up_date!, data.today)}
+                  </div>
                 </div>
               );
             })}
@@ -267,7 +394,12 @@ function FollowUps({ data }: { data: DashboardData }) {
   );
 }
 
-const ICONS: Record<ActivityType, typeof Phone> = { note: FileText, call: Phone, email: Mail, stage_change: ArrowRight };
+const ICONS: Record<ActivityType, typeof Phone> = {
+  note: FileText,
+  call: Phone,
+  email: Mail,
+  stage_change: ArrowRight,
+};
 
 function RecentActivity({ data }: { data: DashboardData }) {
   return (
@@ -276,23 +408,32 @@ function RecentActivity({ data }: { data: DashboardData }) {
         Recent activity
       </h2>
       <p className="panel-sub">Latest across all records</p>
-      {data.recent.length === 0 && <p className="empty-state">Nothing logged yet.</p>}
+      {data.recent.length === 0 && (
+        <p className="empty-state">Nothing logged yet.</p>
+      )}
       <ul className="recent">
         {data.recent.map((a) => {
           const Icon = ICONS[a.type];
           const link = recordLink(a);
           return (
-            <li key={a.id} className={`ra${a.type === "stage_change" ? " stage" : ""}`}>
+            <li
+              key={a.id}
+              className={`ra${a.type === "stage_change" ? " stage" : ""}`}
+            >
               <span className="ra-icon">
                 <Icon size={15} aria-hidden />
               </span>
               <div>
                 <div className="ra-text">
-                  {a.type === "stage_change" && a.deal_name ? `${a.deal_name} ${a.description.replace(/^Moved/, "moved")}` : a.description}
+                  {a.type === "stage_change" && a.deal_name
+                    ? `${a.deal_name} ${a.description.replace(/^Moved/, "moved")}`
+                    : a.description}
                 </div>
                 <div className="ra-meta">
                   <Link to={link.to}>{link.label}</Link>
-                  {a.organization_name ? ` · ${a.organization_name}` : ""} · {formatWhen(a.occurred_at, data.today)}
+                  {a.organization_name
+                    ? ` · ${a.organization_name}`
+                    : ""} · {formatWhen(a.occurred_at, data.today)}
                 </div>
               </div>
             </li>

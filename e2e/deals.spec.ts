@@ -3,7 +3,9 @@ import { firstColumn, openSection } from "./helpers";
 
 test.beforeAll(resetData);
 
-test("add a deal with only a name and value, then edit it", async ({ page }) => {
+test("add a deal with only a name and value, then edit it", async ({
+  page,
+}) => {
   await openSection(page, "Deals");
   await page.getByRole("button", { name: "Add deal" }).click();
   const panel = page.getByRole("dialog", { name: "Add deal" });
@@ -38,25 +40,39 @@ test("sort by value and by close date", async ({ page }) => {
   expect((await firstColumn(page))[0]).toBe("Fleet leasing");
 
   await page.getByRole("button", { name: "Close date" }).click();
-  const dates = await page.locator("table.table tbody tr .close-date").allInnerTexts();
+  const dates = await page
+    .locator("table.table tbody tr .close-date")
+    .allInnerTexts();
   const parsed = dates.map((d) => Date.parse(d.replace("Late", "").trim()));
   expect(parsed).toEqual([...parsed].sort((a, b) => a - b));
 });
 
 test("late deals stand out (R19)", async ({ page }) => {
   await openSection(page, "Deals");
-  await page.getByRole("searchbox", { name: "Search deals" }).fill("Booking portal");
-  await expect(page.getByRole("row", { name: /Booking portal/ }).getByText("Late")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search deals" }).fill("Compliance suite");
-  await expect(page.getByRole("row", { name: /Compliance suite/ }).getByText("Late")).toHaveCount(0);
+  await page
+    .getByRole("searchbox", { name: "Search deals" })
+    .fill("Booking portal");
+  await expect(
+    page.getByRole("row", { name: /Booking portal/ }).getByText("Late"),
+  ).toBeVisible();
+  await page
+    .getByRole("searchbox", { name: "Search deals" })
+    .fill("Compliance suite");
+  await expect(
+    page.getByRole("row", { name: /Compliance suite/ }).getByText("Late"),
+  ).toHaveCount(0);
 });
 
 test("deleting a deal says its activities go (R32)", async ({ page }) => {
   await openSection(page, "Deals");
   await page.getByRole("button", { name: "Delete Team seats" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Delete Team seats?" });
-  await expect(confirm).toContainText("Its 2 activities will be deleted, including stage changes.");
+  await expect(confirm).toContainText(
+    "Its 2 activities will be deleted, including stage changes.",
+  );
   await confirm.getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("searchbox", { name: "Search deals" }).fill("Team seats");
+  await page
+    .getByRole("searchbox", { name: "Search deals" })
+    .fill("Team seats");
   await expect(page.getByText('No deals match "Team seats"')).toBeVisible();
 });

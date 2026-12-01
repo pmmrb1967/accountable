@@ -3,11 +3,11 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, insert, select, update
+from sqlalchemy import Connection, select, update
 
 from accountable import queries as q
 from accountable import rules
-from accountable.db import activities, contacts, deals
+from accountable.db import activities, contacts, deals, insert_row
 from accountable.schemas import ActivityIn, ActivityOut, ActivityPatch
 
 router = APIRouter(prefix="/api/activities", tags=["activities"])
@@ -34,7 +34,7 @@ def create_activity(body: ActivityIn, conn: Connection = q.Conn):
         data["contact_id"] = conn.execute(
             select(deals.c.contact_id).where(deals.c.id == data["deal_id"])
         ).scalar()
-    new_id = conn.execute(insert(activities).values(**data)).inserted_primary_key[0]
+    new_id = insert_row(conn, activities, **data)
     return q.get_activity(conn, new_id)
 
 
@@ -43,7 +43,9 @@ def update_activity(activity_id: int, body: ActivityPatch, conn: Connection = q.
     _user_activity(conn, activity_id)
     data = q.changes_from(body, required=("type", "description", "occurred_at", "done"))
     if data:
-        conn.execute(update(activities).where(activities.c.id == activity_id).values(**data))
+        conn.execute(
+            update(activities).where(activities.c.id == activity_id).values(**data)
+        )
     return q.get_activity(conn, activity_id)
 
 

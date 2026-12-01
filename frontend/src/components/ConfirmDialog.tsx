@@ -12,7 +12,15 @@ interface Props {
 }
 
 /** Asks before deleting and says what happens to linked records (R17). */
-export function ConfirmDialog({ open, title, lines, confirmLabel = "Delete", busy, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({
+  open,
+  title,
+  lines,
+  confirmLabel = "Delete",
+  busy,
+  onConfirm,
+  onCancel,
+}: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onCancel()}>
       <Dialog.Portal>
@@ -21,15 +29,28 @@ export function ConfirmDialog({ open, title, lines, confirmLabel = "Delete", bus
           <Dialog.Title className="confirm-title">{title}</Dialog.Title>
           <Dialog.Description asChild>
             <div className="confirm-body">
-              {lines === null ? <p className="muted">Checking linked records…</p> : lines.map((l) => <p key={l}>{l}</p>)}
+              {lines === null ? (
+                <p className="muted">Checking linked records…</p>
+              ) : (
+                lines.map((l) => <p key={l}>{l}</p>)
+              )}
               <p className="muted">This can't be undone.</p>
             </div>
           </Dialog.Description>
           <div className="confirm-actions">
-            <button type="button" className="btn btn-secondary" onClick={onCancel}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onCancel}
+            >
               Cancel
             </button>
-            <button type="button" className="btn btn-danger" onClick={onConfirm} disabled={lines === null || busy}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={onConfirm}
+              disabled={lines === null || busy}
+            >
               {confirmLabel}
             </button>
           </div>

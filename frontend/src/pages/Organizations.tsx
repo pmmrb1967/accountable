@@ -25,7 +25,11 @@ const columns: ColumnDef<OrganizationRow>[] = [
       </Link>
     ),
   },
-  { accessorKey: "industry", header: "Industry", cell: ({ getValue }) => getValue() ?? "" },
+  {
+    accessorKey: "industry",
+    header: "Industry",
+    cell: ({ getValue }) => getValue() ?? "",
+  },
   {
     accessorKey: "website",
     header: "Website",
@@ -38,8 +42,16 @@ const columns: ColumnDef<OrganizationRow>[] = [
       ) : null;
     },
   },
-  { accessorKey: "contact_count", header: "Contacts", meta: { className: "num" } },
-  { accessorKey: "open_deal_count", header: "Open deals", meta: { className: "num" } },
+  {
+    accessorKey: "contact_count",
+    header: "Contacts",
+    meta: { className: "num" },
+  },
+  {
+    accessorKey: "open_deal_count",
+    header: "Open deals",
+    meta: { className: "num" },
+  },
   {
     accessorKey: "open_value",
     header: "Open value",
@@ -59,9 +71,17 @@ export function Organizations() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Organizations</h1>
-          <p className="page-sub">{data ? `${plural(data.length, "organization")} we do business with` : " "}</p>
+          <p className="page-sub">
+            {data
+              ? `${plural(data.length, "organization")} we do business with`
+              : " "}
+          </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setAdding(true)}
+        >
           <Plus size={16} aria-hidden />
           Add organization
         </button>
@@ -80,7 +100,11 @@ export function Organizations() {
           onDelete={setDeleting}
         />
       )}
-      <OrganizationEditor open={adding || editing !== null} record={editing} onClose={() => (setAdding(false), setEditing(null))} />
+      <OrganizationEditor
+        open={adding || editing !== null}
+        record={editing}
+        onClose={() => (setAdding(false), setEditing(null))}
+      />
       <DeleteOrganization target={deleting} onClose={() => setDeleting(null)} />
     </>
   );

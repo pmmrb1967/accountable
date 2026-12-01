@@ -14,13 +14,21 @@ export function expectedRevenue(value: number, probability: number): number {
 }
 
 /** Open and the close date is before today (R35, same as the backend). */
-export function isLate(stage: Stage, closeDate: string | null, today: string): boolean {
+export function isLate(
+  stage: Stage,
+  closeDate: string | null,
+  today: string,
+): boolean {
   return isOpen(stage) && closeDate !== null && closeDate < today;
 }
 
 export function columnTotals(deals: Deal[]): Totals {
   return deals.reduce(
-    (t, d) => ({ count: t.count + 1, value: t.value + d.value, expected: t.expected + d.expected_revenue }),
+    (t, d) => ({
+      count: t.count + 1,
+      value: t.value + d.value,
+      expected: t.expected + d.expected_revenue,
+    }),
     { count: 0, value: 0, expected: 0 },
   );
 }
@@ -30,23 +38,40 @@ export function boardTotals(deals: Deal[]): Totals {
 }
 
 export function buildBoard(deals: Deal[]): Board {
-  const board = Object.fromEntries(STAGES.map((s) => [s.key, [] as Deal[]])) as Board;
-  for (const d of [...deals].sort((a, b) => a.position - b.position || a.id - b.id)) board[d.stage].push(d);
+  const board = Object.fromEntries(
+    STAGES.map((s) => [s.key, [] as Deal[]]),
+  ) as Board;
+  for (const d of [...deals].sort(
+    (a, b) => a.position - b.position || a.id - b.id,
+  ))
+    board[d.stage].push(d);
   return board;
 }
 
 /** The board after dropping a deal into `stage` at `index`, with the stage rules applied
  * (R33, R34), so totals change before the server replies (R40). */
-export function moveOnBoard(board: Board, dealId: number, stage: Stage, index: number, today: string): Board {
+export function moveOnBoard(
+  board: Board,
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today: string,
+): Board {
   const next = Object.fromEntries(
-    Object.entries(board).map(([k, list]) => [k, list.filter((d) => d.id !== dealId)]),
+    Object.entries(board).map(([k, list]) => [
+      k,
+      list.filter((d) => d.id !== dealId),
+    ]),
   ) as Board;
-  const original = Object.values(board).flat().find((d) => d.id === dealId);
+  const original = Object.values(board)
+    .flat()
+    .find((d) => d.id === dealId);
   if (!original) return board;
   let moved = original;
   if (stage !== original.stage) {
     const probability = stageInfo(stage).probability;
-    const closeDate = stage === "won" || stage === "lost" ? today : original.close_date;
+    const closeDate =
+      stage === "won" || stage === "lost" ? today : original.close_date;
     moved = {
       ...original,
       stage,
@@ -63,7 +88,10 @@ export function moveOnBoard(board: Board, dealId: number, stage: Stage, index: n
 }
 
 /** The cards above and below a deal in its column, for the move request. */
-export function neighbours(column: Deal[], dealId: number): { before_id: number | null; after_id: number | null } {
+export function neighbours(
+  column: Deal[],
+  dealId: number,
+): { before_id: number | null; after_id: number | null } {
   const i = column.findIndex((d) => d.id === dealId);
   return {
     before_id: i > 0 ? column[i - 1].id : null,
@@ -75,7 +103,10 @@ export function neighbours(column: Deal[], dealId: number): { before_id: number 
  * every other card as it is now, so a later move still in flight isn't undone (R40). */
 export function putBack(board: Board, original: Deal, index: number): Board {
   const next = Object.fromEntries(
-    Object.entries(board).map(([k, list]) => [k, list.filter((d) => d.id !== original.id)]),
+    Object.entries(board).map(([k, list]) => [
+      k,
+      list.filter((d) => d.id !== original.id),
+    ]),
   ) as Board;
   const column = [...next[original.stage]];
   column.splice(Math.max(0, Math.min(index, column.length)), 0, original);

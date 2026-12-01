@@ -3,15 +3,28 @@ import type { ContactStatus, Stage } from "../api/types";
 import { formatMoney, formatMoneyCompact } from "../lib/money";
 import { stageInfo, statusInfo } from "../lib/stages";
 
-export function Money({ value, compact = false }: { value: number; compact?: boolean }) {
-  return <span className="num">{compact ? formatMoneyCompact(value) : formatMoney(value)}</span>;
+export function Money({
+  value,
+  compact = false,
+}: {
+  value: number;
+  compact?: boolean;
+}) {
+  return (
+    <span className="num">
+      {compact ? formatMoneyCompact(value) : formatMoney(value)}
+    </span>
+  );
 }
 
 export function StageTag({ stage }: { stage: Stage }) {
   const s = stageInfo(stage);
   return (
     <span className="tag" style={{ background: s.tint, color: s.text }}>
-      <span className="tag-dot" style={{ background: s.key === "lost" ? "#8FA3AA" : s.color }} />
+      <span
+        className="tag-dot"
+        style={{ background: s.key === "lost" ? "#8FA3AA" : s.color }}
+      />
       {s.label}
     </span>
   );

@@ -15,6 +15,7 @@ function trim(n: number, digits: number): string {
 export function formatMoneyCompact(value: number): string {
   const abs = Math.abs(value);
   if (abs >= 1_000_000) return `$${trim(value / 1_000_000, 2)}M USD`;
-  if (abs >= 1_000) return `$${trim(value / 1_000, abs >= 100_000 ? 0 : 1)}K USD`;
+  if (abs >= 1_000)
+    return `$${trim(value / 1_000, abs >= 100_000 ? 0 : 1)}K USD`;
   return formatMoney(value);
 }

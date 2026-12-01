@@ -1,0 +1,33 @@
+# Git hooks, installed by `npm install`. Skip once with `LEFTHOOK=0 git commit ...`.
+pre-commit:
+  piped: true # format first, then check what was formatted
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob:
+              - "frontend/**/*"
+              - "e2e/**/*"
+              - "playwright.config.ts"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "backend/**/*.py"
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run -s lint:eslint
+          - name: ruff check
+            run: npm run -s lint:ruff
+          - name: tsc
+            run: npm run -s types:web
+          - name: ty
+            run: npm run -s types:api
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --redact --no-banner

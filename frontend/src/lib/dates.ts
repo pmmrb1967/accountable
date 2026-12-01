@@ -1,4 +1,17 @@
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -44,11 +57,17 @@ export function formatWhen(iso: string, today: string): string {
 export function formatDue(iso: string, today: string): string {
   if (iso === today) return "Today";
   const { y, m, d } = parts(iso);
-  return y === parts(today).y ? `${d} ${MONTHS[m - 1]}` : `${d} ${MONTHS[m - 1]} ${y}`;
+  return y === parts(today).y
+    ? `${d} ${MONTHS[m - 1]}`
+    : `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 /** "Friday 27 November" */
 export function formatLongDay(iso: string): string {
   const { y, m, d } = parts(iso);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 }

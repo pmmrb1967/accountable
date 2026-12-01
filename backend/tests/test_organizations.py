@@ -36,8 +36,12 @@ def test_detail_has_contacts_deals_and_combined_timeline_newest_first(api):
     c = api.contact(organization_id=org["id"])
     d = api.deal(organization_id=org["id"])
     other = api.contact(name="Not linked")
-    api.activity(contact_id=c["id"], description="on contact", occurred_at="2026-11-01T09:00:00")
-    api.activity(deal_id=d["id"], description="on deal", occurred_at="2026-11-02T09:00:00")
+    api.activity(
+        contact_id=c["id"], description="on contact", occurred_at="2026-11-01T09:00:00"
+    )
+    api.activity(
+        deal_id=d["id"], description="on deal", occurred_at="2026-11-02T09:00:00"
+    )
     api.activity(contact_id=other["id"], description="elsewhere")
     detail = api.get(f"/api/organizations/{org['id']}")
     assert [x["id"] for x in detail["contacts"]] == [c["id"]]

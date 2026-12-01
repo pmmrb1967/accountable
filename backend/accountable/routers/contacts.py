@@ -3,11 +3,17 @@
 from datetime import date
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, and_, insert, update
+from sqlalchemy import Connection, and_, update
 
 from accountable import queries as q
-from accountable.db import activities, contacts, deals, organizations
-from accountable.schemas import ContactDetail, ContactIn, ContactOut, ContactPatch, Status
+from accountable.db import activities, contacts, deals, insert_row, organizations
+from accountable.schemas import (
+    ContactDetail,
+    ContactIn,
+    ContactOut,
+    ContactPatch,
+    Status,
+)
 
 router = APIRouter(prefix="/api/contacts", tags=["contacts"])
 
@@ -20,7 +26,7 @@ def list_contacts(status: Status | None = None, conn=q.Conn):
 @router.post("", response_model=ContactOut, status_code=201)
 def create_contact(body: ContactIn, conn: Connection = q.Conn):
     q.ensure_linked(conn, organizations, body.organization_id, "Organization")
-    new_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+    new_id = insert_row(conn, contacts, **body.model_dump())
     return q.get_contact(conn, new_id)
 
 
@@ -50,7 +56,9 @@ def contact_delete_impact(contact_id: int, conn: Connection = q.Conn):
     mine = activities.c.contact_id == contact_id
     return {
         "activities": q.count(conn, activities, mine),
-        "activities_on_deals": q.count(conn, activities, and_(mine, activities.c.deal_id.isnot(None))),
+        "activities_on_deals": q.count(
+            conn, activities, and_(mine, activities.c.deal_id.isnot(None))
+        ),
         "deals": q.count(conn, deals, deals.c.contact_id == contact_id),
     }
 

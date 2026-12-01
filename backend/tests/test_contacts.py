@@ -5,11 +5,19 @@ def test_create_lead_with_name_only(api):
 
 
 def test_unknown_status_rejected(client):
-    assert client.post("/api/contacts", json={"name": "A", "status": "vip"}).status_code == 422
+    assert (
+        client.post("/api/contacts", json={"name": "A", "status": "vip"}).status_code
+        == 422
+    )
 
 
 def test_unknown_organization_rejected(client):
-    assert client.post("/api/contacts", json={"name": "A", "organization_id": 42}).status_code == 422
+    assert (
+        client.post(
+            "/api/contacts", json={"name": "A", "organization_id": 42}
+        ).status_code
+        == 422
+    )
 
 
 def test_list_filters_by_status_and_shows_organization_name(api):
@@ -25,8 +33,12 @@ def test_list_filters_by_status_and_shows_organization_name(api):
 def test_detail_has_deals_and_timeline(api):
     c = api.contact()
     d = api.deal(contact_id=c["id"])
-    api.activity(contact_id=c["id"], description="first", occurred_at="2026-11-01T09:00:00")
-    api.activity(contact_id=c["id"], description="second", occurred_at="2026-11-03T09:00:00")
+    api.activity(
+        contact_id=c["id"], description="first", occurred_at="2026-11-01T09:00:00"
+    )
+    api.activity(
+        contact_id=c["id"], description="second", occurred_at="2026-11-03T09:00:00"
+    )
     detail = api.get(f"/api/contacts/{c['id']}")
     assert [x["id"] for x in detail["deals"]] == [d["id"]]
     assert [a["description"] for a in detail["timeline"]] == ["second", "first"]
@@ -34,7 +46,10 @@ def test_detail_has_deals_and_timeline(api):
 
 def test_patch_status(api):
     c = api.contact()
-    assert api.patch(f"/api/contacts/{c['id']}", {"status": "qualified"})["status"] == "qualified"
+    assert (
+        api.patch(f"/api/contacts/{c['id']}", {"status": "qualified"})["status"]
+        == "qualified"
+    )
 
 
 def test_delete_removes_activities_and_unlinks_deals(api, client):

@@ -4,6 +4,7 @@ Run `python -m accountable.seed --reset` (npm run seed) to wipe the database and
 """
 
 import argparse
+import itertools
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, Engine, insert
@@ -11,14 +12,26 @@ from sqlalchemy import Connection, Engine, insert
 from accountable import config, db, rules
 
 ORGANIZATIONS = [
-    ("Northwind Logistics", "Logistics", "Regional freight and last-mile delivery across the Midwest."),
+    (
+        "Northwind Logistics",
+        "Logistics",
+        "Regional freight and last-mile delivery across the Midwest.",
+    ),
     ("Harbor Dental Group", "Healthcare", "Eight dental practices on the east coast."),
     ("Bluepeak Retail", "Retail", "Outdoor and sports stores, 40 locations."),
-    ("Corliss Manufacturing", "Manufacturing", "Precision metal parts for the automotive trade."),
+    (
+        "Corliss Manufacturing",
+        "Manufacturing",
+        "Precision metal parts for the automotive trade.",
+    ),
     ("Fernway Hotels", "Hospitality", "Boutique hotels in six cities."),
     ("Lumen Health", "Healthcare", "Outpatient clinics and diagnostics."),
     ("Quarry Bank", "Finance", "Community bank with a growing business lending arm."),
-    ("Tidewell Foods", "Food and beverage", "Packaged soups and sauces sold to grocery chains."),
+    (
+        "Tidewell Foods",
+        "Food and beverage",
+        "Packaged soups and sauces sold to grocery chains.",
+    ),
     ("Kestrel Labs", "Software", "Data tooling for research teams."),
     ("Atlas Freight", "Logistics", "Long-haul trucking and warehousing."),
     ("Orchard Software", "Software", "Scheduling software for schools."),
@@ -131,48 +144,372 @@ LOST_DEALS = [
 # User activities: (type, contact index or None, deal name or None, description, days ago, hour,
 #                   follow-up in days from today or None, done)
 ACTIVITIES = [
-    ("call", 6, "ERP pilot", "Walked through the pilot scope with Dana. Wants a fixed price for phase one.", 6, 10, -3, False),
-    ("email", 8, "Booking portal", "Sent the first quote. Waiting on their revenue team.", 12, 14, -2, False),
-    ("email", 12, "Compliance suite", "Shared the pricing summary and the security overview.", 1, 16, -1, False),
-    ("call", 0, "Warehouse scanners", "Marcus asked for renewal terms on the scanner contract.", 0, 9, 0, False),
-    ("note", 16, "Data platform", "Their data team wants a live demo before the board meeting.", 3, 11, 5, False),
-    ("call", 2, "Imaging upgrade", "Dr. Alvarez is comparing two vendors. Check in after their budget review.", 4, 15, 8, False),
-    ("email", 21, "Team seats", "Sent the revised seat pricing. Legal is reviewing the order form.", 2, 13, 3, False),
-    ("note", 14, "Supplier portal", "Wants supplier onboarding done by the end of Q1.", 2, 11, 12, False),
-    ("call", 13, "Loan origination module", "Daniel confirmed budget sign-off is expected next month.", 5, 10, 21, False),
-    ("call", 35, None, "Intro call. Runs a small chain of bike shops and is curious about the CRM.", 9, 16, 1, False),
-    ("email", 4, "POS rollout", "Sent case studies from two other retail customers.", 8, 9, None, False),
-    ("note", 19, "Driver app", "Prefers a phased rollout starting with 20 drivers.", 10, 12, None, False),
-    ("call", 20, "Staff scheduling", "Discovery call. They run three systems for scheduling today.", 15, 14, None, False),
-    ("email", 26, "Event booking system", "Sent the product overview deck.", 18, 10, None, False),
-    ("call", 24, "Online store rebuild", "Reviewed the proposal together. Asked for a timeline.", 7, 15, None, False),
-    ("note", 18, "Contract renewal", "Renewal looks safe. They want a two-year term.", 13, 11, None, False),
-    ("call", 17, "Lab data migration", "Noah wants the migration done before their audit.", 6, 17, None, False),
-    ("email", 1, "Fleet tracking", "Introduced ourselves after the logistics expo.", 11, 10, None, False),
-    ("note", 23, "Clinic expansion pilot", "New clinic opens in February, timing matters.", 16, 13, None, False),
-    ("call", 38, "Consulting retainer", "Agreed to scope a small retainer.", 14, 15, None, False),
-    ("call", 10, "Patient analytics", "Emily wants to see the reporting module.", 20, 11, -12, True),
-    ("email", 12, "Compliance suite", "Sent the first draft of the proposal.", 24, 9, -18, True),
-    ("call", 22, "Clinic onboarding", "Signed. Kick-off booked for next week.", 6, 15, None, False),
-    ("note", 18, "Warehouse sensors", "Install went well, they are happy.", 30, 10, None, False),
-    ("call", 13, "Treasury dashboard", "Closed. Daniel will introduce us to the lending team.", 50, 14, None, False),
-    ("email", 17, "Research workspace", "Sent the signed order form back.", 68, 16, None, False),
-    ("call", 26, "Summer venue package", "Confirmed the package for the summer season.", 98, 11, None, False),
-    ("note", 21, "School onboarding", "Rollout to 30 schools planned over the term.", 130, 9, None, False),
-    ("call", 27, "Guest wifi", "Lost on price to a local provider.", 24, 12, None, False),
-    ("call", 28, "Fleet leasing", "They went with their existing bank.", 120, 10, None, False),
+    (
+        "call",
+        6,
+        "ERP pilot",
+        "Walked through the pilot scope with Dana. Wants a fixed price for phase one.",
+        6,
+        10,
+        -3,
+        False,
+    ),
+    (
+        "email",
+        8,
+        "Booking portal",
+        "Sent the first quote. Waiting on their revenue team.",
+        12,
+        14,
+        -2,
+        False,
+    ),
+    (
+        "email",
+        12,
+        "Compliance suite",
+        "Shared the pricing summary and the security overview.",
+        1,
+        16,
+        -1,
+        False,
+    ),
+    (
+        "call",
+        0,
+        "Warehouse scanners",
+        "Marcus asked for renewal terms on the scanner contract.",
+        0,
+        9,
+        0,
+        False,
+    ),
+    (
+        "note",
+        16,
+        "Data platform",
+        "Their data team wants a live demo before the board meeting.",
+        3,
+        11,
+        5,
+        False,
+    ),
+    (
+        "call",
+        2,
+        "Imaging upgrade",
+        "Dr. Alvarez is comparing two vendors. Check in after their budget review.",
+        4,
+        15,
+        8,
+        False,
+    ),
+    (
+        "email",
+        21,
+        "Team seats",
+        "Sent the revised seat pricing. Legal is reviewing the order form.",
+        2,
+        13,
+        3,
+        False,
+    ),
+    (
+        "note",
+        14,
+        "Supplier portal",
+        "Wants supplier onboarding done by the end of Q1.",
+        2,
+        11,
+        12,
+        False,
+    ),
+    (
+        "call",
+        13,
+        "Loan origination module",
+        "Daniel confirmed budget sign-off is expected next month.",
+        5,
+        10,
+        21,
+        False,
+    ),
+    (
+        "call",
+        35,
+        None,
+        "Intro call. Runs a small chain of bike shops and is curious about the CRM.",
+        9,
+        16,
+        1,
+        False,
+    ),
+    (
+        "email",
+        4,
+        "POS rollout",
+        "Sent case studies from two other retail customers.",
+        8,
+        9,
+        None,
+        False,
+    ),
+    (
+        "note",
+        19,
+        "Driver app",
+        "Prefers a phased rollout starting with 20 drivers.",
+        10,
+        12,
+        None,
+        False,
+    ),
+    (
+        "call",
+        20,
+        "Staff scheduling",
+        "Discovery call. They run three systems for scheduling today.",
+        15,
+        14,
+        None,
+        False,
+    ),
+    (
+        "email",
+        26,
+        "Event booking system",
+        "Sent the product overview deck.",
+        18,
+        10,
+        None,
+        False,
+    ),
+    (
+        "call",
+        24,
+        "Online store rebuild",
+        "Reviewed the proposal together. Asked for a timeline.",
+        7,
+        15,
+        None,
+        False,
+    ),
+    (
+        "note",
+        18,
+        "Contract renewal",
+        "Renewal looks safe. They want a two-year term.",
+        13,
+        11,
+        None,
+        False,
+    ),
+    (
+        "call",
+        17,
+        "Lab data migration",
+        "Noah wants the migration done before their audit.",
+        6,
+        17,
+        None,
+        False,
+    ),
+    (
+        "email",
+        1,
+        "Fleet tracking",
+        "Introduced ourselves after the logistics expo.",
+        11,
+        10,
+        None,
+        False,
+    ),
+    (
+        "note",
+        23,
+        "Clinic expansion pilot",
+        "New clinic opens in February, timing matters.",
+        16,
+        13,
+        None,
+        False,
+    ),
+    (
+        "call",
+        38,
+        "Consulting retainer",
+        "Agreed to scope a small retainer.",
+        14,
+        15,
+        None,
+        False,
+    ),
+    (
+        "call",
+        10,
+        "Patient analytics",
+        "Emily wants to see the reporting module.",
+        20,
+        11,
+        -12,
+        True,
+    ),
+    (
+        "email",
+        12,
+        "Compliance suite",
+        "Sent the first draft of the proposal.",
+        24,
+        9,
+        -18,
+        True,
+    ),
+    (
+        "call",
+        22,
+        "Clinic onboarding",
+        "Signed. Kick-off booked for next week.",
+        6,
+        15,
+        None,
+        False,
+    ),
+    (
+        "note",
+        18,
+        "Warehouse sensors",
+        "Install went well, they are happy.",
+        30,
+        10,
+        None,
+        False,
+    ),
+    (
+        "call",
+        13,
+        "Treasury dashboard",
+        "Closed. Daniel will introduce us to the lending team.",
+        50,
+        14,
+        None,
+        False,
+    ),
+    (
+        "email",
+        17,
+        "Research workspace",
+        "Sent the signed order form back.",
+        68,
+        16,
+        None,
+        False,
+    ),
+    (
+        "call",
+        26,
+        "Summer venue package",
+        "Confirmed the package for the summer season.",
+        98,
+        11,
+        None,
+        False,
+    ),
+    (
+        "note",
+        21,
+        "School onboarding",
+        "Rollout to 30 schools planned over the term.",
+        130,
+        9,
+        None,
+        False,
+    ),
+    (
+        "call",
+        27,
+        "Guest wifi",
+        "Lost on price to a local provider.",
+        24,
+        12,
+        None,
+        False,
+    ),
+    (
+        "call",
+        28,
+        "Fleet leasing",
+        "They went with their existing bank.",
+        120,
+        10,
+        None,
+        False,
+    ),
     ("email", 5, None, "Sent a newsletter sign-up confirmation.", 25, 9, None, False),
     ("note", 31, None, "Met at the regional banking conference.", 33, 13, None, False),
     ("call", 32, None, "Quick intro. Not ready until next year.", 45, 15, None, False),
     ("email", 36, None, "Sent the getting started guide.", 19, 10, -40, True),
     ("note", 37, None, "Referred by Mia Novak.", 27, 12, None, False),
-    ("call", 29, "Telehealth pilot", "Pilot results were strong, expanding to two more clinics.", 200, 11, None, False),
-    ("email", 30, "Cold chain monitoring", "Sent the final contract.", 240, 14, None, False),
-    ("note", 9, None, "Interested in revenue reporting for next season.", 40, 16, None, False),
-    ("call", 11, None, "Jacob asked about data hosting in the US.", 22, 10, None, False),
+    (
+        "call",
+        29,
+        "Telehealth pilot",
+        "Pilot results were strong, expanding to two more clinics.",
+        200,
+        11,
+        None,
+        False,
+    ),
+    (
+        "email",
+        30,
+        "Cold chain monitoring",
+        "Sent the final contract.",
+        240,
+        14,
+        None,
+        False,
+    ),
+    (
+        "note",
+        9,
+        None,
+        "Interested in revenue reporting for next season.",
+        40,
+        16,
+        None,
+        False,
+    ),
+    (
+        "call",
+        11,
+        None,
+        "Jacob asked about data hosting in the US.",
+        22,
+        10,
+        None,
+        False,
+    ),
     ("email", 34, None, "Sent pricing for the warehouse add-on.", 17, 15, None, False),
-    ("note", 39, None, "Very happy with the banquet software so far.", 60, 12, None, False),
-    ("call", 3, "Records digitising", "They paused the project for this year.", 77, 11, None, False),
+    (
+        "note",
+        39,
+        None,
+        "Very happy with the banquet software so far.",
+        60,
+        12,
+        None,
+        False,
+    ),
+    (
+        "call",
+        3,
+        "Records digitising",
+        "They paused the project for this year.",
+        77,
+        11,
+        None,
+        False,
+    ),
     ("call", 15, None, "Luis wants a call after the holiday rush.", 9, 13, 30, False),
 ]
 
@@ -191,12 +528,18 @@ def _at(day: date, hour: int, minute: int = 0) -> datetime:
 
 
 def _slug(name: str) -> str:
-    return "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-").replace("--", "-")
+    return (
+        "".join(ch if ch.isalnum() else "-" for ch in name.lower())
+        .strip("-")
+        .replace("--", "-")
+    )
 
 
-def _insert_stage_changes(conn: Connection, deal_id: int, path: list[str], end: datetime) -> None:
+def _insert_stage_changes(
+    conn: Connection, deal_id: int, path: list[str], end: datetime
+) -> None:
     """Stage-change entries along a path of stages, the last one at `end`."""
-    steps = list(zip(path, path[1:]))
+    steps = list(itertools.pairwise(path))
     for i, (src, dst) in enumerate(steps):
         when = end - timedelta(days=9 * (len(steps) - 1 - i), hours=i)
         conn.execute(
@@ -211,7 +554,13 @@ def _insert_stage_changes(conn: Connection, deal_id: int, path: list[str], end: 
         )
 
 
-def _deal(conn: Connection, contact_ids: list[int], org_ids: list[int], position: dict, **values) -> int:
+def _deal(
+    conn: Connection,
+    contact_ids: list[int],
+    org_ids: list[int],
+    position: dict,
+    **values,
+) -> int:
     org = values.pop("org")
     contact = values.pop("contact")
     stage = values["stage"]
@@ -222,18 +571,21 @@ def _deal(conn: Connection, contact_ids: list[int], org_ids: list[int], position
         position=float(position.get(stage, 0)),
     )
     position[stage] = position.get(stage, 0) + 1
-    return conn.execute(insert(db.deals).values(**values)).inserted_primary_key[0]
+    return db.insert_row(conn, db.deals, **values)
 
 
 def seed(engine: Engine, today: date) -> None:
     """Insert the sample data into empty tables."""
     with engine.begin() as conn:
         org_ids = [
-            conn.execute(
-                insert(db.organizations).values(
-                    name=name, industry=industry, notes=notes, website=f"https://{_slug(name)}.example"
-                )
-            ).inserted_primary_key[0]
+            db.insert_row(
+                conn,
+                db.organizations,
+                name=name,
+                industry=industry,
+                notes=notes,
+                website=f"https://{_slug(name)}.example",
+            )
             for name, industry, notes in ORGANIZATIONS
         ]
 
@@ -242,63 +594,107 @@ def seed(engine: Engine, today: date) -> None:
             first, last = name.replace("Dr. ", "").split(" ", 1)
             domain = _slug(ORGANIZATIONS[org][0]) if org is not None else "mail"
             contact_ids.append(
-                conn.execute(
-                    insert(db.contacts).values(
-                        name=name,
-                        job_title=title,
-                        status=status,
-                        organization_id=org_ids[org] if org is not None else None,
-                        email=f"{first.lower()}.{_slug(last)}@{domain}.example",
-                        phone=f"+1 555 01{i:02d} {(i * 37) % 100:02d}",
-                    )
-                ).inserted_primary_key[0]
+                db.insert_row(
+                    conn,
+                    db.contacts,
+                    name=name,
+                    job_title=title,
+                    status=status,
+                    organization_id=org_ids[org] if org is not None else None,
+                    email=f"{first.lower()}.{_slug(last)}@{domain}.example",
+                    phone=f"+1 555 01{i:02d} {(i * 37) % 100:02d}",
+                )
             )
 
         deal_ids: dict[str, int] = {}
         position: dict[str, int] = {}
         for name, org, contact, stage, value, days in OPEN_DEALS:
             deal_id = _deal(
-                conn, contact_ids, org_ids, position,
-                name=name, org=org, contact=contact, stage=stage, value=value,
+                conn,
+                contact_ids,
+                org_ids,
+                position,
+                name=name,
+                org=org,
+                contact=contact,
+                stage=stage,
+                value=value,
                 close_date=today + timedelta(days=days),
             )
             deal_ids[name] = deal_id
             index = rules.OPEN_STAGES.index(stage)
             if index:
                 path = list(rules.OPEN_STAGES[index - 1 : index + 1])
-                _insert_stage_changes(conn, deal_id, path, _at(today - timedelta(days=3 + index * 4), 11))
+                _insert_stage_changes(
+                    conn, deal_id, path, _at(today - timedelta(days=3 + index * 4), 11)
+                )
 
         for name, org, contact, value, months, day in WON_DEALS:
             closed = _months_ago(today, months, day)
             deal_id = _deal(
-                conn, contact_ids, org_ids, position,
-                name=name, org=org, contact=contact, stage="won", value=value, close_date=closed,
+                conn,
+                contact_ids,
+                org_ids,
+                position,
+                name=name,
+                org=org,
+                contact=contact,
+                stage="won",
+                value=value,
+                close_date=closed,
             )
             deal_ids[name] = deal_id
-            _insert_stage_changes(conn, deal_id, ["proposal", "negotiation", "won"], _at(closed, 14, 2))
+            _insert_stage_changes(
+                conn, deal_id, ["proposal", "negotiation", "won"], _at(closed, 14, 2)
+            )
 
         for name, org, contact, value, reached, days in LOST_DEALS:
             closed = today - timedelta(days=days)
             deal_id = _deal(
-                conn, contact_ids, org_ids, position,
-                name=name, org=org, contact=contact, stage="lost", value=value, close_date=closed,
+                conn,
+                contact_ids,
+                org_ids,
+                position,
+                name=name,
+                org=org,
+                contact=contact,
+                stage="lost",
+                value=value,
+                close_date=closed,
             )
             deal_ids[name] = deal_id
             _insert_stage_changes(conn, deal_id, [reached, "lost"], _at(closed, 16, 30))
 
         deal_contact = dict(DEAL_MAIN_CONTACT)
-        for kind, contact, deal_name, text, days_ago, hour, follow_up, done in ACTIVITIES:
+        for (
+            kind,
+            contact,
+            deal_name,
+            text,
+            days_ago,
+            hour,
+            follow_up,
+            done,
+        ) in ACTIVITIES:
             deal_id = deal_ids[deal_name] if deal_name else None
             # Activities on a deal are on its main contact too (R26).
-            contact_index = deal_contact.get(deal_name, contact) if deal_name else contact
+            contact_index = (
+                deal_contact.get(deal_name, contact) if deal_name else contact
+            )
             conn.execute(
                 insert(db.activities).values(
                     type=kind,
-                    contact_id=contact_ids[contact_index] if contact_index is not None else None,
+                    contact_id=contact_ids[contact_index]
+                    if contact_index is not None
+                    else None,
                     deal_id=deal_id,
                     description=text,
-                    occurred_at=_at(today - timedelta(days=days_ago), hour, (days_ago * 7) % 60),
-                    follow_up_date=today + timedelta(days=follow_up) if follow_up is not None else None,
+                    occurred_at=_at(
+                        today - timedelta(days=days_ago), hour, (days_ago * 7) % 60
+                    ),
+                    follow_up_date=today + timedelta(days=follow_up)
+                    if follow_up is not None
+                    else None,
                     done=done,
                 )
             )
@@ -320,7 +716,9 @@ def reset(engine: Engine, today: date) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fill the Accountable database with sample data.")
+    parser = argparse.ArgumentParser(
+        description="Fill the Accountable database with sample data."
+    )
     parser.add_argument("--reset", action="store_true", help="wipe the database first")
     args = parser.parse_args()
     path = config.db_path()

@@ -1,7 +1,11 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useCreateActivity, useDeleteActivity, useUpdateActivity } from "../api/hooks";
+import {
+  useCreateActivity,
+  useDeleteActivity,
+  useUpdateActivity,
+} from "../api/hooks";
 import type { Activity } from "../api/types";
 import { todayISO } from "../lib/dates";
 import { ActivityForm } from "./ActivityForm";
@@ -19,7 +23,13 @@ interface Props {
 }
 
 /** The timeline panel on a record page, with log, edit, delete and mark done (R25–R28). */
-export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideDeal }: Props) {
+export function RecordTimeline({
+  activities,
+  logOn,
+  subtitle,
+  hideContact,
+  hideDeal,
+}: Props) {
   const [logging, setLogging] = useState(false);
   const [editing, setEditing] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState<Activity | null>(null);
@@ -38,7 +48,11 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
           <p className="panel-sub">{subtitle}</p>
         </div>
         {logOn && (
-          <button type="button" className="btn btn-primary btn-small" onClick={() => setLogging(true)}>
+          <button
+            type="button"
+            className="btn btn-primary btn-small"
+            onClick={() => setLogging(true)}
+          >
             <Plus size={15} aria-hidden />
             Log activity
           </button>
@@ -56,7 +70,8 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
             { id: a.id, done: true },
             {
               onSuccess: () => toast.success("Follow-up marked done"),
-              onError: (e) => toast.error(`Couldn't mark the follow-up done: ${e.message}`),
+              onError: (e) =>
+                toast.error(`Couldn't mark the follow-up done: ${e.message}`),
             },
           )
         }
@@ -95,7 +110,13 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
       <ConfirmDialog
         open={deleting !== null}
         title="Delete this activity?"
-        lines={deleting ? [`"${deleting.description.slice(0, 120)}" will be removed from every timeline it shows on.`] : []}
+        lines={
+          deleting
+            ? [
+                `"${deleting.description.slice(0, 120)}" will be removed from every timeline it shows on.`,
+              ]
+            : []
+        }
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
           const target = deleting;
@@ -103,7 +124,8 @@ export function RecordTimeline({ activities, logOn, subtitle, hideContact, hideD
           if (target)
             remove.mutate(target.id, {
               onSuccess: () => toast.success("Activity deleted"),
-              onError: (e) => toast.error(`Couldn't delete the activity: ${e.message}`),
+              onError: (e) =>
+                toast.error(`Couldn't delete the activity: ${e.message}`),
             });
         }}
       />

@@ -26,4 +26,3 @@ def create_app(db_path: Path | None = None, seed_if_empty: bool = True) -> FastA
     for module in (organizations, contacts, deals, activities, dashboard):
         app.include_router(module.router)
     return app
-

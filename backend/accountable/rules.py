@@ -14,7 +14,14 @@ STAGE_LABELS = {
     "won": "Won",
     "lost": "Lost",
 }
-STAGE_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+STAGE_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 
 CONTACT_STATUSES = ("lead", "qualified", "customer")
 USER_ACTIVITY_TYPES = ("note", "call", "email")
@@ -37,7 +44,9 @@ def apply_stage_change(
         return {}
     changes: dict[str, Any] = {
         "stage": new_stage,
-        "probability": STAGE_PROBABILITY[new_stage] if probability is None else probability,
+        "probability": STAGE_PROBABILITY[new_stage]
+        if probability is None
+        else probability,
     }
     if new_stage in CLOSED_STAGES:
         changes["close_date"] = today
@@ -60,13 +69,13 @@ def expected_revenue(value: int, probability: int) -> int:
 
 def position_between(prev: float | None, nxt: float | None) -> float:
     """A board position between the card above (prev) and the card below (nxt)."""
-    if prev is None and nxt is None:
-        return 0.0
-    if prev is None:
-        return nxt - 1.0
-    if nxt is None:
+    if prev is not None and nxt is not None:
+        return (prev + nxt) / 2
+    if prev is not None:
         return prev + 1.0
-    return (prev + nxt) / 2
+    if nxt is not None:
+        return nxt - 1.0
+    return 0.0
 
 
 def needs_renumber(prev: float | None, nxt: float | None) -> bool:

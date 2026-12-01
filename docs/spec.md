@@ -1,20 +1,49 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. Where the intent leaves a choice open, the spec makes one and says so in **Concerns** below. Tech choices follow `docs/TECH_STACK.md`; the look follows the brand skill.
+This spec describes Accountable as it is today: the problem it solves, what it does, and how it is built. It is the reference for the product. Every change updates it in the same branch, so it always matches the code. Each change's own reasons and plan are in `docs/changes/<branch name>/`. Tech choices follow `docs/TECH_STACK.md`; the look follows the brand skill.
+
+Requirement numbers (R1, R2…) and concern numbers are cited by code, tests and plans. Keep them stable: give new requirements new numbers, and mark removed ones as removed rather than renumbering.
+
+## Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## What Accountable is
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+It has five sections:
+
+- **Dashboard**, the landing page: how sales are going at a glance, with revenue and deals won month by month, the open pipeline and its expected revenue, a sales funnel, recent activity and the follow-ups coming up or overdue. It should be visually stunning.
+- **Organizations**: the companies we do business with, each with its contacts, deals and a combined timeline.
+- **Contacts**: the people we deal with, from leads to customers, with a filter by status and a timeline for each.
+- **Deals**: the potential sales, with stage, value and close date; late deals stand out.
+- **Pipeline**: the deals as cards on a board, one column per stage, moved by drag and drop.
+
+It works on four kinds of record (organizations, contacts, deals and activities) and comes with realistic sample data, so every screen looks alive the first time it starts.
+
+## Who uses it
+
+- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
+- No other systems are involved yet.
+
+## Later
+
+Not built yet, and each needs its own change: sign-in, several people sharing the same data, and a record of who did what; making Accountable available beyond the computer it runs on (Supabase for sign-in and the database, deployed to Render, per `docs/TECH_STACK.md`). Everything listed in R7 is out of scope until a change brings it in.
 
 ## Concerns
 
-Each concern has an answer, which the rest of the spec follows. All 13 answers were agreed with the user on 2026-11-27. To change one, update it here and in the section it points to.
+Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27. To change one, update it here and in the section it points to.
 
 1. **Fonts with no internet.** The brand fonts come from Google Fonts, but the app must work offline. *Answer:* bundle them with the `@fontsource` npm packages (Instrument Sans, Instrument Serif, JetBrains Mono) so they ship with the frontend. (Look and feel)
 2. **Six stages, five brand colors.** The brand gives five colors for side-by-side series, and Raspberry is the alert color, which late deals and overdue follow-ups need. *Answer:* New Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight, Won Sea Green, Lost grey (Midnight at 35%). Raspberry is kept for late and overdue only. (Look and feel)
 3. **What "value reaching each stage" means in the funnel.** *Answer:* the funnel is cumulative. A deal counts in its current stage and every open stage before it, so a Negotiation deal counts in New, Qualified, Proposal and Negotiation, and a Won deal counts in all four plus Won. Lost deals are left out, because we only know where they ended up. (Dashboard)
-4. **Stage-change entries in the timeline.** The intent limits activity types to note, call and email. *Answer:* stage changes are stored as activities of a fourth, system-only type `stage_change`. They can't be created, edited or deleted by hand, and they have no follow-up. (Data model, Activities)
-5. **Deleting a contact deletes activities that also sit on a deal.** An activity logged on a deal is linked to the deal's main contact, so deleting that contact removes it from the deal's timeline too. *Answer:* follow the intent as written, and say so in the confirm dialog with counts ("3 activities will be deleted, 2 of them also on deals"). Unlinking the contact and keeping those activities was considered and not chosen. Stage-change entries belong to the deal and are never linked to a contact, so they are never lost this way. (Deleting)
+4. **Stage-change entries in the timeline.** Users log only notes, calls and emails, but stage changes need timeline entries too. *Answer:* stage changes are stored as activities of a fourth, system-only type `stage_change`. They can't be created, edited or deleted by hand, and they have no follow-up. (Data model, Activities)
+5. **Deleting a contact deletes activities that also sit on a deal.** An activity logged on a deal is linked to the deal's main contact, so deleting that contact removes it from the deal's timeline too. *Answer:* delete them with the contact (R31), and say so in the confirm dialog with counts ("3 activities will be deleted, 2 of them also on deals"). Unlinking the contact and keeping those activities was considered and not chosen. Stage-change entries belong to the deal and are never linked to a contact, so they are never lost this way. (Deleting)
 6. **Main contact changes after an activity was logged.** *Answer:* an activity keeps the contact it was linked to when logged. Changing a deal's main contact doesn't move old activities. (Activities)
 7. **Hand-set probability and a stage change in the same edit.** *Answer:* when the deal form changes both stage and probability, the typed probability wins. When only the stage changes (form or drag), the new stage's usual probability replaces whatever was there. (Deals)
 8. **Moving a deal out of Won or Lost.** *Answer:* allowed. The close date stays as it was and can be edited; if it's in the past the deal is late straight away. (Deals)
-9. **Won and Lost columns on the board.** The board has one column per stage, so six columns. *Answer:* the board's header totals cover open deals only, as the intent says. Each column shows its own count, total value and expected revenue, so Won shows its value at 100% and Lost shows $0 USD expected. (Pipeline)
+9. **Won and Lost columns on the board.** The board has one column per stage, so six columns. *Answer:* the board's header totals cover open deals only (R40). Each column shows its own count, total value and expected revenue, so Won shows its value at 100% and Lost shows $0 USD expected. (Pipeline)
 10. **Which follow-ups the dashboard shows.** *Answer:* every follow-up not done that is overdue, due today, or due in the next 14 days, in date order. Later ones show on their contact or deal timeline only. (Dashboard)
 11. **"Today" and dates.** *Answer:* "today" is the computer's local date, worked out in the browser and sent to the API with requests that depend on it. Close dates and follow-up dates are plain dates; an activity's "when it happened" is a date and time. (API)
 12. **Sample data ages.** *Answer:* the seed builds its dates relative to the day it runs, so a fresh seed always has deals running late, follow-ups due soon and wins spread over the last 12 months. Data seeded long ago will drift; `npm run seed` brings it back. (Sample data)
@@ -114,8 +143,10 @@ Requirement IDs (R1, R2…) are referenced by the plan and tests.
 ### Quality
 
 - **R55** No errors or warnings in the browser console on any screen or action.
-- **R56** `npm test` runs frontend unit tests, backend unit tests and Playwright end-to-end tests against a database of their own, and fails if any fails.
-- **R57** Before the MVP is called done, a person uses every section and action in a real browser and checks each screen by eye.
+- **R56** `npm test` runs frontend unit tests, backend unit tests and Playwright end-to-end tests against a database of their own, and fails if any fails. Unit-test coverage is at least 80% for the frontend and the backend.
+- **R58** `npm run check` runs every check and fails if any fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`), `tsc` and `ty` type checks, gitleaks over the repo and its history (the git-ignored `.env` is allowed), and `npm test`. `npm run check:quick` does the same without the end-to-end tests. `npm run format` fixes the formatting.
+- **R59** Hooks keep the checks close to the work: a lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks, without the tests. In Claude Code, finishing a turn runs `npm run check:quick` and sends a failure back once (the next stop goes through, so it can't loop), and any edit to `.env` is refused.
+- **R57** Before a change is called done, a person uses every section and action it touches in a real browser, the way a salesperson would, and checks each screen by eye with the console open. Passing tests is necessary but not enough.
 
 ## Design
 
@@ -128,7 +159,7 @@ browser ── React app (Vite, :5173) ──/api proxy──▶ FastAPI (:8000)
 - `frontend/`: React + TypeScript + Vite. Vite proxies `/api` to the backend, so the browser sees one origin.
 - `backend/`: FastAPI app. All database access through SQLAlchemy Core expressions, no raw SQL strings.
 - Database file: `data/accountable.db` at the repo root, git-ignored. The path comes from `ACCOUNTABLE_DB` when set; tests set it to a temporary file.
-- On startup the backend creates the tables if missing and seeds when the database is new (no organizations table rows and no seed marker).
+- On startup the backend creates the tables if missing, and seeds the sample data when it had to create them. A database whose records were all deleted is not new and stays empty.
 - Ports come from `ACCOUNTABLE_API_PORT` (default 8000) and `ACCOUNTABLE_WEB_PORT` (default 5173).
 
 ### Repo layout
@@ -139,8 +170,11 @@ pyproject.toml, uv.lock backend dependencies
 backend/
   accountable/
     main.py             FastAPI app, routers, startup
+    serve.py            starts Uvicorn on the API port (python -m accountable.serve)
+    config.py           database path and API port from the environment
     db.py               engine, metadata, tables
     rules.py            stage probabilities, late, expected revenue, stage-change logic
+    queries.py          shared Core queries, request transaction, today, errors
     seed.py             sample data (python -m accountable.seed)
     routers/            organizations.py, contacts.py, deals.py, activities.py, dashboard.py
     schemas.py          Pydantic request and response models
@@ -148,11 +182,18 @@ backend/
 frontend/
   src/
     api/                typed fetch client and TanStack Query hooks
-    components/         DataTable, SidePanel, ConfirmDialog, Timeline, Money, StageTag, LateTag...
+    components/         DataTable, SidePanel, ConfirmDialog, Timeline, Editors, DeleteDialogs, bits (Money, tags)...
     pages/              Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
     lib/                money and date formatting, stage colors
 e2e/                    Playwright tests and config
 data/                   SQLite file (git-ignored)
+docs/
+  spec.md               this file: the product as it is today
+  TECH_STACK.md         the stack
+  STATUS.md             how to run it, and a log of the work
+  REVIEW.md             the review policy
+  mockups/              the design directions; B is the reference
+  changes/<branch>/     one folder per change: intent.md and plan.md
 ```
 
 ### Scripts
@@ -160,8 +201,13 @@ data/                   SQLite file (git-ignored)
 | Command | Does |
 | --- | --- |
 | `npm install` | installs the frontend and runs `uv sync` for the backend (postinstall) |
-| `npm run dev` | starts backend (`uv run uvicorn`) and frontend (`vite`) together with `concurrently` |
-| `npm test` | `vitest run`, then `uv run pytest`, then `playwright test`; stops at the first failure |
+| `npm run dev` | starts backend (`uv run python -m accountable.serve`) and frontend (`vite`) together with `concurrently` |
+| `npm test` | `vitest run --coverage`, then `uv run pytest --cov`, then `playwright test`; stops at the first failure; under 80% unit coverage fails |
+| `npm run check` | `check:static` (the `lint:*` and `types:*` scripts and `secrets`), then `npm test`, with `npm-run-all2`, carrying on past a failure and failing at the end |
+| `npm run check:quick` | the same without `test:e2e` |
+| `lefthook.yml` | pre-commit: Prettier and ruff format on the staged files (re-staged), then ESLint, ruff check, `tsc`, `ty`, `gitleaks git --pre-commit --staged`; installed by `postinstall` |
+| `.claude/settings.json` | Claude Code hooks: Stop runs `.claude/hooks/check-on-stop.mjs`, PreToolUse runs `.claude/hooks/protect-env.mjs` |
+| `npm run format` | `prettier --write` on `frontend/`, `e2e/` and `playwright.config.ts`, then `ruff format` |
 | `npm run seed` | `uv run python -m accountable.seed --reset` |
 
 Cross-platform: scripts call `uv`, `vite` and `playwright` directly, with no shell-specific syntax. Environment variables are set with `cross-env` where needed.
@@ -183,7 +229,8 @@ Cross-platform: scripts call `uv`, `vite` and `playwright` directly, with no she
 | Toasts | Sonner |
 | Backend | FastAPI, SQLAlchemy Core, Pydantic, Uvicorn |
 | Tests | Vitest + Testing Library, pytest + httpx TestClient, Playwright Test (`channel: "chrome"`) |
-| Dev runner | concurrently, cross-env |
+| Dev runner | concurrently, cross-env, npm-run-all2 |
+| Checks | Prettier, ESLint (typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y), ruff, ty, gitleaks, `@vitest/coverage-v8`, pytest-cov |
 
 ### Data model
 
@@ -249,9 +296,11 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 - `StageTag`, `StatusTag`, `LateTag`: small rounded tags in the colors below.
 - Selects for organization and contact are searchable comboboxes.
 
-**Data flow:** TanStack Query holds server data. Every mutation invalidates the affected queries (lists, record pages, dashboard), so all screens reflect a change without a manual refresh. The pipeline uses an optimistic update on drop (R40) and rolls back on error with a toast.
+**Data flow:** TanStack Query holds server data. Every mutation refreshes all queries when it settles (one user and small data make that cheap), so all screens reflect a change without a manual refresh. The pipeline uses an optimistic update on drop (R40); while any move is saving it ignores server data, and a failed move puts back only that card, with a toast. Other saves that fail say so with a toast or a message in the form.
 
 ### Look and feel
+
+The look follows Accountable's brand guidelines (the brand skill), which take priority over any general design guidance.
 
 - **Type:** Instrument Sans for headings and body; Instrument Serif for the display headline on the dashboard ("Open pipeline, $567K USD") and page titles; JetBrains Mono for money, percentages, counts and dates in tables.
 - **Surfaces:** page `#F0F4F5`, white panels (20px radius) and cards (14px radius), soft shadow, no outlines, no single-edge borders, no gradient fills beyond at most a subtle one under the line chart.

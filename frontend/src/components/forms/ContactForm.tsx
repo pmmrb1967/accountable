@@ -5,7 +5,13 @@ import { z } from "zod";
 import type { ContactInput } from "../../api/types";
 import { STATUSES } from "../../lib/stages";
 import { Combobox, type Option } from "../Combobox";
-import { Field, FormActions, FormError, optionalText, requiredName } from "./Field";
+import {
+  Field,
+  FormActions,
+  FormError,
+  optionalText,
+  requiredName,
+} from "./Field";
 
 const schema = z.object({
   name: requiredName,
@@ -23,7 +29,12 @@ interface Props {
   onCancel: () => void;
 }
 
-export function ContactForm({ initial, organizations, onSubmit, onCancel }: Props) {
+export function ContactForm({
+  initial,
+  organizations,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -53,8 +64,13 @@ export function ContactForm({ initial, organizations, onSubmit, onCancel }: Prop
   return (
     <form className="form" onSubmit={submit} noValidate>
       <FormError message={serverError} />
-      <Field id="contact-name" label="Name" required error={errors.name?.message}>
-        <input id="contact-name" autoFocus {...register("name")} />
+      <Field
+        id="contact-name"
+        label="Name"
+        required
+        error={errors.name?.message}
+      >
+        <input id="contact-name" data-autofocus {...register("name")} />
       </Field>
       <div className="field-row">
         <Field id="contact-status" label="Status">
@@ -92,7 +108,11 @@ export function ContactForm({ initial, organizations, onSubmit, onCancel }: Prop
       <Field id="contact-phone" label="Phone">
         <input id="contact-phone" type="tel" {...register("phone")} />
       </Field>
-      <FormActions submitLabel={initial ? "Save changes" : "Add contact"} busy={isSubmitting} onCancel={onCancel} />
+      <FormActions
+        submitLabel={initial ? "Save changes" : "Add contact"}
+        busy={isSubmitting}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

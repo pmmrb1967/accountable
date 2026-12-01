@@ -58,7 +58,9 @@ def test_many_moves_into_the_same_gap_keep_order(api, board):
     # Repeated halving shrinks the gap below the renumber threshold.
     extra = [api.deal(name=f"x{i}", stage="new")["id"] for i in range(40)]
     for x in extra:
-        api.move(x, "proposal", before_id=board["a"], after_id=api.column("proposal")[1])
+        api.move(
+            x, "proposal", before_id=board["a"], after_id=api.column("proposal")[1]
+        )
     col = api.column("proposal")
     assert col[0] == board["a"]
     assert col[-2:] == [board["b"], board["c"]]

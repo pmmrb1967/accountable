@@ -23,11 +23,16 @@ function detailMessage(detail: unknown): string {
 }
 
 /** Calls the backend. Every request carries the browser's local date (spec concern 11). */
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
   const sep = path.includes("?") ? "&" : "?";
   const resp = await fetch(`/api${path}${sep}today=${todayISO()}`, {
     method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (resp.status === 204) return undefined as T;

@@ -11,7 +11,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.3", "httpx>=0.28"]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.17.6",
+    "ty>=0.0.112",
+    "pytest-cov>=7.1.0",
+]
 
 [tool.uv]
 package = false
@@ -23,3 +29,27 @@ filterwarnings = [
     # starlette's TestClient suggests a newer httpx package; httpx works and is kept.
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]
+
+[tool.ruff]
+src = ["backend"]
+include = ["backend/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.environment]
+extra-paths = ["backend"]
+
+[tool.ty.src]
+include = ["backend"]
+
+[tool.coverage.run]
+source = ["accountable"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

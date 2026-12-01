@@ -9,7 +9,14 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Search, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Pencil,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 interface Props<T> {
@@ -30,9 +37,11 @@ interface Props<T> {
 const matchesAnyColumn: FilterFn<unknown> = (row, _columnId, value: string) => {
   const needle = value.trim().toLowerCase();
   if (!needle) return true;
-  return row
-    .getAllCells()
-    .some((cell) => String(cell.getValue() ?? "").toLowerCase().includes(needle));
+  return row.getAllCells().some((cell) =>
+    String(cell.getValue() ?? "")
+      .toLowerCase()
+      .includes(needle),
+  );
 };
 
 /** Text sorts ignore case; numbers sort as numbers; empty values go last. */
@@ -42,7 +51,10 @@ const naturalSort: SortingFn<unknown> = (a, b, columnId) => {
   if (x == null || x === "") return y == null || y === "" ? 0 : 1;
   if (y == null || y === "") return -1;
   if (typeof x === "number" && typeof y === "number") return x - y;
-  return String(x).localeCompare(String(y), "en", { sensitivity: "base", numeric: true });
+  return String(x).localeCompare(String(y), "en", {
+    sensitivity: "base",
+    numeric: true,
+  });
 };
 
 export function DataTable<T>({
@@ -65,7 +77,10 @@ export function DataTable<T>({
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
     globalFilterFn: matchesAnyColumn as FilterFn<T>,
-    defaultColumn: { sortingFn: naturalSort as SortingFn<T>, sortUndefined: "last" },
+    defaultColumn: {
+      sortingFn: naturalSort as SortingFn<T>,
+      sortUndefined: "last",
+    },
     sortDescFirst: false, // first click sorts ascending (R14)
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -98,22 +113,47 @@ export function DataTable<T>({
                 return (
                   <th
                     key={header.id}
-                    aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
-                    className={(header.column.columnDef.meta as { className?: string } | undefined)?.className}
+                    aria-sort={
+                      sorted === "asc"
+                        ? "ascending"
+                        : sorted === "desc"
+                          ? "descending"
+                          : "none"
+                    }
+                    className={
+                      (
+                        header.column.columnDef.meta as
+                          { className?: string } | undefined
+                      )?.className
+                    }
                   >
                     {canSort ? (
-                      <button type="button" className="sort" onClick={header.column.getToggleSortingHandler()}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      <button
+                        type="button"
+                        className="sort"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                         {sorted === "asc" ? (
                           <ArrowUp size={14} aria-hidden />
                         ) : sorted === "desc" ? (
                           <ArrowDown size={14} aria-hidden />
                         ) : (
-                          <ArrowUpDown size={14} aria-hidden className="sort-idle" />
+                          <ArrowUpDown
+                            size={14}
+                            aria-hidden
+                            className="sort-idle"
+                          />
                         )}
                       </button>
                     ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )
                     )}
                   </th>
                 );
@@ -130,7 +170,12 @@ export function DataTable<T>({
               {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
-                  className={(cell.column.columnDef.meta as { className?: string } | undefined)?.className}
+                  className={
+                    (
+                      cell.column.columnDef.meta as
+                        { className?: string } | undefined
+                    )?.className
+                  }
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
@@ -163,7 +208,9 @@ export function DataTable<T>({
       </table>
       {rows.length === 0 && (
         <p className="table-empty">
-          {globalFilter.trim() ? `No ${noun} match "${globalFilter.trim()}"` : (emptyMessage ?? `No ${noun} yet.`)}
+          {globalFilter.trim()
+            ? `No ${noun} match "${globalFilter.trim()}"`
+            : (emptyMessage ?? `No ${noun} yet.`)}
         </p>
       )}
     </div>

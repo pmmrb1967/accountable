@@ -3,7 +3,13 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { useDeal, useUpdateDeal } from "../api/hooks";
-import { LateTag, LoadError, Loading, Money, StageTag } from "../components/bits";
+import {
+  LateTag,
+  LoadError,
+  Loading,
+  Money,
+  StageTag,
+} from "../components/bits";
 import { DeleteDeal, type Target } from "../components/DeleteDialogs";
 import { DealEditor } from "../components/Editors";
 import { RecordTimeline } from "../components/RecordTimeline";
@@ -30,23 +36,36 @@ export function DealPage() {
         <div>
           <h1 className="page-title">{deal.name}</h1>
           <p className="page-sub">
-            {deal.organization_name ?? "No organization"} · <StageTag stage={deal.stage} />
+            {deal.organization_name ?? "No organization"} ·{" "}
+            <StageTag stage={deal.stage} />
             {deal.is_late && <LateTag />}
           </p>
         </div>
         <div className="head-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setEditing(true)}
+          >
             <Pencil size={15} aria-hidden />
             Edit
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setDeleting({ id: deal.id, name: deal.name })}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setDeleting({ id: deal.id, name: deal.name })}
+          >
             <Trash2 size={15} aria-hidden />
             Delete
           </button>
         </div>
       </div>
 
-      <section className="panel" style={{ marginBottom: 20 }} aria-label="Stage">
+      <section
+        className="panel"
+        style={{ marginBottom: 20 }}
+        aria-label="Stage"
+      >
         <div className="stage-track" role="group" aria-label="Change stage">
           {STAGES.map((s) => {
             const current = s.key === deal.stage;
@@ -55,15 +74,23 @@ export function DealPage() {
                 key={s.key}
                 type="button"
                 aria-pressed={current}
-                style={current ? { background: s.color, color: s.onColor } : undefined}
+                style={
+                  current
+                    ? { background: s.color, color: s.onColor }
+                    : undefined
+                }
                 disabled={update.isPending}
                 onClick={() =>
                   !current &&
                   update.mutate(
                     { id: deal.id, stage: s.key },
                     {
-                      onSuccess: () => toast.success(`Moved to ${stageLabel(s.key)}`),
-                      onError: (e) => toast.error(`Couldn't move to ${stageLabel(s.key)}: ${e.message}`),
+                      onSuccess: () =>
+                        toast.success(`Moved to ${stageLabel(s.key)}`),
+                      onError: (e) =>
+                        toast.error(
+                          `Couldn't move to ${stageLabel(s.key)}: ${e.message}`,
+                        ),
                     },
                   )
                 }
@@ -78,7 +105,11 @@ export function DealPage() {
       <div className="record-grid">
         <div className="record-side">
           <section className="panel" aria-labelledby="details-title">
-            <h2 className="panel-title" id="details-title" style={{ marginBottom: 14 }}>
+            <h2
+              className="panel-title"
+              id="details-title"
+              style={{ marginBottom: 14 }}
+            >
               Details
             </h2>
             <dl className="details">
@@ -93,13 +124,20 @@ export function DealPage() {
                 <Money value={deal.expected_revenue} />
               </dd>
               <dt>{isOpen(deal.stage) ? "Expected close" : "Closed"}</dt>
-              <dd className="num" style={deal.is_late ? { color: "var(--raspberry-text)" } : undefined}>
+              <dd
+                className="num"
+                style={
+                  deal.is_late ? { color: "var(--raspberry-text)" } : undefined
+                }
+              >
                 {formatDate(deal.close_date)}
               </dd>
               <dt>Organization</dt>
               <dd>
                 {deal.organization_id ? (
-                  <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+                  <Link to={`/organizations/${deal.organization_id}`}>
+                    {deal.organization_name}
+                  </Link>
                 ) : (
                   <span className="muted">None</span>
                 )}
@@ -107,7 +145,9 @@ export function DealPage() {
               <dt>Main contact</dt>
               <dd>
                 {deal.contact_id ? (
-                  <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                  <Link to={`/contacts/${deal.contact_id}`}>
+                    {deal.contact_name}
+                  </Link>
                 ) : (
                   <span className="muted">None</span>
                 )}
@@ -127,8 +167,16 @@ export function DealPage() {
         />
       </div>
 
-      <DealEditor open={editing} record={deal} onClose={() => setEditing(false)} />
-      <DeleteDeal target={deleting} onClose={() => setDeleting(null)} onDeleted={() => navigate("/deals")} />
+      <DealEditor
+        open={editing}
+        record={deal}
+        onClose={() => setEditing(false)}
+      />
+      <DeleteDeal
+        target={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={() => navigate("/deals")}
+      />
     </>
   );
 }

@@ -5,19 +5,32 @@
     "frontend"
   ],
   "scripts": {
-    "postinstall": "uv sync",
+    "postinstall": "uv sync && lefthook install",
     "dev": "concurrently -k -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "uv run --directory backend python -m accountable.serve",
     "dev:web": "npm run dev -w frontend",
     "seed": "uv run --directory backend python -m accountable.seed --reset",
     "test": "npm run test:unit && npm run test:api && npm run test:e2e",
-    "test:unit": "npm run test -w frontend",
-    "test:api": "uv run pytest -q",
-    "test:e2e": "playwright test"
+    "test:unit": "npm run test:coverage -w frontend",
+    "test:api": "uv run pytest -q --cov --cov-report=term",
+    "test:e2e": "playwright test",
+    "format": "prettier --write frontend e2e playwright.config.ts && uv run ruff format",
+    "check": "run-s --continue-on-error check:static test",
+    "check:quick": "run-s --continue-on-error check:static test:unit test:api",
+    "check:static": "run-s --continue-on-error lint:* types:* secrets",
+    "lint:prettier": "prettier --check frontend e2e playwright.config.ts",
+    "lint:eslint": "eslint frontend e2e playwright.config.ts",
+    "lint:ruff-format": "uv run ruff format --check",
+    "lint:ruff": "uv run ruff check",
+    "types:web": "npm run typecheck -w frontend",
+    "types:api": "uv run ty check",
+    "secrets": "gitleaks git --redact --no-banner && gitleaks dir . --redact --no-banner"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "concurrently": "^10.0.7",
-    "cross-env": "^10.1.0"
+    "cross-env": "^10.1.0",
+    "lefthook": "^2.2.4",
+    "npm-run-all2": "^8.0.4"
   }
 }

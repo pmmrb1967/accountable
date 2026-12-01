@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-Built from `docs/intent.md` and `docs/spec.md`. Requirement numbers (R1–R57) and concern numbers refer to the spec. The look follows mockup B, `docs/mockups/b-stage-band.html`, and the brand skill.
+Built from `intent.md` in this folder and `docs/spec.md`. Requirement numbers (R1–R57) and concern numbers refer to the spec. The look follows mockup B, `docs/mockups/b-stage-band.html`, and the brand skill.
 
 ## Files that change
 

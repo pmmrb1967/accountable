@@ -24,17 +24,26 @@ class Api:
         return resp.json()
 
     def org(self, **kw):
-        return self.ok(self.c.post("/api/organizations", json={"name": "Acme", **kw}), 201)
+        return self.ok(
+            self.c.post("/api/organizations", json={"name": "Acme", **kw}), 201
+        )
 
     def contact(self, **kw):
-        return self.ok(self.c.post("/api/contacts", json={"name": "Ann Lee", **kw}), 201)
+        return self.ok(
+            self.c.post("/api/contacts", json={"name": "Ann Lee", **kw}), 201
+        )
 
     def deal(self, **kw):
         body = {"name": "Deal", "value": 1000, **kw}
         return self.ok(self.c.post(f"/api/deals?today={TODAY}", json=body), 201)
 
     def activity(self, **kw):
-        body = {"type": "note", "description": "Hello", "occurred_at": "2026-11-20T10:00:00", **kw}
+        body = {
+            "type": "note",
+            "description": "Hello",
+            "occurred_at": "2026-11-20T10:00:00",
+            **kw,
+        }
         return self.ok(self.c.post("/api/activities", json=body), 201)
 
     def get(self, path):
@@ -46,7 +55,9 @@ class Api:
 
     def move(self, deal_id, stage, before_id=None, after_id=None):
         body = {"stage": stage, "before_id": before_id, "after_id": after_id}
-        return self.ok(self.c.post(f"/api/deals/{deal_id}/move?today={TODAY}", json=body))
+        return self.ok(
+            self.c.post(f"/api/deals/{deal_id}/move?today={TODAY}", json=body)
+        )
 
     def column(self, stage):
         deals = sorted(self.get("/api/deals"), key=lambda d: d["position"])

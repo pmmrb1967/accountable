@@ -1,6 +1,7 @@
 // Shapes returned by the backend's JSON API (see docs/spec.md, API).
 
-export type Stage = "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+export type Stage =
+  "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 export type ContactStatus = "lead" | "qualified" | "customer";
 export type UserActivityType = "note" | "call" | "email";
 export type ActivityType = UserActivityType | "stage_change";
@@ -97,18 +98,33 @@ export interface Dashboard {
     late_deals: number;
   };
   stages: StageTotal[];
-  months: { month: string; label: string; won_count: number; won_value: number }[];
+  months: {
+    month: string;
+    label: string;
+    won_count: number;
+    won_value: number;
+  }[];
   funnel: { stage: Stage; value: number; count: number }[];
   follow_ups: { overdue: Activity[]; today: Activity[]; soon: Activity[] };
   recent: Activity[];
 }
 
 export type OrganizationImpact = { contacts: number; deals: number };
-export type ContactImpact = { activities: number; activities_on_deals: number; deals: number };
+export type ContactImpact = {
+  activities: number;
+  activities_on_deals: number;
+  deals: number;
+};
 export type DealImpact = { activities: number };
 
-export type OrganizationInput = Pick<Organization, "name" | "website" | "industry" | "notes">;
-export type ContactInput = Pick<Contact, "name" | "email" | "phone" | "job_title" | "organization_id" | "status">;
+export type OrganizationInput = Pick<
+  Organization,
+  "name" | "website" | "industry" | "notes"
+>;
+export type ContactInput = Pick<
+  Contact,
+  "name" | "email" | "phone" | "job_title" | "organization_id" | "status"
+>;
 export type DealInput = {
   name: string;
   value: number;

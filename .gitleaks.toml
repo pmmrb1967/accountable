@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The git-ignored .env holds local secrets; installed packages and build output aren't ours"
+paths = [
+  '''(^|[\/])\.env$''',
+  '''(^|[\/])(node_modules|\.venv|\.git|dist|coverage|htmlcov|test-results|playwright-report|\.pytest_cache|\.ruff_cache)[\/]''',
+]

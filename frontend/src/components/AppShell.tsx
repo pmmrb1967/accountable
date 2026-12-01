@@ -22,7 +22,12 @@ export function AppShell() {
         </Link>
         <nav className="tabs" aria-label="Sections">
           {SECTIONS.map((s) => (
-            <NavLink key={s.to} to={s.to} end={s.end} className={({ isActive }) => (isActive ? "active" : undefined)}>
+            <NavLink
+              key={s.to}
+              to={s.to}
+              end={s.end}
+              className={({ isActive }) => (isActive ? "active" : undefined)}
+            >
               {s.label}
             </NavLink>
           ))}

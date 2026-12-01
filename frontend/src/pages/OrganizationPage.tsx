@@ -2,7 +2,14 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useOrganization } from "../api/hooks";
-import { LateTag, LoadError, Loading, Money, StageTag, StatusTag } from "../components/bits";
+import {
+  LateTag,
+  LoadError,
+  Loading,
+  Money,
+  StageTag,
+  StatusTag,
+} from "../components/bits";
 import { DeleteOrganization, type Target } from "../components/DeleteDialogs";
 import { OrganizationEditor } from "../components/Editors";
 import { RecordTimeline } from "../components/RecordTimeline";
@@ -43,11 +50,19 @@ export function OrganizationPage() {
           </div>
         </div>
         <div className="head-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setEditing(true)}
+          >
             <Pencil size={15} aria-hidden />
             Edit
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setDeleting({ id: org.id, name: org.name })}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setDeleting({ id: org.id, name: org.name })}
+          >
             <Trash2 size={15} aria-hidden />
             Delete
           </button>
@@ -57,7 +72,11 @@ export function OrganizationPage() {
       <div className="record-grid">
         <div className="record-side">
           <section className="panel" aria-labelledby="details-title">
-            <h2 className="panel-title" id="details-title" style={{ marginBottom: 14 }}>
+            <h2
+              className="panel-title"
+              id="details-title"
+              style={{ marginBottom: 14 }}
+            >
               Details
             </h2>
             <dl className="details">
@@ -78,16 +97,24 @@ export function OrganizationPage() {
             </dl>
           </section>
           <section className="panel" aria-labelledby="contacts-title">
-            <h2 className="panel-title" id="contacts-title" style={{ marginBottom: 8 }}>
+            <h2
+              className="panel-title"
+              id="contacts-title"
+              style={{ marginBottom: 8 }}
+            >
               Contacts
             </h2>
             <ul className="link-list">
-              {org.contacts.length === 0 && <li className="empty">No contacts yet.</li>}
+              {org.contacts.length === 0 && (
+                <li className="empty">No contacts yet.</li>
+              )}
               {org.contacts.map((c) => (
                 <li key={c.id}>
                   <span>
                     <Link to={`/contacts/${c.id}`}>{c.name}</Link>
-                    {c.job_title && <span className="muted"> · {c.job_title}</span>}
+                    {c.job_title && (
+                      <span className="muted"> · {c.job_title}</span>
+                    )}
                   </span>
                   <StatusTag status={c.status} />
                 </li>
@@ -95,11 +122,17 @@ export function OrganizationPage() {
             </ul>
           </section>
           <section className="panel" aria-labelledby="deals-title">
-            <h2 className="panel-title" id="deals-title" style={{ marginBottom: 8 }}>
+            <h2
+              className="panel-title"
+              id="deals-title"
+              style={{ marginBottom: 8 }}
+            >
               Deals
             </h2>
             <ul className="link-list">
-              {org.deals.length === 0 && <li className="empty">No deals yet.</li>}
+              {org.deals.length === 0 && (
+                <li className="empty">No deals yet.</li>
+              )}
               {org.deals.map((d) => (
                 <li key={d.id}>
                   <span>
@@ -120,8 +153,16 @@ export function OrganizationPage() {
         />
       </div>
 
-      <OrganizationEditor open={editing} record={org} onClose={() => setEditing(false)} />
-      <DeleteOrganization target={deleting} onClose={() => setDeleting(null)} onDeleted={() => navigate("/organizations")} />
+      <OrganizationEditor
+        open={editing}
+        record={org}
+        onClose={() => setEditing(false)}
+      />
+      <DeleteOrganization
+        target={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={() => navigate("/organizations")}
+      />
     </>
   );
 }
