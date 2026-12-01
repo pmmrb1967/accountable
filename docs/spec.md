@@ -33,7 +33,7 @@ Not built yet, and each needs its own change: sign-in, several people sharing th
 
 ## Concerns
 
-Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27. To change one, update it here and in the section it points to.
+Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. To change one, update it here and in the section it points to.
 
 1. **Fonts with no internet.** The brand fonts come from Google Fonts, but the app must work offline. *Answer:* bundle them with the `@fontsource` npm packages (Instrument Sans, Instrument Serif, JetBrains Mono) so they ship with the frontend. (Look and feel)
 2. **Six stages, five brand colors.** The brand gives five colors for side-by-side series, and Raspberry is the alert color, which late deals and overdue follow-ups need. *Answer:* New Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight, Won Sea Green, Lost grey (Midnight at 35%). Raspberry is kept for late and overdue only. (Look and feel)
@@ -48,6 +48,9 @@ Choices the requirements had to make, each with its answer, which the rest of th
 11. **"Today" and dates.** *Answer:* "today" is the computer's local date, worked out in the browser and sent to the API with requests that depend on it. Close dates and follow-up dates are plain dates; an activity's "when it happened" is a date and time. (API)
 12. **Sample data ages.** *Answer:* the seed builds its dates relative to the day it runs, so a fresh seed always has deals running late, follow-ups due soon and wins spread over the last 12 months. Data seeded long ago will drift; `npm run seed` brings it back. (Sample data)
 13. **Showing money with its currency.** *Answer:* `$12,500 USD` in tables, forms and cards; compact `$1.2M USD` on charts and summary tiles. Whole dollars, no cents. (Look and feel)
+14. **Where the light or dark choice is kept.** R4 saves every change to the database, but the mode is a display preference, not business data. *Answer:* the browser's localStorage, read before the first paint so light mode never flashes before dark. No database or API change, and a database reset or `npm run seed` doesn't touch it. (Frontend)
+15. **Midnight on dark surfaces.** Midnight is the ink in light mode and also a color in its own right: the Negotiation stage, the line chart, the current month's bar, the active tab, and the Lost grey derived from it. On the dark page it would disappear. *Answer:* in dark mode Sea Mist `#CDD8DB`, the brand's ink on dark backgrounds, takes every role Midnight has as a color, and the Lost grey is derived from Sea Mist. Text on a Sea Mist block is Midnight. (Look and feel)
+16. **How readable is readable.** The spec had no numeric contrast rule. *Answer:* WCAG AA in both modes: at least 4.5:1 for normal text, 3:1 for large text (24px, or 18.66px bold) and for chart marks and the boundaries of controls, each against the surface it sits on. (Look and feel)
 
 ## Requirements
 
@@ -60,8 +63,11 @@ Requirement IDs (R1, R2…) are referenced by the plan and tests.
 - **R3** The app needs no internet connection once installed.
 - **R4** Every change is saved to the SQLite database at once and is there after a browser refresh and after a restart.
 - **R5** On first start, a new database is filled with the sample data. `npm run seed` wipes the database and fills it again.
-- **R6** Light mode only, laid out for laptop and desktop screens (1280px wide and up, usable down to 1024px).
-- **R7** Not built: sign-in, accounts, dark mode, phone layout, AI, integrations, other currencies, extra reports, tags, custom fields, editable stages, import, export.
+- **R6** A light mode and a dark mode, laid out for laptop and desktop screens (1280px wide and up, usable down to 1024px).
+- **R7** Not built: sign-in, accounts, following the device's own light or dark setting, phone layout, AI, integrations, other currencies, extra reports, tags, custom fields, editable stages, import, export.
+- **R60** A toggle in the top bar, on every page, switches between light and dark at once, with no reload. Light is the default the first time the app opens. The choice is remembered in the browser and applies after a refresh or a restart, from the first paint (concern 14).
+- **R61** Every screen, panel, table, form, side panel, dialog, menu, combobox, toast, tag, chart and tooltip follows the mode. Light mode looks as it did before dark mode was added, apart from the toggle.
+- **R62** Text and chart marks meet WCAG AA contrast in both modes (concern 16).
 
 ### Records
 
@@ -184,7 +190,8 @@ frontend/
     api/                typed fetch client and TanStack Query hooks
     components/         DataTable, SidePanel, ConfirmDialog, Timeline, Editors, DeleteDialogs, bits (Money, tags)...
     pages/              Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
-    lib/                money and date formatting, stage colors
+    lib/                money and date formatting, stage colors, theme (read, apply and remember the mode)
+    styles/global.css   the color tokens for both modes, and the styles
 e2e/                    Playwright tests and config
 data/                   SQLite file (git-ignored)
 docs/
@@ -285,7 +292,9 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 
 **Routes:** `/` Dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`. Unknown routes show a plain "Page not found" with a link to the dashboard.
 
-**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a white rounded holder (active tab Midnight with white text), and the page's main action (Add…) as a Sea Green pill button at top right. Pages sit on the `#F0F4F5` background in white panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
+**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the page's main action (Add…) as a Sea Green pill button at top right, and the mode toggle at the far right. The toggle is a round icon button: a moon in light mode, labelled "Dark mode", and a sun in dark mode, labelled "Light mode" (Lucide icons; the label is its accessible name and its tooltip). Pages sit on the page background in panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
+
+**Mode:** the mode is the `data-theme` attribute on `<html>`, `light` or `dark`. A small inline script in `frontend/index.html` reads localStorage key `accountable-theme` and sets the attribute before the first paint; a missing, unknown or unreadable value means light. The toggle flips the attribute and writes the key. If localStorage can't be written, the toggle still works for the visit. Nothing about the mode goes to the backend.
 
 **Shared components:**
 - `DataTable`: TanStack Table with search box, sortable headings, row actions menu (Edit, Delete), empty state, used by all three tables.
@@ -302,16 +311,21 @@ Timelines are sorted by `occurred_at` descending, then `id` descending.
 
 The look follows Accountable's brand guidelines (the brand skill), which take priority over any general design guidance.
 
+- **Color tokens:** every color is a token (a CSS custom property) defined in `frontend/src/styles/global.css`: once under `:root` for light mode and once under `:root[data-theme="dark"]` for dark mode, with the same names. Components, stage and status colors, and charts refer to tokens by name; no color values appear anywhere else, and there are no per-component dark overrides.
+- **Contrast:** WCAG AA in both modes (concern 16). Where a brand color is too bright or too dark for small text on a surface, a darker or lighter text variant of it is used, as a token.
 - **Type:** Instrument Sans for headings and body; Instrument Serif for the display headline on the dashboard ("Open pipeline, $567K USD") and page titles; JetBrains Mono for money, percentages, counts and dates in tables.
-- **Surfaces:** page `#F0F4F5`, white panels (20px radius) and cards (14px radius), soft shadow, no outlines, no single-edge borders, no gradient fills beyond at most a subtle one under the line chart.
-- **Ink:** Midnight `#073B4C` for text, at lower opacity for secondary text.
-- **Stage colors:** New Cerulean `#118AB2`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Midnight `#073B4C`, Won Sea Green `#06D6A0`, Lost Midnight at 35%. Tags use a light tint of the color with darkened text so small text stays readable (Sea Green and Marigold are darkened for text). On solid stage blocks, New and Negotiation take white text, the others Midnight.
-- **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green.
-- **Alert:** Raspberry `#EF476F` only for late deals, overdue follow-ups and delete buttons.
-- **Primary buttons:** Sea Green pills with Midnight text. Secondary: white pills with Midnight text.
+- **Surfaces:** panels (20px radius) and cards (14px radius) with no outlines, no single-edge borders, no gradient fills beyond at most a subtle one under the line chart.
+  - Light: page `#F0F4F5`, white panels and cards, soft shadow.
+  - Dark: page `#04232E`, black panels and cards; they stand apart from the page by color, with shadows kept faint. Dialogs and side panels sit over a darker scrim.
+- **Ink:** light mode Midnight `#073B4C`; dark mode Sea Mist `#CDD8DB`. Secondary text is the ink at lower opacity, never below AA on its surface.
+- **Stage colors:** New Cerulean `#118AB2`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Midnight `#073B4C` (Sea Mist in dark mode, concern 15), Won Sea Green `#06D6A0`, Lost grey (from Midnight in light mode, from Sea Mist in dark). Tags use a tint of the color with text in a readable variant: in light mode a light tint with darkened text, in dark mode a deep tint with lightened text (Sea Green and Marigold are darkened on light and lightened on dark, per the brand). On solid stage blocks, New takes white text, Negotiation white in light mode and Midnight in dark, the others Midnight.
+- **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green, as tags in the same way as stages.
+- **Alert:** Raspberry `#EF476F` only for late deals, overdue follow-ups and delete buttons, in both modes.
+- **Primary buttons:** Sea Green pills with Midnight text, in both modes. Secondary: pills in the panel color with ink text (white and Midnight in light mode, black and Sea Mist in dark).
 - **Dashboard layout (mockup B):** a hero panel with the open pipeline headline, then expected revenue, won this month and overdue follow-ups figures, then the stage band: one block per open stage, as wide as its share of open value, showing value, count and expected revenue. Below it the revenue line chart and deals-won bar chart side by side, then the stepped funnel beside the follow-ups, then recent activity across the full width in two columns.
 - **Pipeline layout (mockup B):** board totals beside the serif title; each column headed by a solid block in its stage color showing count, value and expected revenue; cards with a probability bar in the stage color; late cards with a Raspberry outline and "Late" tag; Add deal at the foot of each column.
-- **Charts:** line chart in Midnight with Sea Green points, bar chart in Sea Green with the current month in Midnight, funnel as stepped bars in stage colors; light gridlines, Mono axis labels, tooltips with money and counts.
+- **Charts:** line chart in Midnight with Sea Green points, bar chart in Sea Green with the current month in Midnight, funnel as stepped bars in stage colors; light gridlines, Mono axis labels, tooltips with money and counts. In dark mode Sea Mist takes Midnight's place, gridlines and axis labels use the dark ink, and tooltips use the dark panel. Charts redraw in the new colors the moment the mode changes.
+- **Messages:** toasts, form messages and the empty states use the same tokens, so they follow the mode.
 - **Tone:** short plain labels ("Add deal", "Log activity", "Mark done"), no exclamation marks, no jargon. Dates as "27 Nov 2026"; times as "14:30".
 - **Mockups:** three directions in `docs/mockups/`, each with a dashboard and a pipeline screenshot beside the HTML. They share the same sample figures (`shared.js`). The mockups load fonts from Google Fonts for convenience; the app bundles them (concern 1). **Mockup B, Stage band, was chosen on 2026-11-27** and is the reference for the build's layout and styling.
   - **A, Steady** (`a-steady.html`): dark Midnight sidebar, four summary tiles, line chart beside a horizontal-bar funnel, then deals won, follow-ups and recent activity in three panels. Board columns are grey lanes with a stage dot and white cards.
@@ -321,6 +335,6 @@ The look follows Accountable's brand guidelines (the brand skill), which take pr
 ### Testing
 
 - **Backend (pytest):** rules (probabilities, hand-set probability kept, close date on Won/Lost, late, expected revenue), each endpoint, delete effects R30–R32, activity auto-link R26, stage-change entries, move and renumbering, dashboard figures against a small known dataset, seed produces the required spread.
-- **Frontend (Vitest):** money and date formatting, late and expected-revenue helpers, board totals after a move, DataTable search and sort, ConfirmDialog text.
-- **End-to-end (Playwright, installed Chrome):** the config starts the backend and frontend on their own ports with a fresh temporary database seeded with the sample data. Journeys: land on dashboard with data; add, search, sort, edit, delete each record type with the confirm text; contact status filter; record pages show links; log an activity on a deal and see it on the contact; mark a follow-up done and see the dashboard change; drag a card across columns and within a column, refresh and see it stay, check totals and the deals list; add a deal in a column; mark a deal Won and see the dashboard; late deal styling. Every test fails on any console error.
+- **Frontend (Vitest):** money and date formatting, late and expected-revenue helpers, board totals after a move, DataTable search and sort, ConfirmDialog text, the theme helpers (default light, stored choice read and written, unreadable storage falls back to light), and the contrast of the token pairs used for text in both modes against AA.
+- **End-to-end (Playwright, installed Chrome):** the config starts the backend and frontend on their own ports with a fresh temporary database seeded with the sample data. Journeys: land on dashboard with data; add, search, sort, edit, delete each record type with the confirm text; contact status filter; record pages show links; log an activity on a deal and see it on the contact; mark a follow-up done and see the dashboard change; drag a card across columns and within a column, refresh and see it stay, check totals and the deals list; add a deal in a column; mark a deal Won and see the dashboard; late deal styling; switch to dark mode, see it on another section, reload and see it kept, then switch back to light and see that kept too. Every test fails on any console error.
 - Tests never touch `data/accountable.db`.
