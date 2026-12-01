@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createBrowserRouter } from "react-router";
 import { Toaster } from "sonner";
 import { AppShell } from "./components/AppShell";
+import { ThemeProvider, useMode } from "./lib/theme";
 import { ContactPage } from "./pages/ContactPage";
 import { Contacts } from "./pages/Contacts";
 import { Dashboard } from "./pages/Dashboard";
@@ -33,11 +34,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
 
+/** Sonner draws its own colors, so it gets the mode as well as the tokens. */
+function Toasts() {
+  const { mode } = useMode();
+  return <Toaster position="bottom-right" theme={mode} />;
+}
+
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster position="bottom-right" />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+        <Toasts />
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

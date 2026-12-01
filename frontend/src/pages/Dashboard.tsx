@@ -24,16 +24,57 @@ import { LoadError, Loading } from "../components/bits";
 import { formatDue, formatLongDay, formatWhen } from "../lib/dates";
 import { plural } from "../lib/impact";
 import { formatMoney, formatMoneyCompact } from "../lib/money";
+import { useMode } from "../lib/theme";
 import { OPEN_STAGES, stageInfo } from "../lib/stages";
 
-const INK = "#073B4C";
-const SEA_GREEN = "#06D6A0";
-const GRID = "rgba(7, 59, 76, 0.08)";
-const AXIS = {
-  fill: "rgba(7, 59, 76, 0.6)",
+const CHART_TOKENS = {
+  line: "--chart-line",
+  point: "--chart-point",
+  bar: "--chart-bar",
+  barCurrent: "--chart-bar-current",
+  grid: "--chart-grid",
+  axis: "--chart-axis",
+  cursor: "--chart-cursor",
+  tooltipBg: "--chart-tooltip-bg",
+  tooltipBorder: "--chart-tooltip-border",
+  tooltipText: "--chart-tooltip-text",
+} as const;
+
+type ChartColors = Record<keyof typeof CHART_TOKENS, string>;
+
+/**
+ * Recharts draws SVG attributes that don't reliably resolve var(--…), so the
+ * charts get the tokens' resolved values instead.
+ */
+function readChartColors(): ChartColors {
+  const style = getComputedStyle(document.documentElement);
+  const entries = Object.entries(CHART_TOKENS).map(([role, token]) => [
+    role,
+    style.getPropertyValue(token).trim(),
+  ]);
+  return Object.fromEntries(entries) as ChartColors;
+}
+
+/**
+ * The chart colors for the current mode. Using the mode re-renders the charts
+ * when it changes, and the provider has already switched data-theme by then.
+ */
+function useChartColors(): ChartColors {
+  useMode();
+  return readChartColors();
+}
+
+const axisTick = (colors: ChartColors) => ({
+  fill: colors.axis,
   fontSize: 11,
   fontFamily: "JetBrains Mono, monospace",
-};
+});
+
+const tooltipStyle = (colors: ChartColors) => ({
+  backgroundColor: colors.tooltipBg,
+  border: `1px solid ${colors.tooltipBorder}`,
+});
+
 const CHART_SIZE = { width: 640, height: 250 };
 
 const axisMoney = (v: number) =>
@@ -133,6 +174,8 @@ function Hero({ data }: { data: DashboardData }) {
 }
 
 function RevenueChart({ data }: { data: DashboardData }) {
+  const colors = useChartColors();
+  const tick = axisTick(colors);
   const last = data.months.length - 1;
   const total = data.months.reduce((a, m) => a + m.won_value, 0);
   return (
@@ -157,21 +200,22 @@ function RevenueChart({ data }: { data: DashboardData }) {
             data={data.months}
             margin={{ top: 10, right: 16, bottom: 0, left: 4 }}
           >
-            <CartesianGrid stroke={GRID} vertical={false} />
+            <CartesianGrid stroke={colors.grid} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={AXIS}
+              tick={tick}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               tickFormatter={axisMoney}
-              tick={AXIS}
+              tick={tick}
               axisLine={false}
               tickLine={false}
               width={56}
             />
             <Tooltip
+              contentStyle={tooltipStyle(colors)}
               formatter={(v) => [formatMoney(Number(v)), "Won"]}
               labelFormatter={(l, p) =>
                 p?.[0] ? `${l} ${String(p[0].payload.month).slice(0, 4)}` : l
@@ -180,7 +224,7 @@ function RevenueChart({ data }: { data: DashboardData }) {
             <Line
               type="monotone"
               dataKey="won_value"
-              stroke={INK}
+              stroke={colors.line}
               strokeWidth={2.5}
               isAnimationActive={false}
               dot={(props: { cx?: number; cy?: number; index?: number }) => (
@@ -189,12 +233,12 @@ function RevenueChart({ data }: { data: DashboardData }) {
                   cx={props.cx}
                   cy={props.cy}
                   r={props.index === last ? 6 : 4}
-                  fill={SEA_GREEN}
-                  stroke={INK}
+                  fill={colors.point}
+                  stroke={colors.line}
                   strokeWidth={props.index === last ? 2 : 1.5}
                 />
               )}
-              activeDot={{ r: 6, fill: SEA_GREEN, stroke: INK }}
+              activeDot={{ r: 6, fill: colors.point, stroke: colors.line }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -204,13 +248,19 @@ function RevenueChart({ data }: { data: DashboardData }) {
 }
 
 function WonChart({ data }: { data: DashboardData }) {
+  const { mode } = useMode();
+  const colors = useChartColors();
+  const tick = axisTick(colors);
   const last = data.months.length - 1;
   return (
     <section className="panel" aria-labelledby="won-title">
       <h2 className="panel-title" id="won-title">
         Deals won
       </h2>
-      <p className="panel-sub">Count by month, this month in Midnight</p>
+      <p className="panel-sub">
+        Count by month, this month in{" "}
+        {mode === "dark" ? "Sea Mist" : "Midnight"}
+      </p>
       <div
         className="chart"
         role="img"
@@ -225,22 +275,25 @@ function WonChart({ data }: { data: DashboardData }) {
             data={data.months}
             margin={{ top: 18, right: 8, bottom: 0, left: -18 }}
           >
-            <CartesianGrid stroke={GRID} vertical={false} />
+            <CartesianGrid stroke={colors.grid} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={AXIS}
+              tick={tick}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               allowDecimals={false}
-              tick={AXIS}
+              tick={tick}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
+              contentStyle={tooltipStyle(colors)}
+              // The bars' colors are set per cell, so the item has no color of its own.
+              itemStyle={{ color: colors.tooltipText }}
               formatter={(v) => [String(v), "Deals won"]}
-              cursor={{ fill: "rgba(7,59,76,0.05)" }}
+              cursor={{ fill: colors.cursor }}
             />
             <Bar
               dataKey="won_count"
@@ -248,12 +301,15 @@ function WonChart({ data }: { data: DashboardData }) {
               isAnimationActive={false}
             >
               {data.months.map((m, i) => (
-                <Cell key={m.month} fill={i === last ? INK : SEA_GREEN} />
+                <Cell
+                  key={m.month}
+                  fill={i === last ? colors.barCurrent : colors.bar}
+                />
               ))}
               <LabelList
                 dataKey="won_count"
                 position="top"
-                style={{ ...AXIS, fontWeight: 500 }}
+                style={{ ...tick, fontWeight: 500 }}
               />
             </Bar>
           </BarChart>

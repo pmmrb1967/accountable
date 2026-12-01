@@ -8,68 +8,43 @@ export interface StageInfo {
   color: string;
   /** Text on the solid fill. */
   onColor: string;
-  /** Light tint for tags. */
+  /** Tint for tags. */
   tint: string;
   /** Readable text on the tint. */
   text: string;
 }
 
+/** The colors of a stage, as references to its tokens in global.css. */
+const stageColors = (key: Stage) => ({
+  color: `var(--stage-${key})`,
+  onColor: `var(--stage-${key}-on)`,
+  tint: `var(--stage-${key}-tint)`,
+  text: `var(--stage-${key}-text)`,
+});
+
 // Spec concern 2: Raspberry is kept for late and overdue only.
 export const STAGES: StageInfo[] = [
-  {
-    key: "new",
-    label: "New",
-    probability: 10,
-    color: "#118AB2",
-    onColor: "#FFFFFF",
-    tint: "#E3F1F6",
-    text: "#0B5E79",
-  },
+  { key: "new", label: "New", probability: 10, ...stageColors("new") },
   {
     key: "qualified",
     label: "Qualified",
     probability: 25,
-    color: "#FFC145",
-    onColor: "#073B4C",
-    tint: "#FFF4DC",
-    text: "#7A5000",
+    ...stageColors("qualified"),
   },
   {
     key: "proposal",
     label: "Proposal",
     probability: 50,
-    color: "#F78C6B",
-    onColor: "#073B4C",
-    tint: "#FDEBE5",
-    text: "#9A3A1B",
+    ...stageColors("proposal"),
   },
   {
     key: "negotiation",
     label: "Negotiation",
     probability: 75,
-    color: "#073B4C",
-    onColor: "#FFFFFF",
-    tint: "#E1E8EA",
-    text: "#073B4C",
+    ...stageColors("negotiation"),
   },
-  {
-    key: "won",
-    label: "Won",
-    probability: 100,
-    color: "#06D6A0",
-    onColor: "#073B4C",
-    tint: "#DDF8F0",
-    text: "#03684E",
-  },
-  {
-    key: "lost",
-    label: "Lost",
-    probability: 0,
-    color: "#DCE3E5",
-    onColor: "#073B4C",
-    tint: "#ECEFF0",
-    text: "#4F6A74",
-  },
+  { key: "won", label: "Won", probability: 100, ...stageColors("won") },
+  { key: "lost", label: "Lost", probability: 0, ...stageColors("lost") },
 ];
 
 export const OPEN_STAGES: Stage[] = [
@@ -84,15 +59,20 @@ export const stageInfo = (stage: Stage): StageInfo =>
 export const stageLabel = (stage: Stage): string => stageInfo(stage).label;
 export const isOpen = (stage: Stage): boolean => OPEN_STAGES.includes(stage);
 
+const statusColors = (key: ContactStatus) => ({
+  tint: `var(--status-${key}-tint)`,
+  text: `var(--status-${key}-text)`,
+});
+
 export const STATUSES: {
   key: ContactStatus;
   label: string;
   tint: string;
   text: string;
 }[] = [
-  { key: "lead", label: "Lead", tint: "#FFF4DC", text: "#7A5000" },
-  { key: "qualified", label: "Qualified", tint: "#E3F1F6", text: "#0B5E79" },
-  { key: "customer", label: "Customer", tint: "#DDF8F0", text: "#03684E" },
+  { key: "lead", label: "Lead", ...statusColors("lead") },
+  { key: "qualified", label: "Qualified", ...statusColors("qualified") },
+  { key: "customer", label: "Customer", ...statusColors("customer") },
 ];
 
 export const statusInfo = (status: ContactStatus) =>

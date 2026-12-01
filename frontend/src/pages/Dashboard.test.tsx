@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Activity, Dashboard as DashboardData } from "../api/types";
+import { useMode } from "../lib/theme";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Dashboard } from "./Dashboard";
 
@@ -264,4 +265,54 @@ describe("Dashboard", () => {
       expect(screen.queryByText("Loading…")).not.toBeInTheDocument(),
     );
   });
+
+  it("draws the charts in the mode's token colors and redraws them when it changes", async () => {
+    // global.css isn't loaded in unit tests; these stand in for its tokens.
+    const tokens = document.createElement("style");
+    tokens.textContent = `
+      :root { --chart-line: #073b4c; --chart-bar: #06d6a0; --chart-grid: #e6ebed; }
+      :root[data-theme="dark"] { --chart-line: #cdd8db; --chart-bar: #04a77d; --chart-grid: #1a3a44; }
+    `;
+    document.head.append(tokens);
+    try {
+      const user = userEvent.setup();
+      fakeApi({ "GET /dashboard": dashboard() });
+      renderPage(
+        <>
+          <ModeSwitch />
+          <Dashboard />
+        </>,
+      );
+      await screen.findByText(/35,000 USD in all/);
+      const strokes = () =>
+        [...document.querySelectorAll(".chart [stroke]")].map((e) =>
+          e.getAttribute("stroke"),
+        );
+      const fills = () =>
+        [...document.querySelectorAll(".chart [fill]")].map((e) =>
+          e.getAttribute("fill"),
+        );
+      expect(strokes()).toContain("#073b4c");
+      expect(fills()).toContain("#06d6a0");
+      expect(screen.getByText(/this month in Midnight/)).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Switch mode" }));
+      expect(strokes()).toContain("#cdd8db");
+      expect(strokes()).not.toContain("#073b4c");
+      expect(fills()).toContain("#04a77d");
+      expect(fills()).not.toContain("#06d6a0");
+      // Sea Mist takes Midnight's place in dark mode (concern 15).
+      expect(screen.getByText(/this month in Sea Mist/)).toBeInTheDocument();
+    } finally {
+      tokens.remove();
+    }
+  });
 });
+
+function ModeSwitch() {
+  const { toggleMode } = useMode();
+  return (
+    <button type="button" onClick={toggleMode}>
+      Switch mode
+    </button>
+  );
+}

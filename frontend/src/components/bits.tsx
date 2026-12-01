@@ -23,7 +23,9 @@ export function StageTag({ stage }: { stage: Stage }) {
     <span className="tag" style={{ background: s.tint, color: s.text }}>
       <span
         className="tag-dot"
-        style={{ background: s.key === "lost" ? "#8FA3AA" : s.color }}
+        style={{
+          background: s.key === "lost" ? "var(--stage-lost-dot)" : s.color,
+        }}
       />
       {s.label}
     </span>

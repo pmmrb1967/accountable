@@ -1,29 +1,205 @@
-/* Accountable: mockup B (Stage band), brand colors and fonts. Light mode only. */
+/*
+ * Accountable: mockup B (Stage band), brand colors and fonts.
+ * Every color lives in the two token blocks below: light under :root, dark under
+ * :root[data-theme="dark"], with the same names. Nothing else holds a color value.
+ */
 
 :root {
+  color-scheme: light;
+
+  /* Surfaces and ink */
   --bg: #f0f4f5;
   --panel: #ffffff;
-  --ink: #073b4c;
-  --ink-2: rgba(7, 59, 76, 0.68);
-  --ink-3: rgba(7, 59, 76, 0.45);
-  --line: rgba(7, 59, 76, 0.1);
   --soft: #f6f9f9;
+  --lane: #e3eaec;
+  --lane-hover: #d9e2e5;
+  --ink: #073b4c;
+  --ink-2: rgba(7, 59, 76, 0.72);
+  --ink-3: rgba(7, 59, 76, 0.72);
+  --line: rgba(7, 59, 76, 0.1);
+  --on-ink: #ffffff;
+  --brand-mark: #073b4c;
+
+  /* Brand */
   --sea-green: #06d6a0;
+  --sea-green-hover: #05c793;
   --sea-green-text: #03684e;
-  --marigold: #ffc145;
-  --coral: #f78c6b;
+  --on-sea-green: #073b4c;
   --cerulean: #118ab2;
   --raspberry: #ef476f;
   --raspberry-text: #c4234b;
   --raspberry-tint: #fdecf0;
-  --mist: #cdd8db;
+  /* Raspberry behind white text, dark enough for AA (concern 16). */
+  --raspberry-fill: #d93259;
+  --on-raspberry: #ffffff;
+
+  /* Depth */
+  --scrim: rgba(7, 59, 76, 0.32);
+  --shadow-pressed: 0 1px 2px rgba(7, 59, 76, 0.12);
+  --shadow-card-hover: 0 2px 10px rgba(7, 59, 76, 0.1);
+  --shadow-drag: 0 12px 32px rgba(7, 59, 76, 0.22);
+  --shadow-pop: 0 12px 40px rgba(7, 59, 76, 0.2);
+  --shadow-panel: 0 20px 60px rgba(7, 59, 76, 0.25);
+  --drop-outline: rgba(7, 59, 76, 0.18);
+
+  /* Stages: solid fill, text on the fill, tag tint, tag text */
+  --stage-new: #0e7a9e;
+  --stage-new-on: #ffffff;
+  --stage-new-tint: #e3f1f6;
+  --stage-new-text: #0b5e79;
+  --stage-qualified: #ffc145;
+  --stage-qualified-on: #073b4c;
+  --stage-qualified-tint: #fff4dc;
+  --stage-qualified-text: #7a5000;
+  --stage-proposal: #f78c6b;
+  --stage-proposal-on: #073b4c;
+  --stage-proposal-tint: #fdebe5;
+  --stage-proposal-text: #9a3a1b;
+  --stage-negotiation: #073b4c;
+  --stage-negotiation-on: #ffffff;
+  --stage-negotiation-tint: #e1e8ea;
+  --stage-negotiation-text: #073b4c;
+  --stage-won: #06d6a0;
+  --stage-won-on: #073b4c;
+  --stage-won-tint: #ddf8f0;
+  --stage-won-text: #03684e;
+  --stage-lost: #dce3e5;
+  --stage-lost-on: #073b4c;
+  --stage-lost-tint: #eceff0;
+  --stage-lost-text: #4f6a74;
+  --stage-lost-dot: #8fa3aa;
+
+  /* Contact statuses: tag tint, tag text */
+  --status-lead-tint: #fff4dc;
+  --status-lead-text: #7a5000;
+  --status-qualified-tint: #e3f1f6;
+  --status-qualified-text: #0b5e79;
+  --status-customer-tint: #ddf8f0;
+  --status-customer-text: #03684e;
+
+  /* Charts (read by useChartColors) */
+  --chart-line: #073b4c;
+  --chart-point: #06d6a0;
+  --chart-bar: #06d6a0;
+  --chart-bar-current: #073b4c;
+  --chart-grid: rgba(7, 59, 76, 0.08);
+  --chart-axis: rgba(7, 59, 76, 0.72);
+  --chart-cursor: rgba(7, 59, 76, 0.05);
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #cccccc;
+  --chart-tooltip-text: #000000;
+
+  /* Toasts (Sonner's own light colors) */
+  --toast-bg: #ffffff;
+  --toast-border: #ededed;
+  --toast-text: #171717;
+}
+
+/*
+ * Dark: a #04232E page with black panels and cards, Sea Mist ink. Sea Mist takes
+ * every role Midnight has as a color (concern 15); tags get deep tints with
+ * lightened text. Shadows barely show on dark, so raised layers add a faint ring.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces and ink */
+  --bg: #04232e;
+  --panel: #000000;
+  --soft: #0a1f27;
+  --lane: #0b3240;
+  --lane-hover: #104050;
+  --ink: #cdd8db;
+  --ink-2: rgba(205, 216, 219, 0.72);
+  --ink-3: rgba(205, 216, 219, 0.72);
+  --line: rgba(205, 216, 219, 0.12);
+  --on-ink: #073b4c;
+  --brand-mark: #073b4c;
+
+  /* Brand */
+  --sea-green: #06d6a0;
+  --sea-green-hover: #05c793;
+  --sea-green-text: #4be3bb;
+  --on-sea-green: #073b4c;
+  --cerulean: #4cb8dc;
+  --raspberry: #ef476f;
+  --raspberry-text: #ff8aa5;
+  --raspberry-tint: #3a0f1c;
+  --raspberry-fill: #d93259;
+  --on-raspberry: #ffffff;
+
+  /* Depth */
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-pressed: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 0 0 1px rgba(205, 216, 219, 0.14);
+  --shadow-drag:
+    0 0 0 1px rgba(205, 216, 219, 0.2), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-pop:
+    0 0 0 1px rgba(205, 216, 219, 0.16), 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-panel:
+    0 0 0 1px rgba(205, 216, 219, 0.14), 0 20px 60px rgba(0, 0, 0, 0.5);
+  --drop-outline: rgba(205, 216, 219, 0.3);
+
+  /* Stages: solid fill, text on the fill, tag tint, tag text */
+  --stage-new: #0e7a9e;
+  --stage-new-on: #ffffff;
+  --stage-new-tint: #08303d;
+  --stage-new-text: #7cc8e3;
+  --stage-qualified: #ffc145;
+  --stage-qualified-on: #073b4c;
+  --stage-qualified-tint: #3a2c0a;
+  --stage-qualified-text: #ffd47a;
+  --stage-proposal: #f78c6b;
+  --stage-proposal-on: #073b4c;
+  --stage-proposal-tint: #3d1d12;
+  --stage-proposal-text: #ffab91;
+  --stage-negotiation: #cdd8db;
+  --stage-negotiation-on: #073b4c;
+  --stage-negotiation-tint: #1d343b;
+  --stage-negotiation-text: #cdd8db;
+  --stage-won: #06d6a0;
+  --stage-won-on: #073b4c;
+  --stage-won-tint: #073a2d;
+  --stage-won-text: #5ee8c2;
+  --stage-lost: #9fb0b5;
+  --stage-lost-on: #073b4c;
+  --stage-lost-tint: #1e2a2e;
+  --stage-lost-text: #a9b9be;
+  --stage-lost-dot: #7d9097;
+
+  /* Contact statuses: tag tint, tag text */
+  --status-lead-tint: #3a2c0a;
+  --status-lead-text: #ffd47a;
+  --status-qualified-tint: #08303d;
+  --status-qualified-text: #7cc8e3;
+  --status-customer-tint: #073a2d;
+  --status-customer-text: #5ee8c2;
+
+  /* Charts (read by useChartColors) */
+  --chart-line: #cdd8db;
+  --chart-point: #06d6a0;
+  --chart-bar: #06d6a0;
+  --chart-bar-current: #cdd8db;
+  --chart-grid: rgba(205, 216, 219, 0.1);
+  --chart-axis: rgba(205, 216, 219, 0.72);
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+  --chart-tooltip-bg: #000000;
+  --chart-tooltip-border: rgba(205, 216, 219, 0.25);
+  --chart-tooltip-text: #cdd8db;
+
+  /* Toasts */
+  --toast-bg: #000000;
+  --toast-border: rgba(205, 216, 219, 0.2);
+  --toast-text: #cdd8db;
+}
+
+:root {
   --radius-panel: 20px;
   --radius-card: 14px;
   --radius-control: 10px;
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
-  color-scheme: light;
 }
 
 * {
@@ -113,7 +289,7 @@ textarea {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--brand-mark);
   color: var(--sea-green);
   display: grid;
   place-items: center;
@@ -142,11 +318,28 @@ textarea {
 
 .tabs a.active {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 .topbar-action {
   margin-left: auto;
+}
+
+.theme-toggle {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--lane);
 }
 
 /* Buttons */
@@ -173,11 +366,11 @@ textarea {
 
 .btn-primary {
   background: var(--sea-green);
-  color: var(--ink);
+  color: var(--on-sea-green);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #05c793;
+  background: var(--sea-green-hover);
 }
 
 .btn-secondary {
@@ -191,8 +384,8 @@ textarea {
 }
 
 .btn-danger {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-raspberry);
 }
 
 .btn-small {
@@ -450,7 +643,7 @@ tr.is-late .close-date {
 .segmented button[aria-pressed="true"] {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.12);
+  box-shadow: var(--shadow-pressed);
 }
 
 .segmented .count {
@@ -480,8 +673,8 @@ tr.is-late .close-date {
 
 .late-tag {
   display: inline-block;
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-raspberry);
   font-size: 11px;
   font-weight: 600;
   padding: 1px 8px;
@@ -495,7 +688,7 @@ tr.is-late .close-date {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.32);
+  background: var(--scrim);
   z-index: 40;
 }
 
@@ -510,7 +703,7 @@ tr.is-late .close-date {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 60px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-panel);
   animation: slide-in 160ms ease-out;
 }
 
@@ -597,7 +790,7 @@ tr.is-late .close-date {
 .field select:focus,
 .field textarea:focus {
   outline: 2px solid var(--cerulean);
-  background: #fff;
+  background: var(--panel);
 }
 
 .field[data-invalid="true"] input,
@@ -651,7 +844,7 @@ tr.is-late .close-date {
 
 .type-picker button[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 /* Combobox */
@@ -678,7 +871,7 @@ tr.is-late .close-date {
   width: var(--radix-popover-trigger-width);
   background: var(--panel);
   border-radius: 12px;
-  box-shadow: 0 12px 40px rgba(7, 59, 76, 0.2);
+  box-shadow: var(--shadow-pop);
   padding: 6px;
   z-index: 60;
 }
@@ -727,7 +920,7 @@ tr.is-late .close-date {
   border-radius: var(--radius-panel);
   padding: 26px;
   z-index: 50;
-  box-shadow: 0 20px 60px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-panel);
 }
 
 .confirm-title {
@@ -868,7 +1061,7 @@ tr.is-late .close-date {
 
 .stage-track button:hover:not([aria-pressed="true"]) {
   color: var(--ink);
-  background: #e3eaec;
+  background: var(--lane);
 }
 
 /* Timeline */
@@ -903,6 +1096,7 @@ tr.is-late .close-date {
 
 .tl-item.stage .tl-icon {
   background: var(--sea-green);
+  color: var(--on-sea-green);
 }
 
 .tl-text {
@@ -988,8 +1182,8 @@ tr.is-late .close-date {
 }
 
 .fu-group.overdue .fu-count {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-raspberry);
 }
 
 .fu {
@@ -1039,7 +1233,7 @@ tr.is-late .close-date {
   height: 22px;
   border-radius: 50%;
   border: 1.5px solid var(--ink-3);
-  background: #fff;
+  background: var(--panel);
   display: grid;
   place-items: center;
   color: transparent;
@@ -1056,6 +1250,13 @@ tr.is-late .close-date {
 
 [data-sonner-toaster] {
   font-family: var(--sans) !important;
+}
+
+/* :root outranks the theme rules Sonner injects at runtime. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--toast-bg);
+  --normal-border: var(--toast-border);
+  --normal-text: var(--toast-text);
 }
 
 /* Loading and errors */
@@ -1147,7 +1348,7 @@ tr.is-late .close-date {
 }
 
 .card:hover {
-  box-shadow: 0 2px 10px rgba(7, 59, 76, 0.1);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .card.late {
@@ -1160,13 +1361,13 @@ tr.is-late .close-date {
 
 .overlay-card {
   cursor: grabbing;
-  box-shadow: 0 12px 32px rgba(7, 59, 76, 0.22);
+  box-shadow: var(--shadow-drag);
 }
 
 .overlay-card.late {
   box-shadow:
     inset 0 0 0 2px var(--raspberry),
-    0 12px 32px rgba(7, 59, 76, 0.22);
+    var(--shadow-drag);
 }
 
 .card-name {
@@ -1243,7 +1444,7 @@ tr.is-late .close-date {
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-2);
-  background: #e3eaec;
+  background: var(--lane);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1253,7 +1454,7 @@ tr.is-late .close-date {
 
 .add-card:hover {
   color: var(--ink);
-  background: #d9e2e5;
+  background: var(--lane-hover);
 }
 
 /* Dashboard (mockup B) */
@@ -1436,6 +1637,7 @@ tr.is-late .close-date {
 
 .ra.stage .ra-icon {
   background: var(--sea-green);
+  color: var(--on-sea-green);
 }
 
 .ra-text {
@@ -1464,6 +1666,6 @@ tr.is-late .close-date {
 }
 
 .column.over .column-cards {
-  outline: 2px dashed rgba(7, 59, 76, 0.18);
+  outline: 2px dashed var(--drop-outline);
   outline-offset: 4px;
 }

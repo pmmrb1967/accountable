@@ -11,9 +11,9 @@ A dark mode with a toggle on every page, across every section.
 ## Constraints
 
 - Light mode stays the default, and the app remembers the choice in the browser's localStorage, read before the first paint so light mode never flashes on load. The choice is a display preference, not data: no database or API change.
-- Light mode looks exactly as it does today, apart from the toggle.
+- Light mode looks exactly as it does today, apart from the toggle. (Agreed while building: light mode also gets the small contrast fixes it needed to meet AA, spec concern 16.)
 - Colors stay in one place, as tokens, with no scattered overrides.
-- Dark surfaces are deep shades of the brand's Midnight `#073B4C` (as in mockup C, Night desk), keeping the stage, status and Raspberry alert colors.
+- Dark surfaces follow the brand: a `#04232E` page with black panels and cards (spec Look and feel), keeping the stage, status and Raspberry alert colors.
 - Text in both modes meets WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text and chart marks. spec.md gains this rule, since today it has no numeric one.
 - Charts, dialogs and messages follow the mode too.
 - No new dependencies unless the plan makes the case for one.
