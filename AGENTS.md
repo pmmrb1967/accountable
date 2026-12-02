@@ -16,7 +16,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch (`git branch --show-current`). It holds the change's `intent.md` (what we want and why) and `plan.md` (how we'll build it).
 
 - Read only the current branch's folder. The other folders are history: don't read them or follow them.
-- A change updates `docs/spec.md` in the same branch, so the spec always describes the product as it is.
+- A change updates `docs/spec.md` in the same branch, so the spec always describes the product as it is. When it changes a fact, update every place that states it (the concern and the sections it points to, and any other concern that names it), and write only rules the code meets and a test or check proves.
 
 ## Checks
 

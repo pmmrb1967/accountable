@@ -9,7 +9,7 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
-- **Described by spec.md:** flag any code that `docs/spec.md` doesn't describe, including behavior the change adds without updating the spec.
+- **Described by spec.md:** flag any code that `docs/spec.md` doesn't describe, including behavior the change adds without updating the spec. The other way round too: check each rule or value the change writes into the spec against the code, and look for older lines in the spec that now contradict it.
 - **Standards:** the change follows `docs/STANDARDS.md`.
 
 ## Important
