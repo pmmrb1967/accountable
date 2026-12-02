@@ -18,10 +18,7 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: false,
   workers: 1,
-  // On CI, also write an HTML report, which the workflow uploads when the run fails.
-  reporter: process.env.CI
-    ? [["list"], ["html", { open: "never" }]]
-    : [["list"]],
+  reporter: [["list"]],
   // Generous: Vite compiles pages on first load, which is slow on some machines.
   timeout: 90_000,
   expect: { timeout: 10_000 },
