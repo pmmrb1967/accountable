@@ -42,32 +42,25 @@ export function formatDate(iso: string | null | undefined): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-/** "Today, 10:12", "Yesterday, 16:05", "25 Nov, 11:40" or "2 Dec 2025, 09:05". */
+/** "Today, 10:12", "Yesterday, 16:05" or "25 Nov 2026, 11:40". */
 export function formatWhen(iso: string, today: string): string {
   const day = iso.slice(0, 10);
   const time = iso.slice(11, 16);
   if (day === today) return `Today, ${time}`;
   if (day === addDays(today, -1)) return `Yesterday, ${time}`;
-  const { y, m, d } = parts(day);
-  const year = y === parts(today).y ? "" : ` ${y}`;
-  return `${d} ${MONTHS[m - 1]}${year}, ${time}`;
+  return `${formatDate(day)}, ${time}`;
 }
 
-/** Follow-up dates: "Today", "2 Dec" or "4 Jan 2027". */
+/** Follow-up dates: "Today" or "2 Dec 2026". */
 export function formatDue(iso: string, today: string): string {
-  if (iso === today) return "Today";
-  const { y, m, d } = parts(iso);
-  return y === parts(today).y
-    ? `${d} ${MONTHS[m - 1]}`
-    : `${d} ${MONTHS[m - 1]} ${y}`;
+  return iso === today ? "Today" : formatDate(iso);
 }
 
-/** "Friday 27 November" */
+/** "Friday 27 Nov 2026" */
 export function formatLongDay(iso: string): string {
   const { y, m, d } = parts(iso);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+  const weekday = new Date(y, m - 1, d).toLocaleDateString("en-GB", {
     weekday: "long",
-    day: "numeric",
-    month: "long",
   });
+  return `${weekday} ${formatDate(iso)}`;
 }

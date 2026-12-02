@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDue,
+  formatLongDay,
   formatWhen,
   localDateTimeInput,
   todayISO,
@@ -31,19 +32,23 @@ describe("formatWhen", () => {
   it("says Yesterday for yesterday", () => {
     expect(formatWhen("2026-11-26T16:05:00", today)).toBe("Yesterday, 16:05");
   });
-  it("leaves out the year in the same year", () => {
-    expect(formatWhen("2026-11-25T11:40:00", today)).toBe("25 Nov, 11:40");
-  });
-  it("shows the year for other years", () => {
+  it("shows the year, in the same year too", () => {
+    expect(formatWhen("2026-11-25T11:40:00", today)).toBe("25 Nov 2026, 11:40");
     expect(formatWhen("2025-12-02T09:05:00", today)).toBe("2 Dec 2025, 09:05");
   });
 });
 
 describe("formatDue", () => {
-  it("says Today for today and day month otherwise", () => {
+  it("says Today for today and the full date otherwise", () => {
     expect(formatDue("2026-11-27", "2026-11-27")).toBe("Today");
-    expect(formatDue("2026-12-02", "2026-11-27")).toBe("2 Dec");
+    expect(formatDue("2026-12-02", "2026-11-27")).toBe("2 Dec 2026");
     expect(formatDue("2027-01-04", "2026-11-27")).toBe("4 Jan 2027");
+  });
+});
+
+describe("formatLongDay", () => {
+  it("shows the weekday and the full date", () => {
+    expect(formatLongDay("2026-12-02")).toBe("Wednesday 2 Dec 2026");
   });
 });
 

@@ -51,7 +51,7 @@ describe("Timeline", () => {
     const items = screen.getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Newer");
     expect(items[0]).toHaveTextContent("Today, 09:30");
-    expect(items[1]).toHaveTextContent("25 Nov, 11:40");
+    expect(items[1]).toHaveTextContent("25 Nov 2026, 11:40");
   });
 
   it("says so when empty", () => {
