@@ -97,6 +97,8 @@ const TEXT_PAIRS: [string, string][] = [
 const MARK_PAIRS: [string, string][] = [
   ["--chart-line", "--panel"],
   ["--chart-bar-current", "--panel"],
+  // The Raspberry outline is all that marks a late card (concern 16).
+  ["--raspberry", "--panel"],
 ];
 
 const light = tokenBlock(":root");
