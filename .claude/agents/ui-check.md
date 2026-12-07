@@ -9,7 +9,7 @@ You check the running Accountable app in a browser and report what's off-brand o
 
 ## Before you start
 
-- Read `.claude/skills/brand/SKILL.md` and the parts of `docs/spec.md` about the frontend: Routes, Shell, Mode, Look and feel, and the screens.
+- Read `.claude/skills/brand/SKILL.md` and the spec about the frontend: `docs/spec.md`, then `docs/specs/look-and-feel.md` (Shell, Mode, Look and feel), the Routes in `docs/specs/platform.md`, and the area files for the screens (`dashboard.md`, `pipeline.md`, `tables.md`, `organizations.md`, `contacts.md`, `deals.md`, `activities.md`).
 - The app runs at http://localhost:5173 unless you're told another address. If it doesn't load, stop and say that the person needs to run `npm run dev`. Don't try to start it.
 - Set the window to 1280×800 with `browser_resize` (spec R6).
 

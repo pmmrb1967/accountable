@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. What Accountable is and does today, and how it's built. It's the reference for the product.
+- `docs/spec.md`: read this first. A short summary of what Accountable is and does today, with an index of the spec's area files. It's the reference for the product.
+- `docs/specs/`: the spec's detail, one file per product area (such as `docs/specs/deals.md`). After `docs/spec.md`, read only the area files the current change touches; the index says which file holds each requirement and concern.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: how to run it, and what's done so far
 - `docs/STANDARDS.md`: the coding standards; follow them when writing code and tests
@@ -17,7 +18,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch (`git branch --show-current`). It holds the change's `intent.md` (what we want and why) and `plan.md` (how we'll build it).
 
 - Read only the current branch's folder. The other folders are history: don't read them or follow them.
-- A change updates `docs/spec.md` in the same branch, so the spec always describes the product as it is. When it changes a fact, update every place that states it (the concern and the sections it points to, and any other concern that names it), and write only rules the code meets and a test or check proves.
+- A change updates the spec in the same branch, so it always describes the product as it is: every area file in `docs/specs/` the change affects, and `docs/spec.md` when the summary or the index changes (a new area file, or a requirement or concern added, removed or moved). When it changes a fact, update every place that states it (the concern and the sections it points to, and any other concern that names it, in any area file), and write only rules the code meets and a test or check proves.
 
 ## Checks
 
