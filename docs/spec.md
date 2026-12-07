@@ -10,7 +10,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials really well. Everyone signs in and works on the same data, and each record shows who added it. It should feel sharp, modern and professional, and be a pleasure to use.
 
 It has five sections:
 
@@ -20,16 +20,19 @@ It has five sections:
 - **Deals**: the potential sales, with stage, value and close date; late deals stand out.
 - **Pipeline**: the deals as cards on a board, one column per stage, moved by drag and drop.
 
-It works on four kinds of record (organizations, contacts, deals and activities) and comes with realistic sample data, so every screen looks alive the first time it starts.
+A search box in the top bar finds any organization, contact or deal, and a menu under your initials holds the theme (light, dark or system) and signing out.
+
+It works on four kinds of record (organizations, contacts, deals and activities) and comes with realistic sample data, so every screen looks alive the first time it starts. The shared Accountable runs on Render with its data and sign-in on Supabase; on a developer's computer, `npm run dev` runs it on a local SQLite file with local sign-in.
 
 ## Who uses it
 
-- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
-- No other systems are involved yet.
+- A small sales team, sharing one Accountable on the web every day. Everyone can do everything; there are no roles yet.
+- Whoever runs Accountable adds people in Supabase's dashboard. There's no sign-up.
+- Supabase (sign-in and the database) and Render (hosting) are the only other systems involved.
 
 ## Later
 
-Not built yet, and each needs its own change: sign-in, several people sharing the same data, and a record of who did what; making Accountable available beyond the computer it runs on (Supabase for sign-in and the database, deployed to Render, per `docs/TECH_STACK.md`). Everything listed in R7 is out of scope until a change brings it in.
+Not built yet, and each needs its own change: roles and permissions, a full history of who did what, and live updates. Everything listed in R7 is out of scope until a change brings it in.
 
 ## Index
 
@@ -37,23 +40,26 @@ Read this file first, then only the area files a change touches.
 
 | File | Area | Requirements | Concerns | Design sections |
 | --- | --- | --- | --- | --- |
-| `specs/platform.md` | How it runs and is built | R1–R5, R7 | 11 | Architecture, Repo layout, Scripts, Libraries, Data model (shared columns, foreign keys), API (conventions), Frontend (Routes, Data flow) |
-| `specs/look-and-feel.md` | Shell, light and dark mode, colors, type, tone, mockups | R6, R60–R62 | 1, 2, 13, 14, 15, 16 | Frontend (Shell, Mode, `Money` and tags), Look and feel |
-| `specs/tables.md` | What the three tables share: search, sort, forms, deleting | R13–R17, R18 (pointer), R20, R24 | | Shared components (`DataTable`, `SidePanel`, `ConfirmDialog`, comboboxes) |
+| `specs/platform.md` | How it runs and is built, in both sign-in modes | R1–R5, R7, R84 | 11, 22, 26 | Architecture, Repo layout, Scripts, Libraries, Data model (shared columns, foreign keys), API (conventions), Frontend (Routes, Data flow) |
+| `specs/sign-in.md` | Signing in, sessions, people, who added and changed each record, local sign-in | R63–R70 | 17, 18, 25 | Tokens, Data model (`users`, `created_by`, `updated_by`, display name), API (config, me, local sign-in), Frontend (sign-in screen, initials) |
+| `specs/search.md` | The top-bar search | R71–R74 | 20 | API (search), `SearchBox` |
+| `specs/deployment.md` | Supabase, Render, settings, migrations, the built app | R76–R79 | 19, 24 | Settings, Migrations, Serving, Render |
+| `specs/look-and-feel.md` | Shell, user menu, light, dark and system mode, colors, type, tone, mockups | R6, R60–R62, R75 | 1, 2, 13, 14, 15, 16, 21 | Frontend (Shell, User menu, Mode, `Money` and tags), Look and feel |
+| `specs/tables.md` | What the three tables share: search, sort, forms, deleting, who added a record | R13–R17, R18 (pointer), R20, R24, R80 | | Shared components (`DataTable`, `SidePanel`, `ConfirmDialog`, comboboxes) |
 | `specs/organizations.md` | Organizations | R8, R18 (Organizations), R21, R30 | | Data model, API |
 | `specs/contacts.md` | Contacts | R9, R18 (Contacts), R22, R31 | 5 | Data model, API |
 | `specs/deals.md` | Deals and their rules | R10, R12, R18 (Deals), R19, R23, R32, R33–R36 | 7, 8 | Data model, Business rules (`rules.py`), API |
-| `specs/activities.md` | Activities, follow-ups and timelines | R11, R25–R29 | 4, 6 | Data model, API, `Timeline` |
+| `specs/activities.md` | Activities, follow-ups and timelines | R11, R25–R29, R81 | 4, 6 | Data model, API, `Timeline` |
 | `specs/pipeline.md` | The board | R37–R42 | 9 | Board position, API (move), Pipeline layout |
 | `specs/dashboard.md` | The dashboard | R43–R49 | 3, 10 | API, Dashboard layout, Charts |
-| `specs/sample-data.md` | The sample data | R50–R54 | 12 | |
-| `specs/quality.md` | Checks, hooks and tests | R55–R59 | | Testing |
+| `specs/sample-data.md` | The sample data | R50–R54, R85 | 12 | |
+| `specs/quality.md` | Checks, hooks and tests | R55–R59, R82, R83 | 23 | Testing |
 
 R18 (the table columns) is split by table, each part in its record's file.
 
 ### Concerns
 
-Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
+Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. 17 to 26 were raised for the multi-user change on 2026-12-07 and await agreement. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
 
 1. Fonts with no internet (`look-and-feel.md`)
 2. Six stages, five brand colors (`look-and-feel.md`)
@@ -71,3 +77,13 @@ Choices the requirements had to make, each with its answer, which the rest of th
 14. Where the light or dark choice is kept (`look-and-feel.md`)
 15. Midnight on dark surfaces (`look-and-feel.md`)
 16. How readable is readable (`look-and-feel.md`)
+17. Which sign-in runs where (`sign-in.md`)
+18. Showing other people's names (`sign-in.md`)
+19. Supabase's Data API can reach the tables (`deployment.md`)
+20. Ignoring case the same way on SQLite and Postgres (`search.md`)
+21. The theme the first time the app opens (`look-and-feel.md`)
+22. Seeing what teammates change (`platform.md`)
+23. A second per unit test, on a machine that's faster than CI (`quality.md`)
+24. Render's free plan and the database connection (`deployment.md`)
+25. Records with no author (`sign-in.md`)
+26. New dependencies (`platform.md`)

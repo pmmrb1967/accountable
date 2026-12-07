@@ -18,7 +18,7 @@ The potential sales, with stage, value and close date; late deals stand out. The
 
 - **R18** Columns, Deals: Name, Organization, Main contact, Stage, Value, Probability, Expected revenue, Close date.
 - **R19** A late deal (open and close date before today) stands out in the Deals table: its close date in Raspberry with a "Late" tag.
-- **R23 Deal page:** details (editable), links to organization and main contact, stage shown as a stage track the user can click to change stage, late tag if late, and its timeline, newest first. A "Log activity" action.
+- **R23 Deal page:** details (editable), who added and last changed it (R80), links to organization and main contact, stage shown as a stage track the user can click to change stage, late tag if late, and its timeline, newest first. A "Log activity" action.
 
 ### Deleting
 
@@ -35,12 +35,12 @@ The potential sales, with stage, value and close date; late deals stand out. The
 
 ### Data model
 
-**deals**: `name` text not null, `value` integer not null ≥ 0 (whole dollars), `organization_id` → organizations nullable `SET NULL`, `contact_id` → contacts nullable `SET NULL`, `stage` text not null in (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`), `probability` integer 0–100 not null, `close_date` date nullable, `position` float not null.
+**deals**: `name` text not null, `value` integer not null ≥ 0 (whole dollars), `organization_id` → organizations nullable `SET NULL`, `contact_id` → contacts nullable `SET NULL`, `stage` text not null in (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`), `probability` integer 0–100 not null, `close_date` date nullable, `position` float not null, `created_by`, `updated_by` (`sign-in.md`).
 
 ### Business rules (backend `rules.py`)
 
 - `STAGE_PROBABILITY` map (R12), `OPEN_STAGES` = new, qualified, proposal, negotiation.
-- `apply_stage_change(deal, new_stage, today, probability_given)`: sets probability unless given (R33), sets close date to today on Won/Lost (R34), returns a `stage_change` activity "Moved from {From} to {To}" linked to the deal only, `occurred_at` now (R29).
+- `apply_stage_change(deal, new_stage, today, probability_given)`: sets probability unless given (R33), sets close date to today on Won/Lost (R34), returns a `stage_change` activity "Moved from {From} to {To}" linked to the deal only, `occurred_at` now, added by the person who changed the stage (R29, R69).
 - `is_late(deal, today)` (R35) and `expected_revenue(deal)` (R36) are computed on read and returned in API responses as `is_late` and `expected_revenue`. They are not stored.
 - The frontend has matching helpers for the optimistic board totals (R40), unit-tested against the same cases.
 

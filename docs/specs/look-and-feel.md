@@ -1,6 +1,6 @@
 # Spec: Look and feel
 
-The look of every screen: the shell, light and dark mode, colors, type, contrast, tone and the mockups. The dashboard's and the pipeline's own layouts are in `dashboard.md` and `pipeline.md`. Part of the spec; `docs/spec.md` has the summary and the index.
+The look of every screen: the shell, the user menu, light, dark and system mode, colors, type, contrast, tone and the mockups. The dashboard's and the pipeline's own layouts are in `dashboard.md` and `pipeline.md`. Part of the spec; `docs/spec.md` has the summary and the index.
 
 ## Concerns
 
@@ -11,20 +11,25 @@ The look of every screen: the shell, light and dark mode, colors, type, contrast
 15. **Midnight on dark surfaces.** Midnight is the ink in light mode and also a color in its own right: the Negotiation stage, the line chart, the current month's bar, the active tab, and the Lost grey derived from it. On the dark page it would disappear. *Answer:* in dark mode Sea Mist `#CDD8DB`, the brand's ink on dark backgrounds, takes every role Midnight has as a color, and the Lost grey is derived from Sea Mist. Text on a Sea Mist block is Midnight. (Look and feel)
 16. **How readable is readable.** The spec had no numeric contrast rule. *Answer:* WCAG AA in both modes: at least 4.5:1 for normal text, 3:1 for large text (24px, or 18.66px bold), for chart marks and for the Raspberry outline on late cards, each against the surface it sits on. Controls are identified by their text, icon and place, so their edges aren't held to 3:1, as WCAG 1.4.11 allows. Light mode didn't meet it before dark mode was added, so it changed slightly to match: secondary and faint text and the chart axis labels became Midnight at 72%, the solid New blocks a darker Cerulean `#0E7A9E` (for their white text), and Raspberry behind white text (the Late tag, the Delete button, the overdue count) a darker `#D93259`; Raspberry outlines stay `#EF476F`. Chart marks that print their value as text beside them (the deals-won bars and the funnel steps) keep their brand colors and are exempt from 3:1, as WCAG 1.4.11 allows; the line and the current month's bar must reach it. A unit test checks every text pair, those marks and the late outline in both modes. (Look and feel)
 
+21. **The theme the first time the app opens.** With System on offer, the first-time default could change. *Answer:* it stays Light, so nobody's screen changes unasked; a stored Light or Dark choice from before this change carries on. (Frontend)
+
 ## Requirements
 
 - **R6** A light mode and a dark mode, laid out for laptop and desktop screens (1280px wide and up, usable down to 1024px).
-- **R60** A toggle in the top bar, on every page, switches between light and dark at once, with no reload. Light is the default the first time the app opens. The choice is remembered in the browser and applies after a refresh or a restart, from the first paint (concern 14).
-- **R61** Every screen, panel, table, form, side panel, dialog, menu, combobox, toast, tag, chart and tooltip follows the mode. Light mode looks as it did before dark mode was added, apart from the toggle and the small contrast fixes in concern 16.
+- **R60** The user menu (R75) offers three themes: Light, Dark and System. Choosing one switches at once, with no reload. System follows the device's light or dark setting, and switches when the device does, while the app is open. Light is the default the first time the app opens (concern 21). The choice is remembered in the browser and applies after a refresh or a restart, from the first paint, on the sign-in screen too (concern 14).
+- **R61** Every screen, panel, table, form, side panel, dialog, menu, combobox, toast, tag, chart and tooltip follows the mode, and so do the sign-in screen, the search dropdown and the user menu. Light mode looks as it did before dark mode was added, apart from the top bar's search box and user menu and the small contrast fixes in concern 16.
+- **R75** A round button at the far right of the top bar, on every page, shows the signed-in person's initials (`sign-in.md`). It opens the user menu: their display name and email, then Theme with Light, Dark and System (the current one ticked), then Sign out (R67).
 - **R62** Text and chart marks meet WCAG AA contrast in both modes (concern 16).
 
 ## Design
 
 ### Frontend
 
-**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the page's main action (Add…) as a Sea Green pill button at top right, and the mode toggle at the far right. The toggle is a round icon button: a moon in light mode, labelled "Dark mode", and a sun in dark mode, labelled "Light mode" (Lucide icons; the label is its accessible name and its tooltip). Pages sit on the page background in panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
+**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the search box (`search.md`), the page's main action (Add…) as a Sea Green pill button, and the user menu at the far right.
 
-**Mode:** the mode is the `data-theme` attribute on `<html>`, `light` or `dark`. A small inline script in `frontend/index.html` reads localStorage key `accountable-theme` and sets the attribute before the first paint; a missing, unknown or unreadable value means light. The toggle flips the attribute and writes the key. If localStorage can't be written, the toggle still works for the visit. Nothing about the mode goes to the backend.
+**User menu:** `UserMenu`, a Radix Dropdown Menu. Its button is a 36px circle in Midnight with white initials in Instrument Sans semibold (Sea Mist with Midnight initials in dark mode), and its accessible name is "Account menu, " and the display name. The menu is a panel (14px radius, no outline): the display name in ink and the email in secondary ink at the top, then a "Theme" group of three radio items with Lucide icons (sun Light, moon Dark, monitor System) and a tick on the current one, then Sign out with a log-out icon. Groups are set apart by space, not lines. Pages sit on the page background in panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
+
+**Mode:** the mode is the `data-theme` attribute on `<html>`, `light` or `dark`. The theme choice is localStorage key `accountable-theme`: `light`, `dark` or `system`; a missing, unknown or unreadable value means light. A small inline script in `frontend/index.html` reads the key and sets the attribute before the first paint, using `prefers-color-scheme` for `system`. Choosing a theme in the menu sets the attribute and writes the key; while the choice is System, a listener on `prefers-color-scheme` changes the attribute when the device does. If localStorage can't be written, the choice still works for the visit. Nothing about the mode goes to the backend.
 
 **Shared components:**
 - `Money` (in `bits.tsx` with the tags): formats `$12,500 USD` or compact `$1.2M USD` in JetBrains Mono, tabular figures.

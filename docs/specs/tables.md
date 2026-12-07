@@ -17,6 +17,7 @@ What the Organizations, Contacts and Deals sections share: the tables, the add a
 ### Record pages
 
 - **R24** Deleting from a record page asks as in R17 and returns to the table.
+- **R80** Each organization, contact and deal page shows, under its details, who added it and when, and who last changed it and when: "Added by Sam Rivera on 3 Dec 2026 · Last changed by Alex Chen on 5 Dec 2026" (R69). Records with no author say "Sample data" (concern 25). The last-changed part is left out when the record hasn't changed since it was added.
 
 ## Design
 

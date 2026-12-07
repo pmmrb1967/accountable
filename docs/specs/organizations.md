@@ -6,14 +6,14 @@ The companies we do business with, each with its contacts, deals and a combined 
 
 - **R8 Organization:** name (required), website, industry, notes.
 - **R18** Columns, Organizations: Name, Industry, Website, Contacts (count), Open deals (count), Open value.
-- **R21 Organization page:** details (editable), its contacts, its deals, and a combined timeline of activities on its contacts and deals, newest first, each entry saying which contact or deal it's on.
+- **R21 Organization page:** details (editable), who added and last changed it (R80), its contacts, its deals, and a combined timeline of activities on its contacts and deals, newest first, each entry saying which contact or deal it's on.
 - **R30** Deleting an organization keeps its contacts and deals, which are left with no organization.
 
 ## Design
 
 ### Data model
 
-**organizations**: `name` text not null, `website` text, `industry` text, `notes` text.
+**organizations**: `name` text not null, `website` text, `industry` text, `notes` text, `created_by`, `updated_by` (`sign-in.md`).
 
 ### API
 

@@ -13,7 +13,7 @@ The landing page: how sales are going at a glance, with revenue and deals won mo
 - **R44** Line chart: revenue won per month for the last 12 months, including the current month, by close date of Won deals. Months with nothing show as zero.
 - **R45** Bar chart: number of deals won per month over the same 12 months.
 - **R46** Pipeline visual: a funnel of value reaching each stage, New to Won (concern 3), with each stage's value and count, in stage colors.
-- **R47** Recent activity: the 10 most recent activities of any kind, including stage changes, each linking to its contact or deal.
+- **R47** Recent activity: the 10 most recent activities of any kind, including stage changes, each linking to its contact or deal and saying who added it (R81).
 - **R48** Follow-ups: open follow-ups that are overdue, due today or due within 14 days, grouped as Overdue, Today, Coming up. Each can be marked done from here, and the dashboard updates.
 - **R49** Every figure is computed from the data on each load, so a deal marked Won or a new follow-up shows the next time the dashboard opens.
 

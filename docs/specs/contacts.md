@@ -10,14 +10,14 @@ The people we deal with, from leads to customers, with a filter by status and a 
 
 - **R9 Contact:** name (required), email, phone, job title, organization (optional), status: Lead, Qualified or Customer (default Lead).
 - **R18** Columns, Contacts: Name, Status, Organization, Job title, Email, Phone. Plus a status filter: All, Lead, Qualified, Customer, with a count on each.
-- **R22 Contact page:** details (editable), a link to their organization, their deals as main contact, and their timeline, newest first. A "Log activity" action.
+- **R22 Contact page:** details (editable), who added and last changed them (R80), a link to their organization, their deals as main contact, and their timeline, newest first. A "Log activity" action.
 - **R31** Deleting a contact deletes their activities. Their deals are kept with no main contact.
 
 ## Design
 
 ### Data model
 
-**contacts**: `name` text not null, `email`, `phone`, `job_title` text, `organization_id` → organizations, nullable, `ON DELETE SET NULL`, `status` text not null in (`lead`, `qualified`, `customer`).
+**contacts**: `name` text not null, `email`, `phone`, `job_title` text, `organization_id` → organizations, nullable, `ON DELETE SET NULL`, `status` text not null in (`lead`, `qualified`, `customer`), `created_by`, `updated_by` (`sign-in.md`).
 
 ### API
 

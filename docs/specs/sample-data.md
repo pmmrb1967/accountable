@@ -13,3 +13,4 @@ The realistic sample data that makes every screen look alive the first time Acco
 - **R52** About 45 deals across all six stages: 15 or more Won spread over the last 12 months with uneven totals so the charts have shape, about 6 Lost, about 20 open with close dates over the next 4 months, and 3–4 open deals running late. Values from $2,000 to $180,000 USD.
 - **R53** About 90 activities over the last 12 months, including stage-change entries consistent with each deal's stage, and 8–10 open follow-ups: some overdue, some today, some in the next two weeks. Some done follow-ups too.
 - **R54** Names, emails and websites are plausible and made up (domains under `.example`).
+- **R85** The sample data has no author: its records and activities show "Sample data" as who added them (concern 25). Supabase starts with the sample data, seeded on the first start (R77).
