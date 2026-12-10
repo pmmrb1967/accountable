@@ -3,6 +3,7 @@ import shutil
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 
 from accountable import auth, config, db, migrate
 from accountable.main import create_app
@@ -31,7 +32,20 @@ def empty_db(tmp_path_factory):
 def app(tmp_path, empty_db):
     path = tmp_path / "test.db"
     shutil.copy(empty_db, path)
-    return create_app(config.local(path), seed_if_empty=False)
+    app = create_app(config.local(path), seed_if_empty=False)
+    skip_disk_sync(app.state.engine)
+    return app
+
+
+def skip_disk_sync(engine):
+    """A test's database is thrown away, so it needn't survive a power cut: without
+    waiting for the disk on every commit, each request is a few ms faster on Windows."""
+
+    @event.listens_for(engine, "connect")
+    def _no_sync(dbapi_connection, _record):
+        dbapi_connection.execute("PRAGMA synchronous=OFF")
+
+    engine.dispose()  # drop connections opened before the listener
 
 
 @pytest.fixture

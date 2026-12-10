@@ -16,11 +16,13 @@ You check the running Accountable app in a browser and report what's off-brand o
 
 ## What to check
 
-Open each page in turn, in light mode and then in dark mode (use the toggle at the far right of the top bar):
+Open each page in turn, in light mode and then in dark mode (choose Dark under Theme in the user menu, the initials at the far right of the top bar):
 
 - `/` Dashboard, `/organizations`, `/contacts`, `/deals`, `/pipeline`
 - one record page of each kind (`/organizations/:id`, `/contacts/:id`, `/deals/:id`), reached by clicking a row
 - an unknown address such as `/no-such-page`
+- the top bar's search: type part of a name and screenshot the dropdown (`search-<mode>.png`), then Escape
+- the user menu under the initials: open it and screenshot it (`user-menu-<mode>.png`), then Escape
 
 On each page:
 

@@ -1,5 +1,7 @@
 import pytest
 
+from accountable import db
+
 
 @pytest.fixture
 def board(api):
@@ -54,10 +56,28 @@ def test_move_across_columns_logs_one_stage_change(api, board):
     assert entry["description"] == "Moved from New to Qualified"
 
 
-def test_many_moves_into_the_same_gap_keep_order(api, board):
+def add_new_deals(app, count):
+    """Deals in the New column, written straight to the database: only the moves
+    below go through the API, which keeps the test under a second (R82)."""
+    with app.state.engine.begin() as conn:
+        return [
+            db.insert_row(
+                conn,
+                db.deals,
+                name=f"x{i}",
+                value=1000,
+                stage="new",
+                probability=10,
+                position=float(i),
+            )
+            for i in range(count)
+        ]
+
+
+def test_many_moves_into_the_same_gap_keep_order(app, api, board):
     # Repeated halving shrinks the gap below the renumber threshold (2**-20 < 1e-6),
     # so the column is renumbered on the way, and the order must survive it.
-    extra = [api.deal(name=f"x{i}", stage="new")["id"] for i in range(24)]
+    extra = add_new_deals(app, 24)
     below = board["b"]
     for x in extra:
         api.move(x, "proposal", before_id=board["a"], after_id=below)
