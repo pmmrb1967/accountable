@@ -142,11 +142,15 @@ class SigningKeys:
         self._min_gap = min_gap_seconds
         self._keys: dict[str, jwt.PyJWK] = {}
         self._fetched_at: float | None = None
+        self._last_fetch_failed = False
 
     def key(self, key_id: str) -> jwt.PyJWK:
         if key_id not in self._keys and self._may_fetch():
             self._load()
         if key_id not in self._keys:
+            if self._last_fetch_failed:
+                # Unknown only because the keys couldn't be loaded: not a bad token.
+                raise KeysUnavailable("Supabase's signing keys are still unavailable")
             raise TokenError("unknown signing key")
         return self._keys[key_id]
 
@@ -161,7 +165,9 @@ class SigningKeys:
         try:
             found = jwt.PyJWKSet.from_dict(self._fetch(self.url))
         except (OSError, ValueError, jwt.PyJWTError) as error:
+            self._last_fetch_failed = True
             raise KeysUnavailable("can't load Supabase's signing keys") from error
+        self._last_fetch_failed = False
         self._keys = {k.key_id: k for k in found.keys if k.key_id}
 
 

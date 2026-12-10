@@ -83,7 +83,7 @@ export const useMe = () =>
     staleTime: Infinity,
   });
 
-/** Matches for the top bar's search; keeps the last results while the next load. */
+/** Matches for the top bar's search; the last results stay (as placeholder data) while the next load. */
 export const useSearch = (text: string) =>
   useQuery({
     queryKey: ["search", text],

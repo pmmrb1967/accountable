@@ -69,6 +69,32 @@ describe("SearchBox", () => {
     expect(asked).toEqual(["ACME"]);
   });
 
+  it("never shows or opens the results of an earlier search (R73)", async () => {
+    const acmex: SearchResults = {
+      organizations: [{ id: 9, name: "Acmex Ltd", industry: null }],
+      contacts: [],
+      deals: [],
+    };
+    fakeApi({
+      "GET /search": (_body: unknown, url: URL) =>
+        url.searchParams.get("q") === "acme" ? results : acmex,
+    });
+    renderPage(<SearchBox />);
+    const user = userEvent.setup({ delay: null });
+    await user.click(box());
+    await user.paste("acme");
+    await screen.findByRole("option", { name: /Ada Acmeson/ });
+
+    await user.type(box(), "x");
+    expect(screen.queryByRole("option", { name: /Ada Acmeson/ })).toBeNull();
+    await user.keyboard("{Enter}");
+    expect(screen.queryByText("Elsewhere")).toBeNull();
+
+    expect(
+      await screen.findByRole("option", { name: /Acmex Ltd/ }),
+    ).toBeInTheDocument();
+  });
+
   it("leaves out groups with nothing in them", async () => {
     const { user } = show({ ...results, contacts: [], deals: [] });
     await user.click(box());

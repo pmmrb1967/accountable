@@ -271,6 +271,25 @@ def test_signing_keys_that_fail_to_load_give_503_not_a_sign_out(
     assert supabase.get("/api/me", headers=bearer(token)).status_code == 200
 
 
+def test_signing_keys_still_unavailable_until_the_next_fetch_give_503(
+    supabase, private_key, fetch, clock
+):
+    # Within the minute after a failed fetch the key is still unknown, but that's
+    # the outage, not a bad token: the next requests must not sign anyone out.
+    good = fetch.keys
+    fetch.keys = {"not": "a key set"}
+    token = supabase_token(private_key)
+    assert supabase.get("/api/me", headers=bearer(token)).status_code == 503
+
+    fetch.keys = good
+    clock.now += 10
+    assert supabase.get("/api/me", headers=bearer(token)).status_code == 503
+    assert fetch.calls == 1  # still at most one fetch a minute
+
+    clock.now += 60
+    assert supabase.get("/api/me", headers=bearer(token)).status_code == 200
+
+
 def test_signing_keys_only_come_over_https():
     with pytest.raises(ValueError, match="https"):
         auth.SigningKeys("http://project.supabase.co/auth/v1/.well-known/jwks.json")

@@ -34,7 +34,7 @@ export function SearchBox() {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const query = useSettled(text.trim());
-  const { data } = useSearch(query);
+  const { data, isPlaceholderData } = useSearch(query);
 
   // "/" anywhere outside a field puts the cursor in the box (R71).
   useEffect(() => {
@@ -63,8 +63,13 @@ export function SearchBox() {
   };
 
   const showing = open && text.trim() !== "" && data !== undefined;
-  const found = data
-    ? data.organizations.length + data.contacts.length + data.deals.length
+  // The last results stay on screen while the next load, but they belong to an
+  // earlier search: never list them, so Enter can't open one (R73).
+  const current = isPlaceholderData || query !== text.trim() ? undefined : data;
+  const found = current
+    ? current.organizations.length +
+      current.contacts.length +
+      current.deals.length
     : 0;
 
   return (
@@ -98,12 +103,13 @@ export function SearchBox() {
           }}
         >
           <Command.List>
-            {found === 0 && (
+            {!current && <p className="search-empty">Searching…</p>}
+            {current && found === 0 && (
               <p className="search-empty">Nothing matches "{query}"</p>
             )}
-            {data && data.organizations.length > 0 && (
+            {current && current.organizations.length > 0 && (
               <Command.Group heading="Organizations">
-                {data.organizations.map((o) => (
+                {current.organizations.map((o) => (
                   <Command.Item
                     key={o.id}
                     value={`organization-${o.id}`}
@@ -118,9 +124,9 @@ export function SearchBox() {
                 ))}
               </Command.Group>
             )}
-            {data && data.contacts.length > 0 && (
+            {current && current.contacts.length > 0 && (
               <Command.Group heading="Contacts">
-                {data.contacts.map((c) => (
+                {current.contacts.map((c) => (
                   <Command.Item
                     key={c.id}
                     value={`contact-${c.id}`}
@@ -137,9 +143,9 @@ export function SearchBox() {
                 ))}
               </Command.Group>
             )}
-            {data && data.deals.length > 0 && (
+            {current && current.deals.length > 0 && (
               <Command.Group heading="Deals">
-                {data.deals.map((d) => (
+                {current.deals.map((d) => (
                   <Command.Item
                     key={d.id}
                     value={`deal-${d.id}`}
