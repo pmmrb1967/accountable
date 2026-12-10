@@ -41,6 +41,6 @@ Before the app is shared, the Supabase project has "Allow new users to sign up" 
 
 ### Render
 
-`render.yaml` at the repo root describes one web service on the free plan: its build installs the backend and builds the frontend, its start command runs the server, its health check is `/api/health`, and it declares `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with `sync: false`, so Render asks for their values and the file holds none.
+`render.yaml` at the repo root describes one web service on the free plan, in Render's `frankfurt` region, the nearest to the Supabase project (West EU, Ireland) since every request talks to the database: its build installs the backend and builds the frontend, its start command runs the server, its health check is `/api/health`, and it declares `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with `sync: false`, so Render asks for their values and the file holds none.
 
 Supabase starts with the sample data, seeded on the first start (R77). Moving data from a local SQLite file to Supabase isn't offered.

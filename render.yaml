@@ -6,6 +6,9 @@ services:
     name: accountable
     runtime: python
     plan: free
+    # Render's region nearest the Supabase project (West EU, Ireland, eu-west-1):
+    # every request talks to the database. Render can't change it later.
+    region: frankfurt
     # npm's install scripts are skipped: they'd install git hooks, which a server
     # doesn't need. uv installs the backend into its own folder, apart from the
     # virtualenv Render keeps uv itself in.
