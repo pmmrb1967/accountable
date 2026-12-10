@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Activity, Dashboard as DashboardData } from "../api/types";
 import { useMode } from "../lib/theme";
 import { fakeApi, fail, renderPage } from "../test/render";
@@ -110,6 +110,16 @@ const showDashboard = (data: unknown, routes = {}) => {
 };
 
 describe("Dashboard", () => {
+  // The first chart render in a worker compiles recharts (instrumented for
+  // coverage), which takes most of a second under the full suite. That one-off
+  // cost isn't what any test checks, so pay it here, before the first test.
+  beforeAll(async () => {
+    showDashboard(dashboard());
+    await screen.findByText(/3 open deals/);
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
   it("shows the open pipeline headline and the tiles", async () => {
     showDashboard(dashboard());
     expect(
