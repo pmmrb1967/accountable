@@ -2,20 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stubLayout } from "../test/render";
 import { Combobox, type Option } from "./Combobox";
-
-// jsdom lacks the layout APIs the popover and the list rely on.
-beforeEach(() => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 const ORGANIZATIONS: Option[] = [
   { value: 1, label: "Acme", hint: "Retail" },
@@ -45,6 +33,8 @@ function Picker({
   );
 }
 
+beforeEach(stubLayout);
+
 describe("Combobox", () => {
   it("shows the chosen option, or the none label", () => {
     const { unmount } = render(<Picker initial={3} />);
@@ -56,7 +46,7 @@ describe("Combobox", () => {
 
   it("lists the options with their hints and picks one", async () => {
     const onChange = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<Picker onChange={onChange} />);
     await user.click(screen.getByRole("combobox"));
     expect(screen.getByRole("option", { name: /Acme/ })).toHaveTextContent(
@@ -71,7 +61,7 @@ describe("Combobox", () => {
   });
 
   it("narrows the options as you type", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<Picker />);
     await user.click(screen.getByRole("combobox"));
     await user.type(
@@ -85,7 +75,7 @@ describe("Combobox", () => {
   });
 
   it("says when nothing matches", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<Picker />);
     await user.click(screen.getByRole("combobox"));
     await user.type(screen.getByPlaceholderText("Search organizations"), "zzz");
@@ -94,7 +84,7 @@ describe("Combobox", () => {
 
   it("can clear the choice", async () => {
     const onChange = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<Picker initial={1} onChange={onChange} />);
     await user.click(screen.getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "No organization" }));

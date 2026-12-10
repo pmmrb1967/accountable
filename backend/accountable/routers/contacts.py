@@ -6,6 +6,7 @@ from fastapi import APIRouter, Response
 from sqlalchemy import Connection, and_, update
 
 from accountable import queries as q
+from accountable.auth import Me, Person
 from accountable.db import activities, contacts, deals, insert_row, organizations
 from accountable.schemas import (
     ContactDetail,
@@ -24,9 +25,9 @@ def list_contacts(status: Status | None = None, conn=q.Conn):
 
 
 @router.post("", response_model=ContactOut, status_code=201)
-def create_contact(body: ContactIn, conn: Connection = q.Conn):
+def create_contact(body: ContactIn, conn: Connection = q.Conn, me: Person = Me):
     q.ensure_linked(conn, organizations, body.organization_id, "Organization")
-    new_id = insert_row(conn, contacts, **body.model_dump())
+    new_id = insert_row(conn, contacts, **body.model_dump(), created_by=me.id)
     return q.get_contact(conn, new_id)
 
 
@@ -41,12 +42,18 @@ def get_contact(contact_id: int, conn: Connection = q.Conn, today: date = q.Toda
 
 
 @router.patch("/{contact_id}", response_model=ContactOut)
-def update_contact(contact_id: int, body: ContactPatch, conn: Connection = q.Conn):
+def update_contact(
+    contact_id: int, body: ContactPatch, conn: Connection = q.Conn, me: Person = Me
+):
     q.get_contact(conn, contact_id)
     data = q.changes_from(body, required=("name", "status"))
     q.ensure_linked(conn, organizations, data.get("organization_id"), "Organization")
     if data:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**data, updated_by=me.id)
+        )
     return q.get_contact(conn, contact_id)
 
 

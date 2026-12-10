@@ -59,7 +59,7 @@ R18 (the table columns) is split by table, each part in its record's file.
 
 ### Concerns
 
-Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. 17 to 26 were raised for the multi-user change on 2026-12-07 and await agreement. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
+Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. 17 to 26 were raised for the multi-user change on 2026-12-07 and agreed on 2026-12-09, as proposed. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
 
 1. Fonts with no internet (`look-and-feel.md`)
 2. Six stages, five brand colors (`look-and-feel.md`)

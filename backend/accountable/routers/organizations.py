@@ -7,6 +7,7 @@ from sqlalchemy import Connection, func, or_, select, update
 
 from accountable import queries as q
 from accountable import rules
+from accountable.auth import Me, Person
 from accountable.db import activities, contacts, deals, insert_row, organizations
 from accountable.schemas import (
     OrganizationDetail,
@@ -20,8 +21,11 @@ router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 
 
 def _get(conn: Connection, org_id: int) -> dict:
+    by, join_by = q.people(organizations)
     row = conn.execute(
-        select(organizations).where(organizations.c.id == org_id)
+        select(organizations, *by)
+        .select_from(join_by(organizations))
+        .where(organizations.c.id == org_id)
     ).first()
     if row is None:
         raise q.not_found("Organization")
@@ -45,17 +49,24 @@ def list_organizations(conn: Connection = q.Conn):
         .group_by(deals.c.organization_id)
         .subquery()
     )
+    by, join_by = q.people(organizations)
     query = (
         select(
             organizations,
             func.coalesce(contact_counts.c.n, 0).label("contact_count"),
             func.coalesce(open_deals.c.n, 0).label("open_deal_count"),
             func.coalesce(open_deals.c.value, 0).label("open_value"),
+            *by,
         )
         .select_from(
-            organizations.outerjoin(
-                contact_counts, contact_counts.c.organization_id == organizations.c.id
-            ).outerjoin(open_deals, open_deals.c.organization_id == organizations.c.id)
+            join_by(
+                organizations.outerjoin(
+                    contact_counts,
+                    contact_counts.c.organization_id == organizations.c.id,
+                ).outerjoin(
+                    open_deals, open_deals.c.organization_id == organizations.c.id
+                )
+            )
         )
         .order_by(organizations.c.name, organizations.c.id)
     )
@@ -63,8 +74,10 @@ def list_organizations(conn: Connection = q.Conn):
 
 
 @router.post("", response_model=OrganizationOut, status_code=201)
-def create_organization(body: OrganizationIn, conn: Connection = q.Conn):
-    new_id = insert_row(conn, organizations, **body.model_dump())
+def create_organization(
+    body: OrganizationIn, conn: Connection = q.Conn, me: Person = Me
+):
+    new_id = insert_row(conn, organizations, **body.model_dump(), created_by=me.id)
     return _get(conn, new_id)
 
 
@@ -89,13 +102,15 @@ def get_organization(org_id: int, conn: Connection = q.Conn, today: date = q.Tod
 
 @router.patch("/{org_id}", response_model=OrganizationOut)
 def update_organization(
-    org_id: int, body: OrganizationPatch, conn: Connection = q.Conn
+    org_id: int, body: OrganizationPatch, conn: Connection = q.Conn, me: Person = Me
 ):
     _get(conn, org_id)
     data = q.changes_from(body, required=("name",))
     if data:
         conn.execute(
-            update(organizations).where(organizations.c.id == org_id).values(**data)
+            update(organizations)
+            .where(organizations.c.id == org_id)
+            .values(**data, updated_by=me.id)
         )
     return _get(conn, org_id)
 

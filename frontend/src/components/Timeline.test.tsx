@@ -5,11 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { Activity } from "../api/types";
 import { ActivityForm } from "./ActivityForm";
 import { Timeline } from "./Timeline";
+import { AUTHORED } from "../test/fixtures";
 
 const today = "2026-11-27";
 
 function activity(id: number, extra: Partial<Activity> = {}): Activity {
   return {
+    ...AUTHORED,
     id,
     type: "call",
     contact_id: 1,
@@ -54,6 +56,22 @@ describe("Timeline", () => {
     expect(items[1]).toHaveTextContent("25 Nov 2026, 11:40");
   });
 
+  it("says the type, who added it and when (R81)", () => {
+    renderTimeline([
+      activity(1, { occurred_at: "2026-12-03T14:30:00" }),
+      activity(2, {
+        type: "stage_change",
+        description: "Moved from New to Qualified",
+        created_by_name: "Alex Chen",
+      }),
+      activity(3, { type: "note", created_by_name: "Sample data" }),
+    ]);
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Call · Sam Rivera · 3 Dec 2026, 14:30");
+    expect(items[1]).toHaveTextContent("Stage change · Alex Chen · Today");
+    expect(items[2]).toHaveTextContent("Note · Sample data · Today");
+  });
+
   it("says so when empty", () => {
     renderTimeline([]);
     expect(screen.getByText("Nothing logged yet.")).toBeInTheDocument();
@@ -90,7 +108,7 @@ describe("Timeline", () => {
     expect(
       within(stage).queryByRole("button", { name: /Edit|Delete/ }),
     ).toBeNull();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       within(call).getByRole("button", { name: "Edit activity" }),
     );
@@ -116,7 +134,7 @@ describe("Timeline", () => {
 describe("ActivityForm", () => {
   it("needs a description and defaults to a note now", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<ActivityForm onSubmit={onSubmit} onCancel={() => {}} />);
     expect(screen.getByRole("button", { name: "Note" })).toHaveAttribute(
       "aria-pressed",
@@ -129,7 +147,7 @@ describe("ActivityForm", () => {
 
   it("logs a call with a follow-up date", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<ActivityForm onSubmit={onSubmit} onCancel={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Call" }));
     await user.type(

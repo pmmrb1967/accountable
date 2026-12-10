@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { Contact, Deal, Organization } from "../api/types";
 import { fail, fakeApi, renderPage } from "../test/render";
 import { ContactEditor, DealEditor, OrganizationEditor } from "./Editors";
+import { AUTHORED } from "../test/fixtures";
 
 const ACME: Organization = {
+  ...AUTHORED,
   id: 1,
   name: "Acme",
   website: null,
@@ -14,6 +16,7 @@ const ACME: Organization = {
 };
 
 const MAYA: Contact = {
+  ...AUTHORED,
   id: 2,
   name: "Maya Singh",
   email: "maya@acme.test",
@@ -25,6 +28,7 @@ const MAYA: Contact = {
 };
 
 const BIG_DEAL: Deal = {
+  ...AUTHORED,
   id: 3,
   name: "Big deal",
   value: 12500,
@@ -59,7 +63,7 @@ describe("OrganizationEditor", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<OrganizationEditor open onClose={onClose} onSaved={onSaved} />);
     const form = panel("Add organization");
     await user.type(within(form).getByLabelText(/Name/), "Globex");
@@ -84,7 +88,7 @@ describe("OrganizationEditor", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<OrganizationEditor open record={ACME} onClose={onClose} />);
     const form = panel("Edit Acme");
     await user.clear(within(form).getByLabelText(/Industry/));
@@ -104,7 +108,7 @@ describe("OrganizationEditor", () => {
   it("keeps the form open with the error when saving fails", async () => {
     const onClose = vi.fn();
     fakeApi({ "POST /organizations": fail(409, "That name is taken") });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<OrganizationEditor open onClose={onClose} />);
     const form = panel("Add organization");
     await user.type(within(form).getByLabelText(/Name/), "Acme");
@@ -120,7 +124,7 @@ describe("OrganizationEditor", () => {
   it("closes from Cancel", async () => {
     const onClose = vi.fn();
     fakeApi({});
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<OrganizationEditor open onClose={onClose} />);
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalled();
@@ -134,7 +138,7 @@ describe("ContactEditor", () => {
       ...LISTS,
       "POST /contacts": (body: unknown) => ({ ...MAYA, ...(body as object) }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(
       <ContactEditor
         open
@@ -167,7 +171,7 @@ describe("ContactEditor", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<ContactEditor open record={MAYA} onClose={() => {}} />);
     const form = panel("Edit Maya Singh");
     await waitFor(() =>
@@ -197,7 +201,7 @@ describe("DealEditor", () => {
       ...LISTS,
       "POST /deals": (body: unknown) => ({ ...BIG_DEAL, ...(body as object) }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(
       <DealEditor
         open
@@ -229,7 +233,7 @@ describe("DealEditor", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<DealEditor open record={BIG_DEAL} onClose={() => {}} />);
     const form = panel("Edit Big deal");
     await user.clear(within(form).getByLabelText(/Probability/));

@@ -44,7 +44,7 @@ function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
       {...extra}
     />,
   );
-  return { onEdit, onDelete, user: userEvent.setup() };
+  return { onEdit, onDelete, user: userEvent.setup({ delay: null }) };
 }
 
 describe("DataTable", () => {

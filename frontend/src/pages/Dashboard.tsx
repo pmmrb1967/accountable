@@ -489,7 +489,8 @@ function RecentActivity({ data }: { data: DashboardData }) {
                   <Link to={link.to}>{link.label}</Link>
                   {a.organization_name
                     ? ` · ${a.organization_name}`
-                    : ""} · {formatWhen(a.occurred_at, data.today)}
+                    : ""} · {a.created_by_name} ·{" "}
+                  {formatWhen(a.occurred_at, data.today)}
                 </div>
               </div>
             </li>

@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { OrganizationRow } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Organizations, websiteHost } from "./Organizations";
+import { AUTHORED } from "../test/fixtures";
 
 const acme: OrganizationRow = {
+  ...AUTHORED,
   id: 1,
   name: "Acme",
   industry: "Retail",
@@ -16,6 +18,7 @@ const acme: OrganizationRow = {
   open_value: 12500,
 };
 const globex: OrganizationRow = {
+  ...AUTHORED,
   id: 2,
   name: "Globex",
   industry: null,
@@ -66,7 +69,7 @@ describe("Organizations", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Acme" });
     await user.click(screen.getByRole("button", { name: "Add organization" }));
     const panel = await screen.findByRole("dialog", {
@@ -90,7 +93,7 @@ describe("Organizations", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Edit Acme" }));
     const panel = await screen.findByRole("dialog", { name: "Edit Acme" });
     const name = within(panel).getByLabelText(/Name/);
@@ -111,7 +114,7 @@ describe("Organizations", () => {
       "GET /organizations/1/delete-impact": { contacts: 2, deals: 1 },
       "DELETE /organizations/1": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Delete Acme" }),
     );
@@ -134,7 +137,7 @@ describe("Organizations", () => {
     const api = showOrganizations({
       "GET /organizations/2/delete-impact": { contacts: 0, deals: 0 },
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Delete Globex" }),
     );

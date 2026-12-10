@@ -1,12 +1,21 @@
 // Shapes returned by the backend's JSON API (see docs/spec.md, API).
 
+/** Who added and last changed a record (spec R69, R80, R81). The sample data's
+ * author is "Sample data"; `updated_by_name` is null until the first change. */
+export interface Authored {
+  created_at: string;
+  updated_at: string;
+  created_by_name: string;
+  updated_by_name: string | null;
+}
+
 export type Stage =
   "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 export type ContactStatus = "lead" | "qualified" | "customer";
 export type UserActivityType = "note" | "call" | "email";
 export type ActivityType = UserActivityType | "stage_change";
 
-export interface Organization {
+export interface Organization extends Authored {
   id: number;
   name: string;
   website: string | null;
@@ -20,7 +29,7 @@ export interface OrganizationRow extends Organization {
   open_value: number;
 }
 
-export interface Contact {
+export interface Contact extends Authored {
   id: number;
   name: string;
   email: string | null;
@@ -31,7 +40,7 @@ export interface Contact {
   status: ContactStatus;
 }
 
-export interface Deal {
+export interface Deal extends Authored {
   id: number;
   name: string;
   value: number;
@@ -47,7 +56,7 @@ export interface Deal {
   expected_revenue: number;
 }
 
-export interface Activity {
+export interface Activity extends Authored {
   id: number;
   type: ActivityType;
   contact_id: number | null;
@@ -143,3 +152,23 @@ export type ActivityInput = {
   follow_up_date: string | null;
   done?: boolean;
 };
+
+/** The signed-in person (GET /api/me). */
+export interface Me {
+  id: string;
+  email: string;
+  name: string | null;
+  display_name: string;
+}
+
+/** The top bar's search (spec R71–R74). */
+export interface SearchResults {
+  organizations: { id: number; name: string; industry: string | null }[];
+  contacts: { id: number; name: string; organization_name: string | null }[];
+  deals: {
+    id: number;
+    name: string;
+    organization_name: string | null;
+    stage: Stage;
+  }[];
+}

@@ -21,7 +21,17 @@ Money = Annotated[int, Field(ge=0)]
 
 
 class Strict(BaseModel):
+    # An unknown field is an error, so no request can name who made a change (R65).
     model_config = ConfigDict(extra="forbid")
+
+
+class Authored(BaseModel):
+    """Who added and last changed a record (R69, R80, R81)."""
+
+    created_at: datetime
+    updated_at: datetime
+    created_by_name: str
+    updated_by_name: str | None
 
 
 # Organizations
@@ -41,7 +51,7 @@ class OrganizationPatch(Strict):
     notes: Text | None = None
 
 
-class OrganizationOut(BaseModel):
+class OrganizationOut(Authored):
     id: int
     name: str
     website: str | None
@@ -76,7 +86,7 @@ class ContactPatch(Strict):
     status: Status | None = None
 
 
-class ContactOut(BaseModel):
+class ContactOut(Authored):
     id: int
     name: str
     email: str | None
@@ -116,7 +126,7 @@ class DealMove(Strict):
     after_id: int | None = None
 
 
-class DealOut(BaseModel):
+class DealOut(Authored):
     id: int
     name: str
     value: int
@@ -153,7 +163,7 @@ class ActivityPatch(Strict):
     done: bool | None = None
 
 
-class ActivityOut(BaseModel):
+class ActivityOut(Authored):
     id: int
     type: ActivityType
     contact_id: int | None
@@ -185,3 +195,50 @@ class ContactDetail(ContactOut):
 
 class DealDetail(DealOut):
     timeline: list[ActivityOut]
+
+
+# Search (R71–R74)
+
+
+class OrganizationHit(BaseModel):
+    id: int
+    name: str
+    industry: str | None
+
+
+class ContactHit(BaseModel):
+    id: int
+    name: str
+    organization_name: str | None
+
+
+class DealHit(BaseModel):
+    id: int
+    name: str
+    organization_name: str | None
+    stage: Stage
+
+
+class SearchOut(BaseModel):
+    organizations: list[OrganizationHit]
+    contacts: list[ContactHit]
+    deals: list[DealHit]
+
+
+# Session
+
+
+class LocalSignIn(Strict):
+    email: str
+    password: str
+
+
+class TokenOut(BaseModel):
+    token: str
+
+
+class MeOut(BaseModel):
+    id: str
+    email: str
+    name: str | None
+    display_name: str

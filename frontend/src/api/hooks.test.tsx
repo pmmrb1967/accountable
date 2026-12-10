@@ -31,6 +31,7 @@ describe("queries", () => {
     ["deals", () => hooks.useDeals(), "/deals"],
     ["a deal", () => hooks.useDeal(5), "/deals/5"],
     ["the dashboard", () => hooks.useDashboard(), "/dashboard"],
+    ["the signed-in person", () => hooks.useMe(), "/me"],
     [
       "an organization's delete impact",
       () => hooks.useDeleteImpact("organizations", 3),
@@ -39,6 +40,24 @@ describe("queries", () => {
   ])("loads %s", async (_name, useHook, path) => {
     fakeApi({ [`GET ${path}`]: { loaded: path } });
     expect(await load(useHook)).toEqual({ loaded: path });
+  });
+
+  it("searches for the text typed, encoded (R71)", async () => {
+    fakeApi({
+      "GET /search": (_body: unknown, url: URL) => ({
+        q: url.searchParams.get("q"),
+      }),
+    });
+    expect(await load(() => hooks.useSearch("Acme & Co"))).toEqual({
+      q: "Acme & Co",
+    });
+  });
+
+  it("doesn't search for blank text", () => {
+    const { calls } = fakeApi({});
+    const { result } = renderHook(() => hooks.useSearch("  "), wrapper());
+    expect(result.current.fetchStatus).toBe("idle");
+    expect(calls).toEqual([]);
   });
 
   it("loads contacts with a status", async () => {

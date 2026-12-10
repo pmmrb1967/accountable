@@ -7,8 +7,12 @@ import path from "node:path";
 const API_PORT = "8100";
 const WEB_PORT = "5180";
 export const E2E_DB = path.join(os.tmpdir(), "accountable-e2e.db");
+/** Sam Rivera's signed-in session, saved once by e2e/auth.setup.ts. */
+export const SAM_SESSION = path.join(os.tmpdir(), "accountable-e2e-sam.json");
 
+// Local sign-in: the tests never contact Supabase (spec R70).
 const env = {
+  ACCOUNTABLE_SIGN_IN: "local",
   ACCOUNTABLE_DB: E2E_DB,
   ACCOUNTABLE_API_PORT: API_PORT,
   ACCOUNTABLE_WEB_PORT: WEB_PORT,
@@ -28,6 +32,14 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     trace: "retain-on-failure",
   },
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "journeys",
+      dependencies: ["setup"],
+      use: { storageState: SAM_SESSION },
+    },
+  ],
   webServer: [
     {
       command:

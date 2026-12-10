@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { ContactDetail, Deal } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { ContactPage } from "./ContactPage";
+import { AUTHORED } from "../test/fixtures";
 
 const deal: Deal = {
+  ...AUTHORED,
   id: 11,
   name: "Acme renewal",
   value: 12500,
@@ -22,6 +24,7 @@ const deal: Deal = {
 };
 
 const ada: ContactDetail = {
+  ...AUTHORED,
   id: 3,
   name: "Ada Lovelace",
   email: "ada@acme.example",
@@ -33,6 +36,7 @@ const ada: ContactDetail = {
   deals: [deal],
   timeline: [
     {
+      ...AUTHORED,
       id: 21,
       type: "call",
       contact_id: 3,
@@ -111,6 +115,15 @@ describe("ContactPage", () => {
     expect(screen.getByText("No deals yet.")).toBeInTheDocument();
   });
 
+  it("says Sample data for a contact nobody added (R80)", async () => {
+    showContact({ ...loner, created_by_name: "Sample data" });
+    await screen.findByRole("heading", { name: "Ada Lovelace" });
+    expect(
+      within(details()).getByText(/^Added by Sample data on/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Last changed/)).not.toBeInTheDocument();
+  });
+
   it("says so when the contact can't load", async () => {
     showContact(ada, { "GET /contacts/3": fail(404, "Contact not found") });
     expect(
@@ -122,7 +135,7 @@ describe("ContactPage", () => {
     const api = showContact(ada, {
       "PATCH /contacts/3": (body: unknown) => ({ ...ada, ...(body as object) }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Edit" }));
     const panel = await screen.findByRole("dialog", {
       name: "Edit Ada Lovelace",
@@ -148,7 +161,7 @@ describe("ContactPage", () => {
       },
       "DELETE /contacts/3": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Delete Ada Lovelace?",
@@ -172,7 +185,7 @@ describe("ContactPage", () => {
         deals: 0,
       },
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));

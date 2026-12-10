@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { Activity } from "../api/types";
 import { fail, fakeApi, renderPage } from "../test/render";
 import { RecordTimeline } from "./RecordTimeline";
+import { AUTHORED } from "../test/fixtures";
 
 const CALL: Activity = {
+  ...AUTHORED,
   id: 7,
   type: "call",
   contact_id: 2,
@@ -47,7 +49,7 @@ describe("RecordTimeline", () => {
     const { calls } = fakeApi({
       "POST /activities": (body: unknown) => ({ ...CALL, ...(body as object) }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline({ contact_id: 2 });
     await user.click(screen.getByRole("button", { name: "Log activity" }));
     const panel = screen.getByRole("dialog", { name: "Log activity" });
@@ -74,7 +76,7 @@ describe("RecordTimeline", () => {
 
   it("cancels logging", async () => {
     fakeApi({});
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline({ contact_id: 2 });
     await user.click(screen.getByRole("button", { name: "Log activity" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
@@ -88,7 +90,7 @@ describe("RecordTimeline", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline({ contact_id: 2 });
     await user.click(screen.getByRole("button", { name: "Edit activity" }));
     const panel = screen.getByRole("dialog", { name: "Edit activity" });
@@ -115,7 +117,7 @@ describe("RecordTimeline", () => {
     const { calls } = fakeApi({
       "PATCH /activities/7": { ...CALL, done: true },
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline();
     await user.click(screen.getByRole("button", { name: "Mark done" }));
     expect(
@@ -130,7 +132,7 @@ describe("RecordTimeline", () => {
 
   it("says when marking done fails", async () => {
     fakeApi({ "PATCH /activities/7": fail(500, "Server error") });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline();
     await user.click(screen.getByRole("button", { name: "Mark done" }));
     expect(
@@ -140,7 +142,7 @@ describe("RecordTimeline", () => {
 
   it("deletes an activity after asking", async () => {
     const { calls } = fakeApi({ "DELETE /activities/7": undefined });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline();
     await user.click(screen.getByRole("button", { name: "Delete activity" }));
     const dialog = screen.getByRole("alertdialog", {
@@ -160,7 +162,7 @@ describe("RecordTimeline", () => {
 
   it("says when deleting fails", async () => {
     fakeApi({ "DELETE /activities/7": fail(500, "Server error") });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline();
     await user.click(screen.getByRole("button", { name: "Delete activity" }));
     await user.click(screen.getByRole("button", { name: "Delete" }));
@@ -171,7 +173,7 @@ describe("RecordTimeline", () => {
 
   it("keeps the activity when deleting is cancelled", async () => {
     const { calls } = fakeApi({});
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderTimeline();
     await user.click(screen.getByRole("button", { name: "Delete activity" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));

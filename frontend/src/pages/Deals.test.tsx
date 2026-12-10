@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { Deal } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Deals } from "./Deals";
+import { AUTHORED } from "../test/fixtures";
 
 const renewal: Deal = {
+  ...AUTHORED,
   id: 11,
   name: "Acme renewal",
   value: 12500,
@@ -21,6 +23,7 @@ const renewal: Deal = {
   expected_revenue: 6250,
 };
 const pilot: Deal = {
+  ...AUTHORED,
   id: 12,
   name: "Globex pilot",
   value: 4000,
@@ -104,7 +107,7 @@ describe("Deals", () => {
 
   it("sorts by stage in pipeline order", async () => {
     showDeals();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Acme renewal" });
     await user.click(screen.getByRole("button", { name: /Stage/ }));
     expect(dealNames()).toEqual([
@@ -122,7 +125,7 @@ describe("Deals", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Acme renewal" });
     await user.click(screen.getByRole("button", { name: "Add deal" }));
     const panel = await screen.findByRole("dialog", { name: "Add deal" });
@@ -138,7 +141,7 @@ describe("Deals", () => {
 
   it("edits a deal from its row", async () => {
     showDeals();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Edit Acme renewal" }),
     );
@@ -155,7 +158,7 @@ describe("Deals", () => {
       "GET /deals/12/delete-impact": { activities: 2 },
       "DELETE /deals/12": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Delete Globex pilot" }),
     );

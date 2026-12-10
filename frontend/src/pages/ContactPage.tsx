@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { Attribution } from "../components/Attribution";
 import { Link, useNavigate, useParams } from "react-router";
 import { useContact } from "../api/hooks";
 import {
@@ -97,6 +98,7 @@ export function ContactPage() {
                 {contact.phone ?? <span className="muted">None</span>}
               </dd>
             </dl>
+            <Attribution record={contact} />
           </section>
           <section className="panel" aria-labelledby="deals-title">
             <h2 className="panel-title" id="deals-title">

@@ -25,7 +25,7 @@ describe("SidePanel", () => {
 
   it("closes from its close button or with Escape", async () => {
     const onClose = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(
       <SidePanel open title="Add deal" onClose={onClose}>
         <p>The form</p>

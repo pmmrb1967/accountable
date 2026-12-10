@@ -35,6 +35,10 @@ Alembic, in `backend/accountable/migrations/`, run from the code at startup (no 
 
 In Supabase mode the backend serves `frontend/dist` at `/`, and answers any path outside `/api` that isn't a file with `index.html`, so the frontend's routes work on a refresh. Unknown `/api` paths return 404 JSON. It listens on `0.0.0.0` at `PORT`.
 
+### Supabase
+
+Before the app is shared, the Supabase project has "Allow new users to sign up" turned off, under Authentication > Sign In / Providers, with Email left on. The backend can't tell a person added in the dashboard from one who signed up through Supabase's API with the publishable key, so this setting is what keeps Accountable to the people added (R68). People are added in Authentication > Users.
+
 ### Render
 
 `render.yaml` at the repo root describes one web service on the free plan: its build installs the backend and builds the frontend, its start command runs the server, its health check is `/api/health`, and it declares `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with `sync: false`, so Render asks for their values and the file holds none.

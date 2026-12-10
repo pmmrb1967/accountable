@@ -23,4 +23,4 @@ The search box in the top bar, which finds any organization, contact or deal by 
 
 ### Frontend
 
-- `SearchBox`: a `cmdk` command list in a Radix Popover, sitting in the top bar between the section tabs and the page's main action. The box is a pill in the panel color with a Lucide search icon, 280px wide, 200px below 1280px. The dropdown is a panel (14px radius, no outline) with small group headings in secondary ink and Lucide icons for each type (building, person, handshake). The highlighted result takes a tint of the ink. It asks the API 150 ms after the last key and keeps showing the last results while the next ones load.
+- `SearchBox`: a `cmdk` command list in a Radix Popover, sitting in the top bar after the section tabs, before the user menu. The box is a pill in the panel color with a Lucide search icon, 280px wide, 200px below 1280px. The dropdown is a panel (14px radius, no outline) with small group headings in secondary ink and Lucide icons for each type (building, person, handshake). The highlighted result takes a tint of the ink. It asks the API 150 ms after the last key and keeps showing the last results while the next ones load.

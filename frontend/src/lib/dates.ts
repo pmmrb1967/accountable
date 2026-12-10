@@ -64,3 +64,10 @@ export function formatLongDay(iso: string): string {
   });
   return `${weekday} ${formatDate(iso)}`;
 }
+
+/** A record's created_at or updated_at, stored in UTC without a zone, as the
+ * local day: "3 Dec 2026". */
+export function formatStamp(iso: string): string {
+  const zoned = /[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`;
+  return formatDate(todayISO(new Date(zoned)));
+}

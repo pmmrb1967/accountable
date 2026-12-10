@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { DealDetail } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { DealPage } from "./DealPage";
+import { AUTHORED } from "../test/fixtures";
 
 const renewal: DealDetail = {
+  ...AUTHORED,
   id: 11,
   name: "Acme renewal",
   value: 12500,
@@ -21,6 +23,7 @@ const renewal: DealDetail = {
   expected_revenue: 6250,
   timeline: [
     {
+      ...AUTHORED,
       id: 31,
       type: "note",
       contact_id: 3,
@@ -107,6 +110,9 @@ describe("DealPage", () => {
     expect(within(details()).getAllByText("None")).toHaveLength(2);
     expect(screen.queryByText("Late")).not.toBeInTheDocument();
     expect(
+      within(details()).getByText(/^Added by Sam Rivera on/),
+    ).toBeVisible();
+    expect(
       screen.getByText(
         "Notes, calls, emails and changes of stage, newest first.",
       ),
@@ -127,7 +133,7 @@ describe("DealPage", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("heading", { name: "Acme renewal" });
     await user.click(stageButton("Negotiation"));
     expect(await screen.findByText("Moved to Negotiation")).toBeInTheDocument();
@@ -138,7 +144,7 @@ describe("DealPage", () => {
 
   it("does nothing when the current stage is clicked", async () => {
     const api = showDeal(renewal);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("heading", { name: "Acme renewal" });
     await user.click(stageButton("Proposal"));
     expect(api.calls.some((c) => c.method === "PATCH")).toBe(false);
@@ -146,7 +152,7 @@ describe("DealPage", () => {
 
   it("says why a move failed", async () => {
     showDeal(renewal, { "PATCH /deals/11": fail(409, "Deal was changed") });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("heading", { name: "Acme renewal" });
     await user.click(stageButton("Won"));
     expect(
@@ -161,7 +167,7 @@ describe("DealPage", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Edit" }));
     const panel = await screen.findByRole("dialog", {
       name: "Edit Acme renewal",
@@ -183,7 +189,7 @@ describe("DealPage", () => {
       "GET /deals/11/delete-impact": { activities: 0 },
       "DELETE /deals/11": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Delete Acme renewal?",
@@ -199,7 +205,7 @@ describe("DealPage", () => {
 
   it("stays on the page when the delete is cancelled", async () => {
     showDeal(renewal, { "GET /deals/11/delete-impact": { activities: 0 } });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {

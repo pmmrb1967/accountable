@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { Attribution } from "../components/Attribution";
 import { Link, useNavigate, useParams } from "react-router";
 import { useOrganization } from "../api/hooks";
 import {
@@ -95,6 +96,7 @@ export function OrganizationPage() {
               <dt>Notes</dt>
               <dd>{org.notes ?? <span className="muted">None</span>}</dd>
             </dl>
+            <Attribution record={org} />
           </section>
           <section className="panel" aria-labelledby="contacts-title">
             <h2

@@ -5,7 +5,11 @@ import { E2E_DB } from "../playwright.config";
 /** Reset the end-to-end database to the sample data. Never touches data/accountable.db. */
 export function resetData() {
   execSync("uv run --directory backend python -m accountable.seed --reset", {
-    env: { ...process.env, ACCOUNTABLE_DB: E2E_DB },
+    env: {
+      ...process.env,
+      ACCOUNTABLE_SIGN_IN: "local",
+      ACCOUNTABLE_DB: E2E_DB,
+    },
     stdio: "pipe",
   });
 }

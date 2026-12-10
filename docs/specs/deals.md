@@ -40,7 +40,7 @@ The potential sales, with stage, value and close date; late deals stand out. The
 ### Business rules (backend `rules.py`)
 
 - `STAGE_PROBABILITY` map (R12), `OPEN_STAGES` = new, qualified, proposal, negotiation.
-- `apply_stage_change(deal, new_stage, today, probability_given)`: sets probability unless given (R33), sets close date to today on Won/Lost (R34), returns a `stage_change` activity "Moved from {From} to {To}" linked to the deal only, `occurred_at` now, added by the person who changed the stage (R29, R69).
+- `apply_stage_change(deal, new_stage, today, probability_given)`: sets probability unless given (R33), sets close date to today on Won/Lost (R34), returns a `stage_change` activity "Moved from {From} to {To}" linked to the deal only, `occurred_at` now (R29). The router that saves it records the person who changed the stage as its author (R69).
 - `is_late(deal, today)` (R35) and `expected_revenue(deal)` (R36) are computed on read and returned in API responses as `is_late` and `expected_revenue`. They are not stored.
 - The frontend has matching helpers for the optimistic board totals (R40), unit-tested against the same cases.
 

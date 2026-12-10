@@ -6,7 +6,7 @@ How Accountable runs and is built: the general requirements, the architecture, t
 
 11. **"Today" and dates.** *Answer:* "today" is the computer's local date, worked out in the browser and sent to the API with requests that depend on it. Close dates and follow-up dates are plain dates; an activity's "when it happened" is a date and time. (API)
 22. **Seeing what teammates change.** Several people now work on the same data, and a screen only shows what it last loaded. *Answer:* no live updates. A page loads fresh data when it opens, after any change you make, and when you come back to the browser tab, so a teammate's change shows then. When two people edit the same record, the last save wins. Saving to a record someone else has deleted says so with a toast. (Data flow)
-26. **New dependencies.** The intent allows a new dependency only when the plan makes the case. *Answer:* this change needs four, and the plan makes the case for each: `psycopg` (the Postgres driver SQLAlchemy needs), `alembic` (the migrations that run at startup, R77), `PyJWT` with its `crypto` extra (checking Supabase's signed tokens) and `@supabase/supabase-js` (signing in and renewing the session in the browser). `.env` is read with `python-dotenv`, which `uvicorn[standard]` already installs. (Libraries)
+26. **New dependencies.** The intent allows a new dependency only when the plan makes the case. *Answer:* this change needs four, and the plan makes the case for each: `psycopg` (the Postgres driver SQLAlchemy needs), `alembic` (the migrations that run at startup, R77), `PyJWT` with its `crypto` extra (checking Supabase's signed tokens) and `@supabase/supabase-js` (signing in and renewing the session in the browser). `.env` is read with `python-dotenv`, which `uvicorn[standard]` already installs; it's declared in `pyproject.toml` too, since the code imports it. (Libraries)
 
 ## Requirements
 
@@ -58,6 +58,8 @@ backend/
     serve.py            starts Uvicorn on the API port (python -m accountable.serve)
     config.py           sign-in mode, database, Supabase settings and ports, from the environment and .env
     db.py               engine, metadata, tables
+    migrate.py          runs the migrations at startup, stamping a database from before them
+    static.py           serves the built frontend in Supabase mode
     auth.py             token checks in both modes, the signed-in person, local sign-in
     migrations/         Alembic migrations, run at startup
     rules.py            stage probabilities, late, expected revenue, stage-change logic
@@ -72,8 +74,9 @@ frontend/
     auth/               config, session, sign-in in both modes
     components/         DataTable, SidePanel, ConfirmDialog, Timeline, Editors, DeleteDialogs, SearchBox, UserMenu, bits (Money, tags)...
     pages/              SignIn, Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
-    lib/                money and date formatting, stage colors, theme (read, apply and remember the mode)
+    lib/                money and date formatting, stage colors, initials, theme (Light, Dark or System: read, apply, remember, follow the device)
     styles/global.css   the color tokens for both modes, and the styles
+    styles/sign-in.css, attribution.css   the sign-in screen and "who added it", tokens only
 e2e/                    Playwright tests and config
 data/                   SQLite file (git-ignored)
 docs/
@@ -136,7 +139,7 @@ The same tables run on SQLite and Postgres. On SQLite, foreign keys are switched
 
 ### API
 
-JSON over `/api`. Every request carries `Authorization: Bearer <token>`, and every route but `GET /api/health` and `GET /api/config` refuses one without a valid token (R65). Requests that depend on "today" take `?today=YYYY-MM-DD` from the browser; when it's missing the server's local date is used. Errors return `{ "detail": "…" }` with 401, 404 or 422.
+JSON over `/api`. Every request carries `Authorization: Bearer <token>`, and every route but `GET /api/health`, `GET /api/config` and local mode's `POST /api/local/sign-in` refuses one without a valid token (R65). Requests that depend on "today" take `?today=YYYY-MM-DD` from the browser; when it's missing the server's local date is used. Errors return `{ "detail": "…" }` with 401, 404 or 422. Request bodies with a field the API doesn't know get 422.
 
 Organizations, contacts, deals and activities come back with `created_at`, `updated_at`, `created_by_name` and `updated_by_name` (`sign-in.md`). Each area's file lists its routes: `organizations.md`, `contacts.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`, `search.md` and `sign-in.md`.
 

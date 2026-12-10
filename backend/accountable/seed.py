@@ -1,4 +1,5 @@
 """Sample data, built relative to a given day so every screen looks alive (R50–R54).
+It has no author: who added it shows as "Sample data" (R85).
 
 Run `python -m accountable.seed --reset` (npm run seed) to wipe the database and refill it.
 """
@@ -9,7 +10,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, Engine, insert
 
-from accountable import config, db, rules
+from accountable import auth, config, db, migrate, rules
 
 ORGANIZATIONS = [
     (
@@ -711,27 +712,34 @@ DEAL_MAIN_CONTACT = (
 def reset(engine: Engine, today: date) -> None:
     """Wipe every table and fill them with the sample data."""
     db.drop_tables(engine)
-    db.create_tables(engine)
+    migrate.prepare_database(engine)
     seed(engine, today)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Fill the Accountable database with sample data."
+        description="Fill the local Accountable database with sample data."
     )
     parser.add_argument("--reset", action="store_true", help="wipe the database first")
     args = parser.parse_args()
-    path = config.db_path()
-    engine = db.make_engine(path)
+    settings = config.load()
+    if not settings.is_local:
+        # Never wipe the shared data on Supabase (R5).
+        raise SystemExit(
+            "npm run seed only resets the local SQLite database. "
+            "Set ACCOUNTABLE_SIGN_IN=local."
+        )
+    where = settings.database_url.removeprefix("sqlite:///")
+    engine = db.make_engine(settings.database_url)
     if args.reset:
         reset(engine, date.today())
-        print(f"Reset {path} to the sample data.")
-    elif db.is_new(engine):
-        db.create_tables(engine)
+        print(f"Reset {where} to the sample data.")
+    elif migrate.prepare_database(engine):
         seed(engine, date.today())
-        print(f"Filled {path} with the sample data.")
+        print(f"Filled {where} with the sample data.")
     else:
-        print(f"{path} already has data. Use --reset to replace it.")
+        print(f"{where} already has data. Use --reset to replace it.")
+    auth.save_local_people(engine)
 
 
 if __name__ == "__main__":

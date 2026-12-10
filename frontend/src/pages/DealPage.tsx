@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { Attribution } from "../components/Attribution";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { useDeal, useUpdateDeal } from "../api/hooks";
@@ -153,6 +154,7 @@ export function DealPage() {
                 )}
               </dd>
             </dl>
+            <Attribution record={deal} />
           </section>
         </div>
         <RecordTimeline

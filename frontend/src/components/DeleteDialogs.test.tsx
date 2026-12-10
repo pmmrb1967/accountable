@@ -60,7 +60,7 @@ describe.each([
       [`GET ${path}/delete-impact`]: impact,
       [`DELETE ${path}`]: undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(
       <Harness Dialog={Dialog} target={target} onDeleted={onDeleted} />,
     );
@@ -82,7 +82,7 @@ describe.each([
       [`GET ${path}/delete-impact`]: impact,
       [`DELETE ${path}`]: fail(409, "Still in use"),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<Harness Dialog={Dialog} target={target} />);
     await screen.findByText(text);
     await user.click(screen.getByRole("button", { name: "Delete" }));
@@ -93,7 +93,7 @@ describe.each([
 
   it("can be cancelled without deleting", async () => {
     const { calls } = fakeApi({ [`GET ${path}/delete-impact`]: impact });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderPage(<Harness Dialog={Dialog} target={target} />);
     await screen.findByText(text);
     await user.click(screen.getByRole("button", { name: "Cancel" }));

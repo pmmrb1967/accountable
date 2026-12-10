@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, resetData, test } from "./fixtures";
-import { openSection } from "./helpers";
+import { authorization, openSection } from "./helpers";
 
 test.beforeAll(resetData);
 
@@ -13,7 +13,9 @@ function localDate(offsetDays: number): string {
 }
 
 async function dashboardData(page: Page) {
-  const resp = await page.request.get(`/api/dashboard?today=${localDate(0)}`);
+  const resp = await page.request.get(`/api/dashboard?today=${localDate(0)}`, {
+    headers: await authorization(page),
+  });
   return resp.json();
 }
 

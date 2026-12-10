@@ -6,9 +6,11 @@ import { expectedRevenue } from "../lib/deals";
 import { STAGES, stageInfo } from "../lib/stages";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Pipeline } from "./Pipeline";
+import { AUTHORED } from "../test/fixtures";
 
 function deal(overrides: Partial<Deal>): Deal {
   return {
+    ...AUTHORED,
     id: 1,
     name: "Deal",
     value: 10_000,
@@ -133,7 +135,7 @@ const moveCalls = (api: ReturnType<typeof fakeApi>) =>
 
 /** Picks a card up with the keyboard, moves it by arrow presses, and drops it. */
 async function dragWithKeyboard(name: string, arrows: string, drop = " ") {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   card(name).focus();
   await user.keyboard(" ");
   for (const key of arrows.split(" ").filter(Boolean))

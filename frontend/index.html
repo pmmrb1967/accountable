@@ -6,17 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <script>
-      // Applies the remembered mode before the first paint (spec concern 14).
-      // Keep in step with readStoredMode in src/lib/theme.ts.
+      // Applies the remembered theme before the first paint (spec concern 14).
+      // Keep in step with readStoredChoice and resolveMode in src/lib/theme.ts.
       (function () {
-        var mode = "light";
+        var choice = "light";
         try {
-          if (localStorage.getItem("accountable-theme") === "dark")
-            mode = "dark";
+          choice = localStorage.getItem("accountable-theme") || "light";
         } catch (e) {
           // Unreadable storage means light.
         }
-        document.documentElement.dataset.theme = mode;
+        var dark =
+          choice === "dark" ||
+          (choice === "system" &&
+            !!window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
   </head>

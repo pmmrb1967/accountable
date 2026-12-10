@@ -2,10 +2,11 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
+from conftest import SAM, signed_in
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from accountable import db, rules, seed
+from accountable import config, db, rules, seed
 from accountable.main import create_app
 
 TODAY = date(2026, 11, 27)
@@ -13,7 +14,7 @@ TODAY = date(2026, 11, 27)
 
 @pytest.fixture
 def engine(tmp_path):
-    engine = db.make_engine(tmp_path / "seed.db")
+    engine = db.make_engine(config.sqlite_url(tmp_path / "seed.db"))
     seed.reset(engine, TODAY)
     return engine
 
@@ -113,25 +114,68 @@ def test_reset_wipes_changes(engine):
     assert "Added later" not in {o["name"] for o in rows(engine, db.organizations)}
 
 
+def start(path):
+    """The app on the file at `path`, as `npm run dev` starts it, signed in."""
+    return TestClient(create_app(config.local(path)), headers=signed_in(SAM))
+
+
+def test_sample_data_has_no_author(engine):
+    # Who added it shows as "Sample data" (R85, concern 25).
+    for table in (db.organizations, db.contacts, db.deals, db.activities):
+        for row in rows(engine, table):
+            assert row["created_by"] is None
+            assert row["updated_by"] is None
+
+
+def test_seed_refuses_to_touch_supabase(monkeypatch):
+    monkeypatch.setattr(
+        seed.config,
+        "load",
+        lambda: config.Settings("supabase", "postgresql+psycopg://x", "h", 1),
+    )
+    monkeypatch.setattr("sys.argv", ["seed", "--reset"])
+    with pytest.raises(SystemExit, match="only resets the local SQLite"):
+        seed.main()
+
+
+def test_reset_under_a_running_app_keeps_its_people(tmp_path, monkeypatch):
+    # The end-to-end tests reset the database while the server runs; the server
+    # remembers having saved Sam, so the seed must put the local people back.
+    path = tmp_path / "e2e.db"
+    monkeypatch.setattr(seed.config, "load", lambda: config.local(path))
+    monkeypatch.setattr("sys.argv", ["seed", "--reset"])
+    app = create_app(config.local(path), seed_if_empty=False)
+    with TestClient(app, headers=signed_in(SAM)) as client:
+        assert client.post("/api/organizations", json={"name": "A"}).status_code == 201
+        seed.main()
+        saved = client.post("/api/organizations", json={"name": "B"})
+        assert saved.status_code == 201
+        assert saved.json()["created_by_name"] == "Sam Rivera"
+    engine = db.make_engine(config.sqlite_url(path))
+    ids = {r["id"] for r in rows(engine, db.users)}
+    engine.dispose()
+    assert ids == {"local-sam", "local-alex", "local-jo"}
+
+
 def test_app_seeds_an_empty_database_on_start(tmp_path):
-    with TestClient(create_app(db_path=tmp_path / "new.db")) as client:
+    with start(tmp_path / "new.db") as client:
         assert len(client.get("/api/organizations").json()) >= 10
 
 
 def test_app_does_not_reseed_existing_data(tmp_path):
     path = tmp_path / "kept.db"
-    with TestClient(create_app(db_path=path)) as client:
+    with start(path) as client:
         org = client.get("/api/organizations").json()[0]
         client.delete(f"/api/organizations/{org['id']}")
         count = len(client.get("/api/organizations").json())
-    with TestClient(create_app(db_path=path)) as client:
+    with start(path) as client:
         assert len(client.get("/api/organizations").json()) == count
 
 
 def test_app_does_not_reseed_after_everything_is_deleted(tmp_path):
     path = tmp_path / "emptied.db"
-    with TestClient(create_app(db_path=path)) as client:
+    with start(path) as client:
         for org in client.get("/api/organizations").json():
             client.delete(f"/api/organizations/{org['id']}")
-    with TestClient(create_app(db_path=path)) as client:
+    with start(path) as client:
         assert client.get("/api/organizations").json() == []

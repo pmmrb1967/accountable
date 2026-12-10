@@ -9,7 +9,7 @@ import { OrganizationForm } from "./OrganizationForm";
 describe("OrganizationForm", () => {
   it("needs a name before saving", async () => {
     const onSubmit = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<OrganizationForm onSubmit={onSubmit} onCancel={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Add organization" }));
     expect(await screen.findByText("Enter a name")).toBeInTheDocument();
@@ -18,7 +18,7 @@ describe("OrganizationForm", () => {
 
   it("saves with empty optional fields as null", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<OrganizationForm onSubmit={onSubmit} onCancel={() => {}} />);
     await user.type(screen.getByLabelText(/Name/), "Acme");
     await user.click(screen.getByRole("button", { name: "Add organization" }));
@@ -55,7 +55,7 @@ describe("OrganizationForm", () => {
 describe("ContactForm", () => {
   it("needs a name and defaults to Lead", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(
       <ContactForm
         organizations={[]}
@@ -85,7 +85,7 @@ describe("DealForm", () => {
 
   it("needs a name and a value", async () => {
     const onSubmit = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<DealForm {...props} onSubmit={onSubmit} />);
     await user.click(screen.getByRole("button", { name: "Add deal" }));
     expect(await screen.findByText("Enter a name")).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe("DealForm", () => {
 
   it("starts at the given stage with its probability, leaving probability to the server", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<DealForm {...props} defaultStage="proposal" onSubmit={onSubmit} />);
     expect(screen.getByLabelText(/Probability/)).toHaveValue(50);
     await user.type(screen.getByLabelText(/^Name/), "Big deal");
@@ -114,7 +114,7 @@ describe("DealForm", () => {
   });
 
   it("fills the new stage's probability when the stage changes", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<DealForm {...props} onSubmit={() => {}} />);
     await user.selectOptions(screen.getByLabelText(/Stage/), "negotiation");
     expect(screen.getByLabelText(/Probability/)).toHaveValue(75);
@@ -122,7 +122,7 @@ describe("DealForm", () => {
 
   it("sends a probability typed by hand, even with a stage change (concern 7)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const deal = {
       name: "D",
       value: 1000,
@@ -156,7 +156,7 @@ describe("DealForm", () => {
 
   it("leaves out an unchanged close date when editing, so Won sets today (R34)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const deal = {
       name: "D",
       value: 1000,
@@ -184,7 +184,7 @@ describe("DealForm", () => {
 
   it("sends a close date the user changed when editing", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const deal = {
       name: "D",
       value: 1000,
@@ -218,7 +218,7 @@ describe("DealForm", () => {
 
   it("sends a close date re-typed to the same day when editing", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const deal = {
       name: "D",
       value: 1000,
@@ -252,7 +252,7 @@ describe("DealForm", () => {
 
   it("rejects a negative value", async () => {
     const onSubmit = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<DealForm {...props} onSubmit={onSubmit} />);
     await user.type(screen.getByLabelText(/^Name/), "D");
     await user.type(screen.getByLabelText(/Value/), "-5");

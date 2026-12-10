@@ -7,9 +7,11 @@
   "scripts": {
     "postinstall": "uv sync && lefthook install",
     "dev": "concurrently -k -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "uv run --directory backend python -m accountable.serve",
+    "dev:api": "cross-env ACCOUNTABLE_SIGN_IN=local uv run --directory backend python -m accountable.serve",
     "dev:web": "npm run dev -w frontend",
-    "seed": "uv run --directory backend python -m accountable.seed --reset",
+    "build": "npm run build -w frontend",
+    "start": "cross-env ACCOUNTABLE_SIGN_IN=supabase uv run --no-dev --directory backend python -m accountable.serve",
+    "seed": "cross-env ACCOUNTABLE_SIGN_IN=local uv run --directory backend python -m accountable.seed --reset",
     "test": "npm run test:unit && npm run test:api && npm run test:e2e",
     "test:unit": "npm run test:coverage -w frontend",
     "test:api": "uv run pytest -q --cov --cov-report=term",

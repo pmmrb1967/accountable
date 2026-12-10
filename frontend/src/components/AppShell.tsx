@@ -1,6 +1,7 @@
-import { Check, Moon, Sun } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
-import { useMode } from "../lib/theme";
+import { SearchBox } from "./SearchBox";
+import { UserMenu } from "./UserMenu";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", end: true },
@@ -10,25 +11,8 @@ const SECTIONS = [
   { to: "/pipeline", label: "Pipeline" },
 ];
 
-/** Switches between light and dark; names the mode it switches to. */
-function ModeToggle() {
-  const { mode, toggleMode } = useMode();
-  const label = mode === "dark" ? "Light mode" : "Dark mode";
-  const Icon = mode === "dark" ? Sun : Moon;
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      aria-label={label}
-      title={label}
-      onClick={toggleMode}
-    >
-      <Icon size={17} aria-hidden />
-    </button>
-  );
-}
-
-/** Top bar with the five sections as pill tabs (mockup B) and the mode toggle. */
+/** Top bar: the wordmark, the five sections as pill tabs (mockup B), the search
+ * box and the user menu (spec look-and-feel.md, Shell). */
 export function AppShell() {
   return (
     <div className="shell">
@@ -51,7 +35,8 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <ModeToggle />
+        <SearchBox />
+        <UserMenu />
       </header>
       <main>
         <Outlet />

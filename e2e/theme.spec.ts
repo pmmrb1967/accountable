@@ -7,14 +7,16 @@ test.beforeAll(resetData);
 const DARK_PAGE = "rgb(4, 35, 46)"; // #04232E
 
 const html = (page: Page) => page.locator("html");
-const toggle = (page: Page, name: "Dark mode" | "Light mode") =>
-  page.getByRole("button", { name, exact: true });
+
+/** Chooses a theme in the user menu (spec R60, R75). */
+async function choose(page: Page, theme: "Light" | "Dark" | "System") {
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await page.getByRole("menuitemradio", { name: theme }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
 
 async function expectMode(page: Page, mode: "light" | "dark") {
   await expect(html(page)).toHaveAttribute("data-theme", mode);
-  await expect(
-    toggle(page, mode === "dark" ? "Light mode" : "Dark mode"),
-  ).toBeVisible();
 }
 
 test("dark mode switches at once, follows every section and is remembered", async ({
@@ -23,7 +25,7 @@ test("dark mode switches at once, follows every section and is remembered", asyn
   await page.goto("/");
   await expectMode(page, "light");
 
-  await toggle(page, "Dark mode").click();
+  await choose(page, "Dark");
   await expectMode(page, "dark");
   await expect(page.locator("body")).toHaveCSS("background-color", DARK_PAGE);
 
@@ -46,9 +48,34 @@ test("dark mode switches at once, follows every section and is remembered", asyn
   await page.reload();
   await expectMode(page, "dark");
 
-  await toggle(page, "Light mode").click();
+  await choose(page, "Light");
   await expectMode(page, "light");
   await page.reload();
+  await expectMode(page, "light");
+});
+
+test("System follows the device, live and after a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expectMode(page, "light");
+  await choose(page, "System");
+  await expectMode(page, "dark");
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await expect(
+    page.getByRole("menuitemradio", { name: "System" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectMode(page, "light");
+  await page.reload();
+  await expectMode(page, "light");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectMode(page, "dark");
+  await page.reload();
+  await expectMode(page, "dark");
+  await choose(page, "Light");
   await expectMode(page, "light");
 });
 
@@ -57,7 +84,7 @@ test("the remembered mode applies before the app's code runs, so light never fla
   context,
 }) => {
   await page.goto("/");
-  await toggle(page, "Dark mode").click();
+  await choose(page, "Dark");
   await expectMode(page, "dark");
 
   // A second page, outside the console check, with the app's code blocked:

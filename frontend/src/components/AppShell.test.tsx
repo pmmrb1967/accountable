@@ -1,24 +1,32 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
-import { THEME_KEY, ThemeProvider } from "../lib/theme";
+import { SessionContext } from "../auth/session";
+import { ThemeProvider } from "../lib/theme";
+import { fakeApi, fakeSession } from "../test/render";
 import { AppShell } from "./AppShell";
 
-function renderShell(path: string) {
-  return render(
+function renderShell(path: string, session = fakeSession()) {
+  const view = render(
     <ThemeProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route path="/" element={<h1>Dashboard page</h1>} />
-            <Route path="/deals" element={<h1>Deals page</h1>} />
-            <Route path="/pipeline" element={<h1>Pipeline page</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionContext.Provider value={session}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route path="/" element={<h1>Dashboard page</h1>} />
+                <Route path="/deals" element={<h1>Deals page</h1>} />
+                <Route path="/pipeline" element={<h1>Pipeline page</h1>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </SessionContext.Provider>
+      </QueryClientProvider>
     </ThemeProvider>,
   );
+  return { ...view, session };
 }
 
 const sections = () => screen.getByRole("navigation", { name: "Sections" });
@@ -50,7 +58,7 @@ describe("AppShell", () => {
   });
 
   it("moves between sections", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("/deals");
     await user.click(screen.getByRole("link", { name: "Pipeline" }));
     expect(
@@ -68,35 +76,32 @@ describe("AppShell", () => {
     );
   });
 
-  it("has the mode toggle on every page", () => {
-    for (const path of ["/", "/deals", "/pipeline"]) {
-      const { unmount } = renderShell(path);
-      expect(
-        screen.getByRole("button", { name: "Dark mode" }),
-      ).toBeInTheDocument();
-      unmount();
-    }
-  });
-
-  it("offers light mode when dark mode is on", () => {
-    localStorage.setItem(THEME_KEY, "dark");
-    renderShell("/");
-    const toggle = screen.getByRole("button", { name: "Light mode" });
-    expect(toggle).toHaveAttribute("title", "Light mode");
-  });
-
-  it("switches the mode, relabels the toggle and remembers the choice", async () => {
-    const user = userEvent.setup();
+  it("has, in order: wordmark, sections, search and the user menu", async () => {
+    fakeApi({
+      "GET /me": {
+        id: "local-sam",
+        email: "sam@accountable.example",
+        name: "Sam Rivera",
+        display_name: "Sam Rivera",
+      },
+    });
     renderShell("/deals");
-    const toggle = screen.getByRole("button", { name: "Dark mode" });
-    expect(toggle).toHaveAttribute("title", "Dark mode");
-    await user.click(toggle);
-    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    expect(toggle).toHaveAccessibleName("Light mode");
-    expect(localStorage.getItem(THEME_KEY)).toBe("dark");
-    await user.click(toggle);
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
-    expect(toggle).toHaveAccessibleName("Dark mode");
-    expect(localStorage.getItem(THEME_KEY)).toBe("light");
+    const menu = await screen.findByRole("button", {
+      name: "Account menu, Sam Rivera",
+    });
+    const order = [
+      screen.getByRole("link", { name: "Accountable, dashboard" }),
+      sections(),
+      screen.getByRole("combobox", { name: "Search" }),
+      menu,
+    ];
+    for (let i = 1; i < order.length; i++)
+      expect(
+        order[i - 1].compareDocumentPosition(order[i]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /mode$/ }),
+    ).not.toBeInTheDocument();
   });
 });

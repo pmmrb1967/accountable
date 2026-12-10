@@ -25,7 +25,7 @@ The look of every screen: the shell, the user menu, light, dark and system mode,
 
 ### Frontend
 
-**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the search box (`search.md`), the page's main action (Add…) as a Sea Green pill button, and the user menu at the far right.
+**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the search box (`search.md`) and the user menu at the far right. Each page's main action (Add…) is a Sea Green pill button in its page heading.
 
 **User menu:** `UserMenu`, a Radix Dropdown Menu. Its button is a 36px circle in Midnight with white initials in Instrument Sans semibold (Sea Mist with Midnight initials in dark mode), and its accessible name is "Account menu, " and the display name. The menu is a panel (14px radius, no outline): the display name in ink and the email in secondary ink at the top, then a "Theme" group of three radio items with Lucide icons (sun Light, moon Dark, monitor System) and a tick on the current one, then Sign out with a log-out icon. Groups are set apart by space, not lines. Pages sit on the page background in panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
 

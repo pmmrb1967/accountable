@@ -71,6 +71,8 @@ const TEXT_PAIRS: [string, string][] = [
   ),
   ["--ink-2", "--lane"],
   ["--ink", "--lane-hover"],
+  ["--ink", "--ink-tint"],
+  ["--ink-2", "--ink-tint"],
   ["--on-ink", "--ink"],
   ["--on-sea-green", "--sea-green"],
   ["--on-sea-green", "--sea-green-hover"],

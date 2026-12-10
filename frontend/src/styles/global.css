@@ -13,6 +13,8 @@
   --soft: #f6f9f9;
   --lane: #e3eaec;
   --lane-hover: #d9e2e5;
+  /* The highlighted row in the search dropdown and the user menu. */
+  --ink-tint: #e8eff1;
   --ink: #073b4c;
   --ink-2: rgba(7, 59, 76, 0.72);
   --ink-3: rgba(7, 59, 76, 0.72);
@@ -109,6 +111,7 @@
   --soft: #0a1f27;
   --lane: #0b3240;
   --lane-hover: #104050;
+  --ink-tint: #12303a;
   --ink: #cdd8db;
   --ink-2: rgba(205, 216, 219, 0.72);
   --ink-3: rgba(205, 216, 219, 0.72);
@@ -323,23 +326,6 @@ textarea {
 
 .topbar-action {
   margin-left: auto;
-}
-
-.theme-toggle {
-  margin-left: auto;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--ink);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  background: var(--lane);
 }
 
 /* Buttons */
@@ -1668,4 +1654,203 @@ tr.is-late .close-date {
 .column.over .column-cards {
   outline: 2px dashed var(--drop-outline);
   outline-offset: 4px;
+}
+
+/* Search box in the top bar (spec search.md) */
+
+.search {
+  margin-left: auto;
+}
+
+.search-box {
+  position: relative;
+  width: 280px;
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.search-box [cmdk-input] {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0 16px 0 38px;
+  font-size: 14px;
+}
+
+.search-box [cmdk-input]::placeholder {
+  color: var(--ink-2);
+}
+
+.search-box [cmdk-input]:focus-visible {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 1px;
+}
+
+@media (max-width: 1279px) {
+  .search-box {
+    width: 200px;
+  }
+}
+
+.search-pop {
+  width: 360px;
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  z-index: 60;
+}
+
+.search-pop [cmdk-group-heading] {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.search-pop [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search-pop [cmdk-item] svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.search-pop [cmdk-item][data-selected="true"] {
+  background: var(--ink-tint);
+}
+
+.search-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-detail {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.search-detail + .tag {
+  margin-left: 0;
+}
+
+.search-pop [cmdk-item] .tag {
+  flex: none;
+}
+
+.search-pop [cmdk-item] .search-name + .tag {
+  margin-left: auto;
+}
+
+.search-empty {
+  padding: 10px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+/* User menu (spec R75) */
+
+.user-button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 13.5px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.user-button:focus-visible {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.user-menu {
+  min-width: 240px;
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+}
+
+.user-who {
+  padding: 8px 10px 2px;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.user-email {
+  color: var(--ink-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.user-label {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.user-item svg {
+  color: var(--ink-2);
+}
+
+.user-item[data-highlighted] {
+  background: var(--ink-tint);
+}
+
+.user-tick {
+  margin-left: auto;
+  display: grid;
+}
+
+.user-tick svg {
+  color: var(--ink);
 }

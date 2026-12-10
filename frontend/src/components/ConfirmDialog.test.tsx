@@ -25,7 +25,7 @@ describe("ConfirmDialog", () => {
   it("confirms or cancels", async () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(
       <ConfirmDialog
         open
@@ -72,7 +72,7 @@ describe("ConfirmDialog", () => {
 
   it("cancels with Escape", async () => {
     const onCancel = vi.fn();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(
       <ConfirmDialog
         open

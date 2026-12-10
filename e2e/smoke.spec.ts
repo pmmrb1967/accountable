@@ -17,6 +17,10 @@ test("the app opens on the dashboard with every section in the top bar", async (
   await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveClass(
     /active/,
   );
+  await expect(page.getByRole("combobox", { name: "Search" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account menu, Sam Rivera" }),
+  ).toHaveText("SR");
 });
 
 test("an unknown address says the page was not found", async ({ page }) => {

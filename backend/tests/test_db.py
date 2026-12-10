@@ -1,24 +1,35 @@
 from datetime import datetime
 
 import pytest
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.exc import IntegrityError
 
-from accountable import db
+from accountable import config, db
 
 
 @pytest.fixture
 def engine(tmp_path):
-    engine = db.make_engine(tmp_path / "t.db")
+    engine = db.make_engine(config.sqlite_url(tmp_path / "t.db"))
     db.create_tables(engine)
     return engine
 
 
-def test_database_is_new_until_tables_exist(tmp_path):
-    engine = db.make_engine(tmp_path / "fresh.db")
-    assert db.is_new(engine)
-    db.create_tables(engine)
-    assert not db.is_new(engine)
+def test_records_say_who_added_and_changed_them(engine):
+    for table in (db.organizations, db.contacts, db.deals, db.activities):
+        for name in db.PEOPLE_COLUMNS:
+            [link] = table.c[name].foreign_keys
+            assert link.column is db.users.c.id
+            assert link.ondelete == "SET NULL"
+    assert set(db.users.c.keys()) >= {"id", "email", "name"}
+
+
+def test_sqlite_lower_knows_every_letter(engine):
+    # Postgres's lower() does; SQLite's own only knows English letters (concern 20).
+    with engine.connect() as conn:
+        assert (
+            conn.execute(select(func.lower("ÉMILE Ørsted"))).scalar() == "émile ørsted"
+        )
+        assert conn.execute(select(func.lower(None))).scalar() is None
 
 
 def test_foreign_keys_are_enforced(engine):

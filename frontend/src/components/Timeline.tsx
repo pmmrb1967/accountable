@@ -9,6 +9,7 @@ import {
 import { Link } from "react-router";
 import type { Activity, ActivityType } from "../api/types";
 import { formatDue, formatWhen } from "../lib/dates";
+import "../styles/attribution.css";
 
 const ICONS: Record<ActivityType, typeof Phone> = {
   note: FileText,
@@ -68,13 +69,16 @@ export function Timeline({
         ].filter(Boolean);
         return (
           <li key={a.id} className={`tl-item${isStage ? " stage" : ""}`}>
-            <span className="tl-icon" title={TYPE_LABELS[a.type]}>
+            <span className="tl-icon" aria-hidden>
               <Icon size={15} aria-hidden />
-              <span className="sr-only">{TYPE_LABELS[a.type]}</span>
             </span>
             <div>
               <p className="tl-text">{a.description}</p>
               <p className="tl-meta">
+                <span className="tl-type">{TYPE_LABELS[a.type]}</span>
+                {" · "}
+                <span className="tl-author">{a.created_by_name}</span>
+                {" · "}
                 {formatWhen(a.occurred_at, today)}
                 {links.length > 0 && " · "}
                 {links.map((l, i) => (

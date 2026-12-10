@@ -4,7 +4,7 @@ The checks, the hooks and the tests that keep Accountable working. Part of the s
 
 ## Concerns
 
-23. **A second per unit test, on a machine that's faster than CI.** Every unit test must run in under a second here, because CI is much slower; a hard limit of one second would fail tests on CI that pass here. *Answer:* the limit fails a test only when `CI` isn't set. Vitest's `testTimeout` is 1000 ms locally, and a hook in the backend's `conftest.py` fails any test that takes a second or more locally. On CI both keep their usual timeouts. (Testing)
+23. **A second per unit test, on a machine that's faster than CI.** Every unit test must run in under a second here, because CI is much slower; a hard limit of one second would fail tests on CI that pass here. *Answer:* the limit fails a test only when `CI` isn't set. Vitest's `testTimeout` is 1000 ms locally, with half the processor's cores as workers so no test waits behind a dozen others, and a hook in the backend's `conftest.py` fails any test that takes a second or more locally. On CI both keep their usual timeouts. (Testing)
 
 ## Requirements
 

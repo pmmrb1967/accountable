@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 import { vi } from "vitest";
+import { SessionContext, type Session } from "../auth/session";
 import { ThemeProvider } from "../lib/theme";
 
 type Reply = unknown | ((body: unknown, url: URL) => unknown);
@@ -61,10 +62,29 @@ function jsonResponse(data: unknown, status: number) {
   });
 }
 
-/** Renders a page as the app does, at `path`, matched against `route`. */
+/** A signed-in session in local mode, with sign-in and sign-out as spies. */
+export function fakeSession(overrides: Partial<Session> = {}): Session {
+  return {
+    status: "signed-in",
+    mode: "local",
+    ended: false,
+    signIn: vi.fn(async () => {}),
+    signOut: vi.fn(async () => {}),
+    ...overrides,
+  };
+}
+
+/**
+ * Renders a page as the app does, signed in, at `path`, matched against
+ * `route`.
+ */
 export function renderPage(
   page: ReactElement,
-  { path = "/", route = path }: { path?: string; route?: string } = {},
+  {
+    path = "/",
+    route = path,
+    session = fakeSession(),
+  }: { path?: string; route?: string; session?: Session } = {},
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -72,14 +92,32 @@ export function renderPage(
   return render(
     <ThemeProvider>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path={route} element={page} />
-            <Route path="*" element={<p>Elsewhere</p>} />
-          </Routes>
-        </MemoryRouter>
+        <SessionContext.Provider value={session}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path={route} element={page} />
+              <Route path="*" element={<p>Elsewhere</p>} />
+            </Routes>
+          </MemoryRouter>
+        </SessionContext.Provider>
         <Toaster />
       </QueryClientProvider>
     </ThemeProvider>,
   );
+}
+
+/**
+ * jsdom lacks the layout APIs that Radix popovers and cmdk lists rely on. Only for
+ * tests that open one: the charts need ResizeObserver missing to draw at all.
+ */
+export function stubLayout() {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  Element.prototype.scrollIntoView ??= () => {};
 }

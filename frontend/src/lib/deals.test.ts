@@ -10,6 +10,7 @@ import {
   neighbours,
   putBack,
 } from "./deals";
+import { AUTHORED } from "../test/fixtures";
 
 const today = "2026-11-27";
 
@@ -28,6 +29,7 @@ function deal(
     lost: 0,
   }[stage];
   return {
+    ...AUTHORED,
     id,
     name: `Deal ${id}`,
     value,

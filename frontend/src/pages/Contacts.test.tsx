@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { Contact } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Contacts } from "./Contacts";
+import { AUTHORED } from "../test/fixtures";
 
 const ada: Contact = {
+  ...AUTHORED,
   id: 1,
   name: "Ada Lovelace",
   email: "ada@acme.example",
@@ -16,6 +18,7 @@ const ada: Contact = {
   status: "customer",
 };
 const bob: Contact = {
+  ...AUTHORED,
   id: 2,
   name: "Bob Stone",
   email: null,
@@ -83,7 +86,7 @@ describe("Contacts", () => {
 
   it("filters by status, with a count on each choice", async () => {
     showContacts();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Ada Lovelace" });
     const filter = screen.getByRole("group", { name: "Filter by status" });
     expect(
@@ -128,7 +131,7 @@ describe("Contacts", () => {
 
   it("sorts by status from lead to customer", async () => {
     showContacts();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Ada Lovelace" });
     await user.click(screen.getByRole("button", { name: /Status/ }));
     expect(names()).toEqual(["Bob Stone", "Cy Young", "Ada Lovelace"]);
@@ -142,7 +145,7 @@ describe("Contacts", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await screen.findByRole("link", { name: "Ada Lovelace" });
     await user.click(screen.getByRole("button", { name: "Add contact" }));
     const panel = await screen.findByRole("dialog", { name: "Add contact" });
@@ -158,7 +161,7 @@ describe("Contacts", () => {
 
   it("edits a contact from its row and closes the panel on cancel", async () => {
     showContacts();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Edit Ada Lovelace" }),
     );
@@ -179,7 +182,7 @@ describe("Contacts", () => {
       },
       "DELETE /contacts/2": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(
       await screen.findByRole("button", { name: "Delete Bob Stone" }),
     );

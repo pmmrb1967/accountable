@@ -1,0 +1,13 @@
+/* Who added and changed a record (spec R80, R81). Colors come from global.css. */
+
+.attribution {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.tl-author {
+  color: var(--ink-2);
+}

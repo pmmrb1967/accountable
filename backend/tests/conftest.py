@@ -1,16 +1,77 @@
+import os
+import shutil
+
 import pytest
 from fastapi.testclient import TestClient
 
+from accountable import auth, config, db, migrate
 from accountable.main import create_app
 
 TODAY = "2026-11-27"
+SAM, ALEX, JO = auth.LOCAL_PEOPLE
+SLOW_SECONDS = 1.0
+
+
+def signed_in(person: auth.Person) -> dict[str, str]:
+    """The header a browser signed in as `person` sends, in local mode."""
+    return {"Authorization": f"Bearer {auth.LocalTokens().issue(person)}"}
+
+
+@pytest.fixture(scope="session")
+def empty_db(tmp_path_factory):
+    """A migrated, empty database, made once and copied for each test (it's faster)."""
+    path = tmp_path_factory.mktemp("template") / "empty.db"
+    engine = db.make_engine(config.sqlite_url(path))
+    migrate.prepare_database(engine)
+    engine.dispose()
+    return path
 
 
 @pytest.fixture
-def client(tmp_path):
-    app = create_app(db_path=tmp_path / "test.db", seed_if_empty=False)
+def app(tmp_path, empty_db):
+    path = tmp_path / "test.db"
+    shutil.copy(empty_db, path)
+    return create_app(config.local(path), seed_if_empty=False)
+
+
+@pytest.fixture
+def client(app):
+    """Signed in as Sam Rivera."""
+    with TestClient(app, headers=signed_in(SAM)) as c:
+        yield c
+
+
+@pytest.fixture
+def alex(app):
+    """Signed in as Alex Chen, on the same app as `client`."""
+    with TestClient(app, headers=signed_in(ALEX)) as c:
+        yield c
+
+
+@pytest.fixture
+def anon(app):
+    """Signed out."""
     with TestClient(app) as c:
         yield c
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    """A unit test that takes a second or more fails, except on CI, whose machine is
+    much slower (R82, concern 23)."""
+    report = yield
+    if (
+        report.passed
+        and report.when in ("setup", "call")
+        and call.duration >= SLOW_SECONDS
+        and not os.environ.get("CI")
+    ):
+        report.outcome = "failed"
+        report.longrepr = (
+            f"{report.when} took {call.duration:.2f}s; a unit test must run in under "
+            f"{SLOW_SECONDS:.0f} second (spec R82)."
+        )
+    return report
 
 
 class Api:

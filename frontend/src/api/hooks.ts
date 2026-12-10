@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "./client";
 import type {
   Activity,
@@ -13,11 +18,13 @@ import type {
   DealDetail,
   DealImpact,
   DealInput,
+  Me,
   Organization,
   OrganizationDetail,
   OrganizationImpact,
   OrganizationInput,
   OrganizationRow,
+  SearchResults,
   Stage,
 } from "./types";
 
@@ -69,6 +76,23 @@ export const useDashboard = () =>
     queryFn: () => api<Dashboard>("GET", "/dashboard"),
   });
 
+export const useMe = () =>
+  useQuery({
+    queryKey: ["me"],
+    queryFn: () => api<Me>("GET", "/me"),
+    staleTime: Infinity,
+  });
+
+/** Matches for the top bar's search; keeps the last results while the next load. */
+export const useSearch = (text: string) =>
+  useQuery({
+    queryKey: ["search", text],
+    queryFn: () =>
+      api<SearchResults>("GET", `/search?q=${encodeURIComponent(text)}`),
+    enabled: text.trim() !== "",
+    placeholderData: keepPreviousData,
+  });
+
 type ImpactKind = "organizations" | "contacts" | "deals";
 type ImpactOf<K> = K extends "organizations"
   ? OrganizationImpact
@@ -88,8 +112,8 @@ export const useDeleteImpact = <K extends ImpactKind>(
     gcTime: 0,
   });
 
-// Mutations. One user and small data: every change refreshes everything, so all
-// screens show it at once (spec, Data flow).
+// Mutations. Small data: every change refreshes everything, so all screens show it
+// at once (spec, Data flow).
 
 function useChange<V, R>(fn: (vars: V) => Promise<R>) {
   const qc = useQueryClient();

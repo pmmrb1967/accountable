@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fail, fakeApi } from "../test/render";
 import { todayISO } from "../lib/dates";
+import { connectSession } from "../auth/connection";
 import { api, ApiError } from "./client";
 
 describe("api", () => {
@@ -68,6 +69,45 @@ describe("api", () => {
     });
     await expect(api("POST", "/deals", {})).rejects.toThrow(
       "name: Field required; Value is not valid; ",
+    );
+  });
+
+  it("sends the signed-in person's token (R65)", async () => {
+    connectSession(
+      async () => "jwt-7",
+      () => {},
+    );
+    fakeApi({ "GET /deals": [] });
+    await api("GET", "/deals");
+    const init = vi.mocked(fetch).mock.calls[0][1];
+    expect(init?.headers).toEqual({ Authorization: "Bearer jwt-7" });
+    connectSession(
+      async () => null,
+      () => {},
+    );
+  });
+
+  it("ends the session when the backend refuses the token (R66)", async () => {
+    const refused = vi.fn();
+    connectSession(async () => "stale", refused);
+    fakeApi({ "GET /deals": fail(401, "Sign in to continue.") });
+    await expect(api("GET", "/deals")).rejects.toMatchObject({ status: 401 });
+    expect(refused).toHaveBeenCalledOnce();
+    connectSession(
+      async () => null,
+      () => {},
+    );
+  });
+
+  it("leaves the session alone on other errors", async () => {
+    const refused = vi.fn();
+    connectSession(async () => "jwt", refused);
+    fakeApi({ "GET /deals/9": fail(404, "Deal not found") });
+    await api("GET", "/deals/9").catch(() => {});
+    expect(refused).not.toHaveBeenCalled();
+    connectSession(
+      async () => null,
+      () => {},
     );
   });
 

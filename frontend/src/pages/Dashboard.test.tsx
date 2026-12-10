@@ -5,9 +5,11 @@ import type { Activity, Dashboard as DashboardData } from "../api/types";
 import { useMode } from "../lib/theme";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { Dashboard } from "./Dashboard";
+import { AUTHORED } from "../test/fixtures";
 
 function activity(overrides: Partial<Activity>): Activity {
   return {
+    ...AUTHORED,
     id: 1,
     type: "call",
     contact_id: 7,
@@ -82,6 +84,7 @@ function dashboard(overrides: Partial<DashboardData> = {}): DashboardData {
         deal_id: 3,
         deal_name: "Acme renewal",
         description: "Moved from New to Qualified",
+        created_by_name: "Alex Chen",
       }),
       activity({
         id: 22,
@@ -89,7 +92,12 @@ function dashboard(overrides: Partial<DashboardData> = {}): DashboardData {
         description: "Likes the demo",
         organization_name: null,
       }),
-      activity({ id: 23, type: "email", description: "Sent pricing" }),
+      activity({
+        id: 23,
+        type: "email",
+        description: "Sent pricing",
+        created_by_name: "Sample data",
+      }),
     ],
     ...overrides,
   };
@@ -251,6 +259,17 @@ describe("Dashboard", () => {
     expect(list[2]).toHaveTextContent("Sent pricing");
   });
 
+  it("says who added each recent activity (R47)", async () => {
+    showDashboard(dashboard());
+    const recent = await screen.findByRole("heading", {
+      name: "Recent activity",
+    });
+    const list = within(recent.closest("section")!).getAllByRole("listitem");
+    expect(list[0]).toHaveTextContent("· Alex Chen ·");
+    expect(list[1]).toHaveTextContent("· Sam Rivera ·");
+    expect(list[2]).toHaveTextContent("· Sample data ·");
+  });
+
   it("says so when the dashboard can't load", async () => {
     showDashboard(fail(500, "Server down"));
     expect(
@@ -275,7 +294,7 @@ describe("Dashboard", () => {
     `;
     document.head.append(tokens);
     try {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       fakeApi({ "GET /dashboard": dashboard() });
       renderPage(
         <>
@@ -309,9 +328,12 @@ describe("Dashboard", () => {
 });
 
 function ModeSwitch() {
-  const { toggleMode } = useMode();
+  const { mode, setChoice } = useMode();
   return (
-    <button type="button" onClick={toggleMode}>
+    <button
+      type="button"
+      onClick={() => setChoice(mode === "dark" ? "light" : "dark")}
+    >
       Switch mode
     </button>
   );

@@ -55,12 +55,13 @@ def test_move_across_columns_logs_one_stage_change(api, board):
 
 
 def test_many_moves_into_the_same_gap_keep_order(api, board):
-    # Repeated halving shrinks the gap below the renumber threshold.
-    extra = [api.deal(name=f"x{i}", stage="new")["id"] for i in range(40)]
+    # Repeated halving shrinks the gap below the renumber threshold (2**-20 < 1e-6),
+    # so the column is renumbered on the way, and the order must survive it.
+    extra = [api.deal(name=f"x{i}", stage="new")["id"] for i in range(24)]
+    below = board["b"]
     for x in extra:
-        api.move(
-            x, "proposal", before_id=board["a"], after_id=api.column("proposal")[1]
-        )
+        api.move(x, "proposal", before_id=board["a"], after_id=below)
+        below = x
     col = api.column("proposal")
     assert col[0] == board["a"]
     assert col[-2:] == [board["b"], board["c"]]

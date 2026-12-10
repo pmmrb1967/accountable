@@ -2,6 +2,8 @@
 
 The MVP is built from `docs/changes/mvp/plan.md` (phases 0–9). The end-to-end walk-through by a person (R57) is still to do.
 
+The multi-user change (`docs/changes/multi-user/plan.md`) is built: sign-in, who added and changed each record, the top bar's search and the user menu. Still to do by hand: run it against Supabase with `npm start` and deploy it to Render (phase 1, step 8), and check search on Supabase (phase 2, step 5).
+
 ## How to run it
 
 You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 by itself.
@@ -11,9 +13,20 @@ npm install        # installs the frontend and the backend (runs uv sync)
 npm run dev        # starts the API and the web app
 ```
 
-Open http://localhost:5173. The first start creates `data/accountable.db` and fills it with the sample data.
+Open http://localhost:5173 and sign in as `sam@accountable.example` with the password `accountable` (also `alex@accountable.example`, and `jo@accountable.example`, who has no name). `npm run dev` uses local sign-in and never contacts Supabase. The first start creates `data/accountable.db` and fills it with the sample data.
 
-- `npm run seed` wipes the database and fills it with fresh sample data, dated around today.
+### The shared app (Supabase)
+
+Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Supabase project. Then:
+
+```
+npm run build      # builds the frontend into frontend/dist
+npm start          # one server on PORT (8000): the API and the built app, signed in with Supabase
+```
+
+**Before sharing it, turn off sign-up in Supabase** (Authentication > Sign In / Providers > "Allow new users to sign up" off, Email on). Otherwise anyone with the app's address could create an account through Supabase and see everything. The first start creates the tables in Supabase and fills them with the sample data. People are added in Supabase's dashboard (Authentication > Users); a display name is set in their `raw_user_meta_data` as `display_name`. On Render, `render.yaml` describes the service: create it from the repo as a Blueprint and enter the three settings when Render asks.
+
+- `npm run seed` wipes the local database and fills it with fresh sample data, dated around today. It never touches Supabase.
 - `npm test` runs the frontend unit tests (Vitest), the backend tests (pytest) and the end-to-end tests (Playwright, in the installed Google Chrome). The tests use their own database and ports, so they never touch your data.
 - `npm run check` runs every check: Prettier, ESLint, ruff, the complexity limit, `tsc`, `ty`, gitleaks and `npm test` with at least 80% unit-test coverage. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting. gitleaks isn't an npm package: install it once (`winget install Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on Mac, or a release from github.com/gitleaks/gitleaks) and open a new terminal.
 - Git hooks (lefthook, installed by `npm install`): before each commit, the staged files are formatted (Prettier, ruff format) and re-staged, then ESLint, ruff check, `tsc`, `ty` and gitleaks (on the staged changes) run. The tests are left to `npm run check`. Skip the hook once with `LEFTHOOK=0 git commit ...`.
@@ -48,3 +61,4 @@ Open http://localhost:5173. The first start creates `data/accountable.db` and fi
 ## Ideas for later
 
 (Add ideas here while using the app.)
+- 2026-12-09: Built the multi-user change (`docs/changes/multi-user/`). Backend: two sign-in modes (`ACCOUNTABLE_SIGN_IN`, Supabase by default, local for dev and tests), token checks on every route, a `users` table and `created_by`/`updated_by` on every record, Alembic migrations at startup (a database from before them is stamped and upgraded in place), Postgres through psycopg with row-level security on every table, `GET /api/search`, and the built frontend served by FastAPI for `npm start` and Render (`render.yaml`). Frontend: the sign-in screen and session (a refused token ends it), "Added by … · Last changed by …" on record pages, who added each timeline and recent-activity entry, the search box (`/` to focus), and the user menu with Light, Dark and System. The seed now puts the local people in `users`, so the end-to-end tests can reset the database under a running server. Review fixes: the spec, `deployment.md` and this file now require Supabase sign-up to be turned off (otherwise anyone could make an account with the publishable key); a failure to fetch Supabase's signing keys answers 503 instead of 401, so it no longer signs everyone out; a move within a column is tested as a change. Tests: 374 unit, 194 API, 44 end-to-end (with the sign-in setup).

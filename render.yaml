@@ -1,0 +1,31 @@
+# The shared Accountable: one web service on Render's free plan (spec deployment.md).
+# FastAPI serves the built frontend and the API; migrations run when it starts.
+# The Supabase settings are entered in Render's dashboard, never written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # npm's install scripts are skipped: they'd install git hooks, which a server
+    # doesn't need. uv installs the backend into its own folder, apart from the
+    # virtualenv Render keeps uv itself in.
+    buildCommand: >-
+      pip install uv &&
+      uv sync --frozen --no-dev &&
+      npm ci --ignore-scripts &&
+      npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: NODE_VERSION
+        value: "24"
+      - key: UV_PROJECT_ENVIRONMENT
+        value: .venv-app
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { Deal, OrganizationDetail } from "../api/types";
 import { fakeApi, fail, renderPage } from "../test/render";
 import { OrganizationPage } from "./OrganizationPage";
+import { AUTHORED } from "../test/fixtures";
 
 const openDeal: Deal = {
+  ...AUTHORED,
   id: 11,
   name: "Acme renewal",
   value: 12500,
@@ -30,6 +32,7 @@ const wonDeal: Deal = {
 };
 
 const acme: OrganizationDetail = {
+  ...AUTHORED,
   id: 7,
   name: "Acme",
   website: "https://acme.example/",
@@ -37,6 +40,7 @@ const acme: OrganizationDetail = {
   notes: "Pays on time",
   contacts: [
     {
+      ...AUTHORED,
       id: 3,
       name: "Ada Lovelace",
       email: null,
@@ -47,6 +51,7 @@ const acme: OrganizationDetail = {
       status: "customer",
     },
     {
+      ...AUTHORED,
       id: 4,
       name: "Bob Stone",
       email: null,
@@ -129,6 +134,21 @@ describe("OrganizationPage", () => {
     expect(screen.getByText("No deals yet.")).toBeInTheDocument();
   });
 
+  it("says who added the organization and who last changed it (R80)", async () => {
+    showOrganization({
+      ...empty,
+      created_at: "2026-12-03T10:00:00",
+      updated_at: "2026-12-05T10:00:00",
+      updated_by_name: "Alex Chen",
+    });
+    await screen.findByRole("heading", { name: "Acme" });
+    expect(
+      within(region("Details")).getByText(
+        "Added by Sam Rivera on 3 Dec 2026 · Last changed by Alex Chen on 5 Dec 2026",
+      ),
+    ).toBeVisible();
+  });
+
   it("says so when the organization can't load", async () => {
     showOrganization(acme, { "GET /organizations/7": fail(404, "Not here") });
     expect(
@@ -143,7 +163,7 @@ describe("OrganizationPage", () => {
         ...(body as object),
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Edit" }));
     const panel = await screen.findByRole("dialog", { name: "Edit Acme" });
     const industry = within(panel).getByLabelText("Industry");
@@ -163,7 +183,7 @@ describe("OrganizationPage", () => {
       "GET /organizations/7/delete-impact": { contacts: 2, deals: 2 },
       "DELETE /organizations/7": undefined,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Delete Acme?",
@@ -183,7 +203,7 @@ describe("OrganizationPage", () => {
     showOrganization(acme, {
       "GET /organizations/7/delete-impact": { contacts: 0, deals: 0 },
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
