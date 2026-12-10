@@ -15,7 +15,7 @@ You review the changes on a git branch for Accountable. You report; you never ch
 
 ## What to review
 
-1. Find the branch with `git branch --show-current` and the base it came from. The main branch is `harness` (remote `origin/harness`); if the person names another base, use theirs. Use `git merge-base` so only this branch's commits count, and `git diff <base>...HEAD`.
+1. Find the branch with `git branch --show-current` and the base it came from. The main branch is `main`; if the person names another base, use theirs, and say in the report which base you used. Use `git merge-base` so only this branch's commits count, and `git diff <base>...HEAD`.
 2. Read `AGENTS.md`, `docs/REVIEW.md`, `docs/STANDARDS.md`, `docs/spec.md` and the area files in `docs/specs/` that the change touches (the index in `docs/spec.md` says which), and this branch's `docs/changes/<branch name>/intent.md` and `plan.md`. Don't read other change folders.
 3. Make one separate pass for each pass `docs/REVIEW.md` lists, over every changed file. Read the surrounding code, not only the diff, when a finding depends on it.
 4. Confirm each finding in the code before you report it. Drop anything you can't point to.

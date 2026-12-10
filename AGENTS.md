@@ -24,4 +24,6 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after its g
 
 Run `npm run check` before calling a change done; it must pass. It runs formatting, linting, complexity, type checks, the secrets scan and all the tests with coverage. `npm run check:quick` skips the end-to-end tests, for quick feedback while you work, and `npm run format` fixes the formatting. Fix what the checks find; don't weaken a rule or skip a check without asking. A pre-commit hook (lefthook) formats and checks staged files; don't bypass it.
 
+Every unit test must take under a second here (spec R82), so the checks are sensitive to load. Run one check at a time, and not while `npm run dev`, a browser check (ui-check) or another check is running: tests that time out then fail on the load, not the code. When many tests time out at once, rerun on a quiet machine before changing anything; a test still over a second there is a real finding, to be made faster without testing less. Stop any server you start once you're done with it, child processes included (check its ports are free).
+
 Update `docs/STATUS.md` when you finish a piece of work
