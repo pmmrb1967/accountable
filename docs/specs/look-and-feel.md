@@ -1,6 +1,6 @@
 # Spec: Look and feel
 
-The look of every screen: the shell, the user menu, light, dark and system mode, colors, type, contrast, tone and the mockups. The dashboard's and the pipeline's own layouts are in `dashboard.md` and `pipeline.md`. Part of the spec; `docs/spec.md` has the summary and the index.
+The look of every screen: the shell, the user menu, where the Copilot sits, light, dark and system mode, colors, type, contrast, tone and the mockups. The dashboard's and the pipeline's own layouts are in `dashboard.md` and `pipeline.md`. Part of the spec; `docs/spec.md` has the summary and the index.
 
 ## Concerns
 
@@ -15,9 +15,9 @@ The look of every screen: the shell, the user menu, light, dark and system mode,
 
 ## Requirements
 
-- **R6** A light mode and a dark mode, laid out for laptop and desktop screens (1280px wide and up, usable down to 1024px).
+- **R6** A light mode and a dark mode, laid out for laptop and desktop screens (1280px wide and up, usable down to 1024px). The Copilot panel never leaves a page less room than that (`copilot.md`, concern 31).
 - **R60** The user menu (R75) offers three themes: Light, Dark and System. Choosing one switches at once, with no reload. System follows the device's light or dark setting, and switches when the device does, while the app is open. Light is the default the first time the app opens (concern 21). The choice is remembered in the browser and applies after a refresh or a restart, from the first paint, on the sign-in screen too (concern 14).
-- **R61** Every screen, panel, table, form, side panel, dialog, menu, combobox, toast, tag, chart and tooltip follows the mode, and so do the sign-in screen, the search dropdown and the user menu. Light mode looks as it did before dark mode was added, apart from the top bar's search box and user menu and the small contrast fixes in concern 16.
+- **R61** Every screen, panel, table, form, side panel, dialog, menu, combobox, toast, tag, chart and tooltip follows the mode, and so do the sign-in screen, the search dropdown, the user menu and the Copilot panel (`copilot.md`). Light mode looks as it did before dark mode was added, apart from the top bar's search box and user menu and the small contrast fixes in concern 16.
 - **R75** A round button at the far right of the top bar, on every page, shows the signed-in person's initials (`sign-in.md`). It opens the user menu: their display name and email, then Theme with Light, Dark and System (the current one ticked), then Sign out (R67).
 - **R62** Text and chart marks meet WCAG AA contrast in both modes (concern 16).
 
@@ -25,7 +25,7 @@ The look of every screen: the shell, the user menu, light, dark and system mode,
 
 ### Frontend
 
-**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the search box (`search.md`) and the user menu at the far right. Each page's main action (Add…) is a Sea Green pill button in its page heading.
+**Shell (mockup B):** a top bar with the Accountable wordmark on the left, the five sections as pill tabs in a rounded holder in the panel color (active tab Midnight with white text; Sea Mist with Midnight text in dark mode), the search box (`search.md`), the Copilot button (`copilot.md`) and the user menu at the far right. The Copilot panel opens at the right, below the top bar, docked beside the page in windows 1440px wide and up and floating over it in narrower ones. Each page's main action (Add…) is a Sea Green pill button in its page heading.
 
 **User menu:** `UserMenu`, a Radix Dropdown Menu. Its button is a 36px circle in Midnight with white initials in Instrument Sans semibold (Sea Mist with Midnight initials in dark mode), and its accessible name is "Account menu, " and the display name. The menu is a panel (14px radius, no outline): the display name in ink and the email in secondary ink at the top, then a "Theme" group of three radio items with Lucide icons (sun Light, moon Dark, monitor System) and a tick on the current one, then Sign out with a log-out icon. Groups are set apart by space, not lines. Pages sit on the page background in panels with 20px rounding. Page titles on the dashboard and pipeline use Instrument Serif at display size.
 

@@ -91,3 +91,5 @@ Agreed with the user on 2026-12-18:
 - The Copilot never deletes: deleting stays in the app, behind its own confirmation.
 - Several changes get one card each, never one card for a batch.
 - The conversation lasts only while the page is open, and isn't stored.
+
+At Design, concerns 27 to 32 (in `docs/specs/copilot.md` and `docs/specs/deployment.md`) were agreed as proposed: the backend only looks things up and the browser makes confirmed changes; the browser holds the conversation and sends the last 40 messages; code, not the model, writes each card's words; at most 8 model calls a question; the panel docks beside the page from 1440px and floats over it below that; and the backend reads only the two OpenRouter settings from `.env` in local mode, while the tests use a stand-in.

@@ -22,13 +22,15 @@ It has five sections:
 
 A search box in the top bar finds any organization, contact or deal, and a menu under your initials holds the theme (light, dark or system) and signing out.
 
+The **Copilot**, opened from the top bar on any page, answers questions about the CRM in plain English and makes changes for you: it adds and edits organizations, contacts and deals, moves deals, logs activities and marks follow-ups done. Each change shows on a card first and happens only when you confirm it. It never deletes. It reaches the data through Accountable's own API as you, and treats text in the records as data, never as instructions. Its model comes from OpenRouter.
+
 It works on four kinds of record (organizations, contacts, deals and activities) and comes with realistic sample data, so every screen looks alive the first time it starts. The shared Accountable runs on Render with its data and sign-in on Supabase; on a developer's computer, `npm run dev` runs it on a local SQLite file with local sign-in.
 
 ## Who uses it
 
 - A small sales team, sharing one Accountable on the web every day. Everyone can do everything; there are no roles yet.
 - Whoever runs Accountable adds people in Supabase's dashboard. There's no sign-up.
-- Supabase (sign-in and the database) and Render (hosting) are the only other systems involved.
+- Supabase (sign-in and the database), Render (hosting) and OpenRouter (the Copilot's model) are the only other systems involved.
 
 ## Later
 
@@ -43,7 +45,8 @@ Read this file first, then only the area files a change touches.
 | `specs/platform.md` | How it runs and is built, in both sign-in modes | R1–R5, R7, R84 | 11, 22, 26 | Architecture, Repo layout, Scripts, Libraries, Data model (shared columns, foreign keys), API (conventions), Frontend (Routes, Data flow) |
 | `specs/sign-in.md` | Signing in, sessions, people, who added and changed each record, local sign-in | R63–R70 | 17, 18, 25 | Tokens, Data model (`users`, `created_by`, `updated_by`, display name), API (config, me, local sign-in), Frontend (sign-in screen, initials) |
 | `specs/search.md` | The top-bar search | R71–R74 | 20 | API (search), `SearchBox` |
-| `specs/deployment.md` | Supabase, Render, settings, migrations, the built app | R76–R79 | 19, 24 | Settings, Migrations, Serving, Render |
+| `specs/copilot.md` | The Copilot: what it looks up and changes, as whom, confirmation cards, untrusted text, the model, its messages | R86–R96 | 27–31 | Tools, API (copilot), Frontend (button, panel, cards), Code |
+| `specs/deployment.md` | Supabase, Render, settings (the Copilot's too), migrations, the built app | R76–R79 | 19, 24, 32 | Settings, Migrations, Serving, Render |
 | `specs/look-and-feel.md` | Shell, user menu, light, dark and system mode, colors, type, tone, mockups | R6, R60–R62, R75 | 1, 2, 13, 14, 15, 16, 21 | Frontend (Shell, User menu, Mode, `Money` and tags), Look and feel |
 | `specs/tables.md` | What the three tables share: search, sort, forms, deleting, who added a record | R13–R17, R18 (pointer), R20, R24, R80 | | Shared components (`DataTable`, `SidePanel`, `ConfirmDialog`, comboboxes) |
 | `specs/organizations.md` | Organizations | R8, R18 (Organizations), R21, R30 | | Data model, API |
@@ -59,7 +62,7 @@ R18 (the table columns) is split by table, each part in its record's file.
 
 ### Concerns
 
-Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. 17 to 26 were raised for the multi-user change on 2026-12-07 and agreed on 2026-12-09, as proposed. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
+Choices the requirements had to make, each with its answer, which the rest of the spec follows. The first 13 were agreed with the user on 2026-11-27, and 14 to 16 on 2026-12-01. 17 to 26 were raised for the multi-user change on 2026-12-07 and agreed on 2026-12-09, as proposed. 27 to 32 were raised for the Copilot on 2026-12-18 and agreed the same day, as proposed. Each concern lives in the area file the table above names. To change one, update it there and in the section it points to.
 
 1. Fonts with no internet (`look-and-feel.md`)
 2. Six stages, five brand colors (`look-and-feel.md`)
@@ -87,3 +90,9 @@ Choices the requirements had to make, each with its answer, which the rest of th
 24. Render's free plan and the database connection (`deployment.md`)
 25. Records with no author (`sign-in.md`)
 26. New dependencies (`platform.md`)
+27. How the Copilot acts as the person (`copilot.md`)
+28. Where the conversation lives (`copilot.md`)
+29. Who writes the words on a card (`copilot.md`)
+30. How many model calls one question takes (`copilot.md`)
+31. The panel and the page's width (`copilot.md`)
+32. The Copilot's key in `npm run dev` and in the tests (`deployment.md`)
