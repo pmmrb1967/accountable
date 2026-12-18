@@ -28,6 +28,7 @@ Notes, calls and emails logged on contacts and deals, their follow-ups, the stag
 | Method and path | Does |
 | --- | --- |
 | `POST /api/activities` | create; when `deal_id` is given and no `contact_id`, links the deal's main contact (R26); rejects `stage_change` |
+| `GET /api/activities/{id}` | one activity, with the names of its contact and deal; the Copilot's cards read it (`copilot.md`) |
 | `PATCH`, `DELETE /api/activities/{id}` | edit or delete user activities; 422 for `stage_change` |
 
 Timelines are sorted by `occurred_at` descending, then `id` descending.

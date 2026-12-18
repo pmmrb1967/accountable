@@ -49,7 +49,7 @@ The model works through tools, each of which the backend turns into one API requ
 | `get_deal` | `GET /api/deals/{id}` |
 | `dashboard` | `GET /api/dashboard?today=` (figures, recent activity, follow-ups) |
 
-`today` is the date the browser sends with the question (concern 11). A lookup that fails is sent back to the model as its status and `detail`, so it can say what went wrong; a 401 ends the question and the session, as anywhere else (R66).
+`today` is the date the browser sends with the question, as `?today=` like every route that needs it (concern 11). A lookup that fails is sent back to the model as its status and `detail`, so it can say what went wrong; a 401 ends the question and the session, as anywhere else (R66).
 
 **Changes** are one tool, `propose_change`, whose arguments are a request. The backend accepts only these, with bodies the API itself would accept:
 
@@ -71,7 +71,7 @@ Anything else, any `DELETE`, or a path that isn't one of these, is refused, and 
 | Method and path | Does |
 | --- | --- |
 | `GET /api/copilot` | `{ ready, model }`: `ready` is false when no key is set |
-| `POST /api/copilot` | body `{ messages, today }`; answers with a stream of newline-separated JSON events, one per line, as they happen: `{ "type": "lookup", "label" }`, `{ "type": "proposal", "id", "method", "path", "body" }`, `{ "type": "answer", "text" }`, and at the end `{ "type": "done", "messages" }` (the conversation to keep, for the next question) or `{ "type": "error", "kind" }` (`no_key`, `rate_limited`, `bad_key`, `no_credit`, `too_many_steps`, `failed`) |
+| `POST /api/copilot?today=` | body `{ messages }`; answers with a stream of newline-separated JSON events, one per line, as they happen: `{ "type": "lookup", "label" }`, `{ "type": "proposal", "id", "method", "path", "body" }`, `{ "type": "answer", "text" }`, and at the end `{ "type": "done", "messages" }` (the conversation to keep, for the next question) or `{ "type": "error", "kind" }` (`no_key`, `rate_limited`, `bad_key`, `no_credit`, `too_many_steps`, `failed`, or `session` when a lookup is refused with 401, which ends the session as in R66) |
 
 Both need a valid token (R65). `messages` holds the person's messages, the Copilot's answers, its tool calls with their results, and the outcome of each card (`confirmed` with the API's answer, `cancelled`, or `failed` with the API's `detail`), sent as the result of its `propose_change` call. `POST /api/copilot` checks the person's token once at the start and, with no key, answers 503 with `{ "detail": "no_key" }` without calling OpenRouter.
 
