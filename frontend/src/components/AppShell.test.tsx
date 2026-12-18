@@ -7,21 +7,24 @@ import { SessionContext } from "../auth/session";
 import { ThemeProvider } from "../lib/theme";
 import { fakeApi, fakeSession } from "../test/render";
 import { AppShell } from "./AppShell";
+import { CopilotProvider } from "./copilot/CopilotContext";
 
 function renderShell(path: string, session = fakeSession()) {
   const view = render(
     <ThemeProvider>
       <QueryClientProvider client={new QueryClient()}>
         <SessionContext.Provider value={session}>
-          <MemoryRouter initialEntries={[path]}>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/" element={<h1>Dashboard page</h1>} />
-                <Route path="/deals" element={<h1>Deals page</h1>} />
-                <Route path="/pipeline" element={<h1>Pipeline page</h1>} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
+          <CopilotProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route path="/" element={<h1>Dashboard page</h1>} />
+                  <Route path="/deals" element={<h1>Deals page</h1>} />
+                  <Route path="/pipeline" element={<h1>Pipeline page</h1>} />
+                </Route>
+              </Routes>
+            </MemoryRouter>
+          </CopilotProvider>
         </SessionContext.Provider>
       </QueryClientProvider>
     </ThemeProvider>,
@@ -76,7 +79,7 @@ describe("AppShell", () => {
     );
   });
 
-  it("has, in order: wordmark, sections, search and the user menu", async () => {
+  it("has, in order: wordmark, sections, search, the Copilot and the user menu", async () => {
     fakeApi({
       "GET /me": {
         id: "local-sam",
@@ -93,6 +96,7 @@ describe("AppShell", () => {
       screen.getByRole("link", { name: "Accountable, dashboard" }),
       sections(),
       screen.getByRole("combobox", { name: "Search" }),
+      screen.getByRole("button", { name: "Copilot", expanded: false }),
       menu,
     ];
     for (let i = 1; i < order.length; i++)

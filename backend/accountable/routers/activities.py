@@ -39,6 +39,12 @@ def create_activity(body: ActivityIn, conn: Connection = q.Conn, me: Person = Me
     return q.get_activity(conn, new_id)
 
 
+@router.get("/{activity_id}", response_model=ActivityOut)
+def get_activity(activity_id: int, conn: Connection = q.Conn):
+    """One activity with its contact's and deal's names, for the Copilot's cards."""
+    return q.get_activity(conn, activity_id)
+
+
 @router.patch("/{activity_id}", response_model=ActivityOut)
 def update_activity(
     activity_id: int, body: ActivityPatch, conn: Connection = q.Conn, me: Person = Me

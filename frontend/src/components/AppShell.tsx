@@ -1,5 +1,8 @@
 import { Check } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
+import { CopilotButton } from "./copilot/CopilotButton";
+import { useCopilot } from "./copilot/CopilotContext";
+import { CopilotPanel } from "./copilot/CopilotPanel";
 import { SearchBox } from "./SearchBox";
 import { UserMenu } from "./UserMenu";
 
@@ -12,10 +15,13 @@ const SECTIONS = [
 ];
 
 /** Top bar: the wordmark, the five sections as pill tabs (mockup B), the search
- * box and the user menu (spec look-and-feel.md, Shell). */
+ * box, the Copilot button and the user menu (spec look-and-feel.md, Shell). The
+ * Copilot panel docks beside the page in wide windows and floats over it in
+ * narrower ones (copilot.md, concern 31). */
 export function AppShell() {
+  const { open } = useCopilot();
   return (
-    <div className="shell">
+    <div className={open ? "shell copilot-open" : "shell"}>
       <header className="topbar">
         <Link to="/" className="brand" aria-label="Accountable, dashboard">
           <span className="brand-mark">
@@ -36,11 +42,13 @@ export function AppShell() {
           ))}
         </nav>
         <SearchBox />
+        <CopilotButton />
         <UserMenu />
       </header>
       <main>
         <Outlet />
       </main>
+      {open && <CopilotPanel />}
     </div>
   );
 }

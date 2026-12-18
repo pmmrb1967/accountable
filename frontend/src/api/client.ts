@@ -23,15 +23,13 @@ function detailMessage(detail: unknown): string {
   return "Something went wrong";
 }
 
-/**
- * Calls the backend. Every request carries the signed-in person's token (spec R65)
- * and the browser's local date (spec concern 11). A refused token ends the session.
- */
-export async function api<T>(
+/** One request with the signed-in person's token (spec R65) and the browser's
+ * local date (spec concern 11). A refused token ends the session (R66). */
+async function send(
   method: string,
   path: string,
   body?: unknown,
-): Promise<T> {
+): Promise<Response> {
   const sep = path.includes("?") ? "&" : "?";
   const headers: Record<string, string> = {};
   const token = await currentToken();
@@ -43,8 +41,47 @@ export async function api<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (resp.status === 401) sessionRefused();
-  if (resp.status === 204) return undefined as T;
+  return resp;
+}
+
+async function refusal(resp: Response): Promise<ApiError> {
   const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new ApiError(detailMessage(data.detail), resp.status);
-  return data as T;
+  return new ApiError(detailMessage(data.detail), resp.status);
+}
+
+/** Calls the backend and returns its JSON answer. */
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const resp = await send(method, path, body);
+  if (resp.status === 204) return undefined as T;
+  if (!resp.ok) throw await refusal(resp);
+  return (await resp.json().catch(() => ({}))) as T;
+}
+
+/** POSTs to a route that answers with one JSON event per line, as they happen
+ * (the Copilot), and calls `onEvent` with each. */
+export async function apiStream(
+  path: string,
+  body: unknown,
+  onEvent: (event: unknown) => void,
+): Promise<void> {
+  const resp = await send("POST", path, body);
+  if (!resp.ok) throw await refusal(resp);
+  if (!resp.body) return;
+  const reader = resp.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  const emit = (line: string) => {
+    if (line.trim()) onEvent(JSON.parse(line));
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const lines = (pending + value).split("\n");
+    pending = lines.pop() ?? "";
+    lines.forEach(emit);
+  }
+  emit(pending);
 }

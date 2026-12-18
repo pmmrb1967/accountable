@@ -2,12 +2,15 @@
 
 from datetime import date
 
+import httpx
 from fastapi import Depends, FastAPI
 
 from accountable import auth, config, db, migrate, seed, static
+from accountable.copilot.conversation import Limits
 from accountable.routers import (
     activities,
     contacts,
+    copilot,
     dashboard,
     deals,
     organizations,
@@ -23,6 +26,7 @@ SIGNED_IN = (
     dashboard,
     search,
     session,
+    copilot,
 )
 
 
@@ -30,9 +34,11 @@ def create_app(
     settings: config.Settings | None = None,
     seed_if_empty: bool = True,
     tokens: auth.Tokens | None = None,
+    openrouter_transport: httpx.AsyncBaseTransport | None = None,
 ) -> FastAPI:
     """The app for `settings` (from the environment when not given). `tokens` replaces
-    the token check, for tests of Supabase mode that never reach Supabase."""
+    the token check, for tests of Supabase mode that never reach Supabase;
+    `openrouter_transport` puts a stand-in in place of OpenRouter, for tests."""
     settings = settings or config.load()
     app = FastAPI(title="Accountable")
     engine = db.make_engine(settings.database_url)
@@ -47,6 +53,8 @@ def create_app(
         else auth.SupabaseTokens(str(settings.supabase_url))
     )
     app.state.people_seen = {}
+    app.state.openrouter_transport = openrouter_transport
+    app.state.copilot_limits = Limits()
 
     @app.get("/api/health")
     def health() -> dict:

@@ -1,6 +1,8 @@
 # The shared Accountable: one web service on Render's free plan (spec deployment.md).
 # FastAPI serves the built frontend and the API; migrations run when it starts.
-# The Supabase settings are entered in Render's dashboard, never written here.
+# The Supabase settings and the Copilot's OpenRouter key are entered in Render's
+# dashboard, never written here. Render asks for them only when the service is first
+# made: on a service that exists, add OPENROUTER_API_KEY by hand under Environment.
 services:
   - type: web
     name: accountable
@@ -31,4 +33,6 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
         sync: false

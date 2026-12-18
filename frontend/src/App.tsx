@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { SessionProvider, useSession } from "./auth/session";
 import { ApiError } from "./api/client";
 import { AppShell } from "./components/AppShell";
+import { CopilotProvider } from "./components/copilot/CopilotContext";
 import { Loading } from "./components/bits";
 import { ThemeProvider, useMode } from "./lib/theme";
 import { ContactPage } from "./pages/ContactPage";
@@ -64,7 +65,12 @@ export function SessionGate() {
       </p>
     );
   if (status === "signed-out") return <SignIn />;
-  return <RouterProvider router={router} />;
+  // Inside the signed-in tree: signing out drops the conversation (R67).
+  return (
+    <CopilotProvider>
+      <RouterProvider router={router} />
+    </CopilotProvider>
+  );
 }
 
 export function App() {

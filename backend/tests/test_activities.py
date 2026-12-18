@@ -90,3 +90,25 @@ def test_empty_description_is_rejected(api):
         json={"type": "note", "contact_id": c["id"], "description": "  "},
     )
     assert resp.status_code == 422
+
+
+def test_one_activity_with_its_contact_and_deal_names(api):
+    c = api.contact(name="Ada Acmeson")
+    d = api.deal(name="Acme renewal", contact_id=c["id"])
+    a = api.activity(deal_id=d["id"], type="call", follow_up_date="2027-01-12")
+    got = api.get(f"/api/activities/{a['id']}")
+    assert (got["id"], got["type"], got["follow_up_date"]) == (
+        a["id"],
+        "call",
+        "2027-01-12",
+    )
+    assert (got["contact_name"], got["deal_name"]) == ("Ada Acmeson", "Acme renewal")
+
+
+def test_unknown_activity_is_not_found(client):
+    assert client.get("/api/activities/999").status_code == 404
+
+
+def test_reading_an_activity_needs_a_token(api, anon):
+    a = api.activity(contact_id=api.contact()["id"])
+    assert anon.get(f"/api/activities/{a['id']}").status_code == 401

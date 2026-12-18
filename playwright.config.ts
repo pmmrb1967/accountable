@@ -6,6 +6,9 @@ import path from "node:path";
 // touch data/accountable.db or a running `npm run dev`.
 const API_PORT = "8100";
 const WEB_PORT = "5180";
+const STANDIN_PORT = "8190";
+/** The stand-in for OpenRouter that the backend under test calls (concern 32). */
+export const STANDIN = `http://127.0.0.1:${STANDIN_PORT}`;
 export const E2E_DB = path.join(os.tmpdir(), "accountable-e2e.db");
 /** Sam Rivera's signed-in session, saved once by e2e/auth.setup.ts. */
 export const SAM_SESSION = path.join(os.tmpdir(), "accountable-e2e-sam.json");
@@ -16,6 +19,15 @@ const env = {
   ACCOUNTABLE_DB: E2E_DB,
   ACCOUNTABLE_API_PORT: API_PORT,
   ACCOUNTABLE_WEB_PORT: WEB_PORT,
+};
+
+// The backend gets a made-up key and the stand-in's address. Both are set here, and
+// the environment wins over .env, so a real key in .env is never used (concern 32).
+const backendEnv = {
+  ...env,
+  OPENROUTER_API_KEY: "e2e-made-up-key",
+  OPENROUTER_BASE_URL: `${STANDIN}/api/v1`,
+  OPENROUTER_MODEL: "openrouter/free",
 };
 
 export default defineConfig({
@@ -42,10 +54,17 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node e2e/openrouter-standin.mjs",
+      url: `${STANDIN}/__requests`,
+      env: { STANDIN_PORT },
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
       command:
         "uv run --directory backend python -m accountable.seed --reset && uv run --directory backend python -m accountable.serve",
       url: `http://127.0.0.1:${API_PORT}/api/health`,
-      env,
+      env: backendEnv,
       reuseExistingServer: false,
       timeout: 120_000,
     },

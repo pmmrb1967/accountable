@@ -1,0 +1,281 @@
+/* The Copilot (spec copilot.md, Frontend). Tokens only, so both modes follow (R61). */
+
+/* Search, Copilot and the user menu sit together at the right, 12px apart rather
+   than the top bar's 36px, so the bar still fits a 1280px window. */
+.copilot-button {
+  margin: 0 -24px;
+}
+
+@media (max-width: 1279px) {
+  .copilot-button {
+    flex: none;
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .copilot-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.copilot-button.open {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: none;
+}
+
+.copilot-button.open:hover:not(:disabled) {
+  background: var(--ink);
+}
+
+/* Below the top bar, 16px from the right. It floats over the page in narrower
+   windows and docks beside it from 1440px (concern 31). */
+.copilot-panel {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  bottom: 16px;
+  width: 400px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+@media (min-width: 1440px) {
+  .shell.copilot-open {
+    max-width: none;
+  }
+
+  .shell.copilot-open main {
+    margin-right: 400px;
+  }
+
+  .copilot-panel {
+    box-shadow: none;
+  }
+}
+
+.copilot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 6px 24px;
+}
+
+.copilot-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.copilot-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.copilot-empty {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.copilot-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.copilot-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.copilot-question {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--ink-tint);
+  border-radius: var(--radius-card);
+  padding: 9px 13px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Plain text with its line breaks kept (R93). */
+.copilot-answer {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copilot-lookups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.copilot-lookups li,
+.copilot-working {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copilot-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink-2);
+  animation: copilot-spin 0.8s linear infinite;
+}
+
+@keyframes copilot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.copilot-error {
+  margin: 0 24px 10px;
+}
+
+.copilot-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 16px 16px;
+  padding: 8px 8px 8px 16px;
+  background: var(--bg);
+  border-radius: var(--radius-card);
+}
+
+.copilot-box textarea {
+  flex: 1;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 6px 0;
+  field-sizing: content;
+  max-height: calc(6 * 20px + 12px);
+}
+
+.copilot-box textarea::placeholder {
+  color: var(--ink-2);
+}
+
+.copilot-send {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sea-green);
+  color: var(--on-sea-green);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.copilot-send:hover:not(:disabled) {
+  background: var(--sea-green-hover);
+}
+
+.copilot-send:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Cards (R91) */
+
+.change-card {
+  background: var(--bg);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.change-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.change-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.change-label {
+  color: var(--ink-2);
+}
+
+.change-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.change-note {
+  color: var(--ink-2);
+}
+
+.change-outcome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.change-outcome.done {
+  color: var(--sea-green-text);
+}
+
+.change-outcome.done a {
+  margin-left: 6px;
+  color: var(--ink);
+}
+
+.change-outcome.failed {
+  color: var(--raspberry-text);
+}

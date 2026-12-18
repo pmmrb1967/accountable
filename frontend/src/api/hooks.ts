@@ -13,6 +13,7 @@ import type {
   ContactImpact,
   ContactInput,
   ContactStatus,
+  CopilotStatus,
   Dashboard,
   Deal,
   DealDetail,
@@ -68,6 +69,20 @@ export const useDeal = (id: number) =>
   useQuery({
     queryKey: ["deal", id],
     queryFn: () => api<DealDetail>("GET", `/deals/${id}`),
+  });
+
+export const useActivity = (id: number | null) =>
+  useQuery({
+    queryKey: ["activity", id],
+    queryFn: () => api<Activity>("GET", `/activities/${id}`),
+    enabled: id !== null,
+  });
+
+export const useCopilotStatus = () =>
+  useQuery({
+    queryKey: ["copilot"],
+    queryFn: () => api<CopilotStatus>("GET", "/copilot"),
+    staleTime: Infinity,
   });
 
 export const useDashboard = () =>

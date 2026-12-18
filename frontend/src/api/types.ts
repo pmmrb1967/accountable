@@ -172,3 +172,48 @@ export interface SearchResults {
     stage: Stage;
   }[];
 }
+
+// The Copilot (spec copilot.md, API)
+
+export interface CopilotStatus {
+  ready: boolean;
+  model: string;
+}
+
+export interface ToolCall {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+}
+
+/** One message of the conversation the browser keeps and sends (concern 28). */
+export interface CopilotMessage {
+  role: "user" | "assistant" | "tool";
+  content: string | null;
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
+}
+
+/** A change the Copilot proposes: a request the person confirms or cancels (R91). */
+export interface Proposal {
+  id: string;
+  method: string;
+  path: string;
+  body: Record<string, unknown>;
+}
+
+export type CopilotErrorKind =
+  | "no_key"
+  | "rate_limited"
+  | "bad_key"
+  | "no_credit"
+  | "too_many_steps"
+  | "failed"
+  | "session";
+
+export type CopilotEvent =
+  | { type: "lookup"; label: string }
+  | ({ type: "proposal" } & Proposal)
+  | { type: "answer"; text: string }
+  | { type: "done"; messages: CopilotMessage[] }
+  | { type: "error"; kind: CopilotErrorKind };

@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { STANDIN } from "../playwright.config";
 import { expect } from "./fixtures";
 
 /** Go to a section from the top bar and wait for its data. */
@@ -69,4 +70,56 @@ export async function drag(
     : null;
   await page.mouse.up();
   await saved;
+}
+
+// The stand-in for OpenRouter (e2e/openrouter-standin.mjs)
+
+type Reply = { message: Record<string, unknown> } | { status: number };
+
+/** A scripted plain answer from the model. */
+export const answer = (text: string): Reply => ({
+  message: { role: "assistant", content: text },
+});
+
+let callCount = 0;
+
+/** A scripted reply asking for tools, as [name, arguments] pairs. */
+export const calls = (
+  ...tools: [string, Record<string, unknown>][]
+): Reply => ({
+  message: {
+    role: "assistant",
+    content: null,
+    tool_calls: tools.map(([name, args]) => ({
+      id: `call_${++callCount}`,
+      type: "function",
+      function: { name, arguments: JSON.stringify(args) },
+    })),
+  },
+});
+
+/** A scripted `propose_change` call's name and arguments. */
+export const propose = (
+  method: string,
+  path: string,
+  body: Record<string, unknown>,
+): [string, Record<string, unknown>] => [
+  "propose_change",
+  { method, path, body },
+];
+
+/** Tells the stand-in what to answer next, forgetting what it was asked before. */
+export async function script(...replies: Reply[]) {
+  await fetch(`${STANDIN}/__reset`, { method: "POST" });
+  await fetch(`${STANDIN}/__script`, {
+    method: "POST",
+    body: JSON.stringify({ replies }),
+  });
+}
+
+/** The requests the stand-in got since the last `script`. */
+export async function standinRequests(): Promise<
+  { model: string; messages: { role: string; content: string | null }[] }[]
+> {
+  return (await fetch(`${STANDIN}/__requests`)).json();
 }

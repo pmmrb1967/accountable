@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fail, fakeApi } from "../test/render";
 import { todayISO } from "../lib/dates";
 import { connectSession } from "../auth/connection";
-import { api, ApiError } from "./client";
+import { api, ApiError, apiStream } from "./client";
 
 describe("api", () => {
   it("returns the JSON the backend answers", async () => {
@@ -130,3 +130,89 @@ function stubFetch(status: number, data: unknown, type = "application/json") {
     ),
   );
 }
+
+describe("apiStream", () => {
+  function streamOf(...chunks: string[]) {
+    const encoder = new TextEncoder();
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+        controller.close();
+      },
+    });
+  }
+
+  function stubStream(status: number, ...chunks: string[]) {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(streamOf(...chunks), {
+          status,
+          headers: { "Content-Type": "application/x-ndjson" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  it("sends the token, the date and the body", async () => {
+    connectSession(
+      async () => "jwt-7",
+      () => {},
+    );
+    const fetchMock = stubStream(200, "");
+    await apiStream("/copilot", { messages: [] }, () => {});
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe(`/api/copilot?today=${todayISO()}`);
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({
+      Authorization: "Bearer jwt-7",
+      "Content-Type": "application/json",
+    });
+    expect(JSON.parse(String(init.body))).toEqual({ messages: [] });
+    connectSession(
+      async () => null,
+      () => {},
+    );
+  });
+
+  it("calls back once per line, even when a line comes in two pieces", async () => {
+    stubStream(
+      200,
+      '{"type":"lookup","label":"Looking up deals"}\n{"type":"ans',
+      'wer","text":"Two"}\n',
+      '\n{"type":"done","messages":[]}',
+    );
+    const events: unknown[] = [];
+    await apiStream("/copilot", {}, (e) => events.push(e));
+    expect(events).toEqual([
+      { type: "lookup", label: "Looking up deals" },
+      { type: "answer", text: "Two" },
+      { type: "done", messages: [] },
+    ]);
+  });
+
+  it("throws the backend's detail and status when it refuses", async () => {
+    stubFetch(503, { detail: "no_key" });
+    await expect(apiStream("/copilot", {}, () => {})).rejects.toMatchObject({
+      message: "no_key",
+      status: 503,
+    });
+  });
+
+  it("ends the session on a 401 (R66)", async () => {
+    const refused = vi.fn();
+    connectSession(async () => "stale", refused);
+    stubFetch(401, { detail: "Sign in to continue." });
+    await expect(apiStream("/copilot", {}, () => {})).rejects.toMatchObject({
+      status: 401,
+    });
+    expect(refused).toHaveBeenCalledOnce();
+    connectSession(
+      async () => null,
+      () => {},
+    );
+  });
+});

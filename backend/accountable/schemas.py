@@ -242,3 +242,23 @@ class MeOut(BaseModel):
     email: str
     name: str | None
     display_name: str
+
+
+# The Copilot (copilot.md)
+
+
+class CopilotMessage(BaseModel):
+    """One message of the conversation the browser keeps (concern 28). Only these
+    roles: the instructions are the backend's alone, never the browser's."""
+
+    model_config = ConfigDict(extra="allow")
+    role: Literal["user", "assistant", "tool"]
+
+
+class CopilotIn(Strict):
+    messages: list[CopilotMessage] = Field(min_length=1)
+
+
+class CopilotStatus(BaseModel):
+    ready: bool
+    model: str

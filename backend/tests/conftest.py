@@ -1,7 +1,9 @@
 import os
 import shutil
+from dataclasses import replace
 
 import pytest
+from copilot_standin import StandIn
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 
@@ -46,6 +48,28 @@ def skip_disk_sync(engine):
         dbapi_connection.execute("PRAGMA synchronous=OFF")
 
     engine.dispose()  # drop connections opened before the listener
+
+
+COPILOT_KEY = "sk-or-v1-made-up"
+COPILOT_BASE = "http://openrouter.test/api/v1"
+
+
+@pytest.fixture
+def standin():
+    return StandIn()
+
+
+@pytest.fixture
+def copilot_app(app, standin):
+    """The `app` fixture with a made-up OpenRouter key and the stand-in in place of
+    OpenRouter, so `client` and `api` talk to the Copilot's app."""
+    app.state.settings = replace(
+        app.state.settings,
+        openrouter_api_key=COPILOT_KEY,
+        openrouter_base_url=COPILOT_BASE,
+    )
+    app.state.openrouter_transport = standin.transport
+    return app
 
 
 @pytest.fixture

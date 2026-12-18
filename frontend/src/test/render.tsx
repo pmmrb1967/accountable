@@ -33,9 +33,16 @@ export function fakeApi(routes: Record<string, Reply>) {
       const key = `${method} ${path}`;
       if (!(key in routes)) return jsonResponse({ detail: "Not found" }, 404);
       const route = routes[key];
-      const reply = typeof route === "function" ? route(body, url) : route;
+      const reply = await (typeof route === "function"
+        ? route(body, url)
+        : route);
       if (reply instanceof Failure)
         return jsonResponse({ detail: reply.detail }, reply.status);
+      if (reply instanceof Stream)
+        return new Response(reply.text, {
+          status: 200,
+          headers: { "Content-Type": "application/x-ndjson" },
+        });
       return reply === undefined
         ? new Response(null, { status: 204 })
         : jsonResponse(reply, 200);
@@ -49,6 +56,15 @@ class Failure {
     public status: number,
     public detail: string,
   ) {}
+}
+
+class Stream {
+  constructor(public text: string) {}
+}
+
+/** A reply of one JSON event per line, as the Copilot's route streams them. */
+export function stream(...events: unknown[]) {
+  return new Stream(events.map((e) => JSON.stringify(e)).join("\n") + "\n");
 }
 
 export function fail(status = 500, detail = "Server error") {

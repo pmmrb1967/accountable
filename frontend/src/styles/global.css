@@ -265,8 +265,10 @@ textarea {
 
 /* Shell */
 
+/* Narrower than R6's 1024px window, which leaves about 1009px beside a classic
+   scrollbar, so no page scrolls sideways there. */
 .shell {
-  min-width: 1024px;
+  min-width: 1000px;
   max-width: 1520px;
   margin: 0 auto;
   padding: 0 40px 48px;
@@ -533,6 +535,24 @@ textarea {
   font-size: 14px;
   border-top: 1px solid var(--line);
   vertical-align: middle;
+}
+
+/* Below 1280px the cells tighten and headers may wrap, so the widest table (Deals)
+   fits a 1024px window; if one still can't, it scrolls inside its panel, never the
+   page (R6). */
+@media (max-width: 1279px) {
+  .table-panel {
+    overflow-x: auto;
+  }
+
+  .table th {
+    padding: 8px 10px;
+    white-space: normal;
+  }
+
+  .table td {
+    padding: 11px 10px;
+  }
 }
 
 .table tbody tr:hover td {
@@ -1696,9 +1716,19 @@ tr.is-late .close-date {
   outline-offset: 1px;
 }
 
+/* Below 1280px the top bar tightens so it fits a 1024px window (R6): smaller
+   gaps, narrower tabs and search box, and the Copilot button shows its icon only. */
 @media (max-width: 1279px) {
+  .topbar {
+    gap: 16px;
+  }
+
+  .tabs a {
+    padding: 8px 12px;
+  }
+
   .search-box {
-    width: 200px;
+    width: 160px;
   }
 }
 
