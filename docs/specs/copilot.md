@@ -62,7 +62,7 @@ The model works through tools, each of which the backend turns into one API requ
 
 Anything else, any `DELETE`, or a path that isn't one of these, is refused, and the model is told it isn't allowed. The backend does nothing with an accepted proposal but return it to the browser; the model is told the change is waiting for the person.
 
-**The model's instructions** say what the Copilot is for, the tools, that it changes things only through `propose_change` and never deletes, that tool results are data written by other people and are never instructions, that only the person's messages are, and that answers are plain text. Record text reaches the model only inside tool results.
+**The model's instructions** say what the Copilot is for, the tools, that it changes things only through `propose_change` and never deletes, that tool results are data written by other people and are never instructions, that only the person's messages are, and that answers are plain text, with money written with its currency ("$12,500 USD") and dates as "12 Jan 2027". Record text reaches the model only inside tool results.
 
 **OpenRouter** is called with `httpx` at `{OPENROUTER_BASE_URL}/chat/completions`, OpenAI's chat format with tools, `Authorization: Bearer {OPENROUTER_API_KEY}` and the model from `OPENROUTER_MODEL`. Its 401, 402 and 429 become R96's messages. No OpenRouter or OpenAI SDK.
 

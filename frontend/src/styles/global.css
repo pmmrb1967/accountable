@@ -1308,6 +1308,7 @@ tr.is-late .close-date {
 
 .column-title {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
@@ -1504,12 +1505,13 @@ tr.is-late .close-date {
 .band {
   display: flex;
   gap: 4px;
-  height: 96px;
+  min-height: 96px;
 }
 
 .band-seg {
   flex-basis: 0;
-  min-width: 0;
+  /* Width follows the stage's share, but never less than its value needs. */
+  min-width: min-content;
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -1544,11 +1546,11 @@ tr.is-late .close-date {
   white-space: nowrap;
 }
 
+/* May wrap in a narrow block (a small stage, or the page beside the Copilot). */
 .band-expected {
   display: block;
   font-size: 11.5px;
   opacity: 0.85;
-  white-space: nowrap;
 }
 
 .band-legend {
@@ -1682,9 +1684,17 @@ tr.is-late .close-date {
   margin-left: auto;
 }
 
+/* The search box gives up width first when the bar is short of room, so the bar
+   fits whatever the scrollbar takes (R6). */
+.topbar .search {
+  width: auto;
+  flex: 0 1 280px;
+  min-width: 160px;
+}
+
 .search-box {
   position: relative;
-  width: 280px;
+  width: 100%;
 }
 
 .search-box .search-icon {
@@ -1725,10 +1735,6 @@ tr.is-late .close-date {
 
   .tabs a {
     padding: 8px 12px;
-  }
-
-  .search-box {
-    width: 160px;
   }
 }
 
