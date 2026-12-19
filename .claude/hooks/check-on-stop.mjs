@@ -5,6 +5,8 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const MAX_CHARS = 20_000;
+/** More slow tests than this at once points at the machine, not the code. */
+const MANY_SLOW = 10;
 
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 if (input.stop_hook_active) process.exit(0);
@@ -17,13 +19,21 @@ try {
     maxBuffer: 64 * 1024 * 1024,
   });
 } catch (error) {
-  const output = cleaned(`${error.stdout ?? ""}${error.stderr ?? ""}`);
+  const raw = `${error.stdout ?? ""}${error.stderr ?? ""}`;
   console.log(
     JSON.stringify({
       decision: "block",
-      reason: `npm run check:quick failed. Fix what it found, without weakening any rule, then finish.\n\n${output}`,
+      reason: `npm run check:quick failed. Fix what it found, without weakening any rule, then finish.${loadNote(raw)}\n\n${cleaned(raw)}`,
     }),
   );
+}
+
+/** Many tests over their second at once is load (AGENTS.md, Checks): say so. */
+function loadNote(text) {
+  const slow = text.match(/Test timed out in|a unit test must run in under/g);
+  return slow && slow.length > MANY_SLOW
+    ? ` ${slow.length} tests went over their second at once, which points at load on the machine: as AGENTS.md says, rerun on a quiet machine before changing any code.`
+    : "";
 }
 
 /** Drops colours and passing-test lines, and keeps the end if it's long. */
