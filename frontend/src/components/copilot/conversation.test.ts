@@ -79,6 +79,55 @@ describe("the conversation", () => {
     expect(reduce(failed, { type: "ask", question: "Again" }).error).toBeNull();
   });
 
+  it.each([
+    [
+      "an error event",
+      { type: "event", event: { type: "error", kind: "rate_limited" } },
+    ],
+    ["a failed request", { type: "fail", kind: "failed" }],
+  ] as const)(
+    "drops the waiting cards of a question that ends in %s, so none can be confirmed",
+    (_, ending) => {
+      const ended = play(
+        { type: "ask", question: "Move it and log a call" },
+        { type: "event", event: { type: "proposal", ...MOVE } },
+        { type: "event", event: { type: "proposal", ...LOG } },
+        ending,
+      );
+      expect(ended.turns[0].cards.map((c) => c.state)).toEqual([
+        { status: "dropped" },
+        { status: "dropped" },
+      ]);
+      const settled = reduce(ended, {
+        type: "settle",
+        id: MOVE.id,
+        state: { status: "cancelled" },
+      });
+      expect(settled.turns[0].cards[0].state).toEqual({ status: "dropped" });
+    },
+  );
+
+  it("leaves the cards of an earlier question when a later one fails", () => {
+    const ended = play(
+      { type: "ask", question: "Move it" },
+      { type: "event", event: { type: "proposal", ...MOVE } },
+      { type: "event", event: { type: "done", messages: [] } },
+      { type: "ask", question: "And log a call" },
+      { type: "fail", kind: "failed" },
+    );
+    expect(ended.turns[0].cards[0].state).toEqual({ status: "pending" });
+  });
+
+  it("keeps the words a card was settled with", () => {
+    const words = { title: "Move deal Acme renewal", lines: [] };
+    const settled = play(
+      { type: "ask", question: "Move it" },
+      { type: "event", event: { type: "proposal", ...MOVE } },
+      { type: "settle", id: MOVE.id, state: { status: "cancelled" }, words },
+    );
+    expect(settled.turns[0].cards[0].words).toEqual(words);
+  });
+
   it("settles one card and leaves the others", () => {
     const state = play(
       { type: "ask", question: "Do both" },

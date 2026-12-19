@@ -6,6 +6,7 @@ import type {
   CopilotMessage,
   Proposal,
 } from "../../api/types";
+import type { Description } from "./allowed";
 
 /** Only the last 40 messages go with a question (concern 28). */
 export const KEPT_MESSAGES = 40;
@@ -14,11 +15,16 @@ export type CardState =
   | { status: "pending" }
   | { status: "confirmed"; result: unknown }
   | { status: "cancelled" }
-  | { status: "failed"; detail: string };
+  | { status: "failed"; detail: string }
+  /** Its question failed before the Copilot finished, so it can't be confirmed. */
+  | { status: "dropped" };
 
 export interface Card {
   proposal: Proposal;
   state: CardState;
+  /** What the card said when it was settled, so later changes to the record
+   * don't rewrite it. */
+  words?: Description;
 }
 
 /** One question, with what the Copilot did and said about it. */
@@ -47,7 +53,7 @@ export const EMPTY: Conversation = {
 export type Action =
   | { type: "ask"; question: string }
   | { type: "event"; event: CopilotEvent }
-  | { type: "settle"; id: string; state: CardState }
+  | { type: "settle"; id: string; state: CardState; words?: Description }
   | { type: "fail"; kind: CopilotErrorKind };
 
 function updateLastTurn(
@@ -57,6 +63,17 @@ function updateLastTurn(
   const last = state.turns.at(-1);
   if (!last) return state;
   return { ...state, turns: [...state.turns.slice(0, -1), change(last)] };
+}
+
+/** A question that fails never tells the model what became of its cards, so they
+ * can't be confirmed: asking again proposes them afresh. */
+function dropWaitingCards(state: Conversation): Conversation {
+  return updateLastTurn(state, (t) => ({
+    ...t,
+    cards: t.cards.map((c) =>
+      c.state.status === "pending" ? { ...c, state: { status: "dropped" } } : c,
+    ),
+  }));
 }
 
 function applyEvent(state: Conversation, event: CopilotEvent): Conversation {
@@ -82,7 +99,7 @@ function applyEvent(state: Conversation, event: CopilotEvent): Conversation {
     case "done":
       return { ...state, kept: event.messages, working: false };
     case "error":
-      return { ...state, working: false, error: event.kind };
+      return { ...dropWaitingCards(state), working: false, error: event.kind };
   }
 }
 
@@ -110,12 +127,14 @@ export function reduce(state: Conversation, action: Action): Conversation {
         turns: state.turns.map((t) => ({
           ...t,
           cards: t.cards.map((c) =>
-            c.proposal.id === action.id ? { ...c, state: action.state } : c,
+            c.proposal.id === action.id && c.state.status === "pending"
+              ? { ...c, state: action.state, words: action.words }
+              : c,
           ),
         })),
       };
     case "fail":
-      return { ...state, working: false, error: action.kind };
+      return { ...dropWaitingCards(state), working: false, error: action.kind };
   }
 }
 
@@ -123,6 +142,7 @@ export function reduce(state: Conversation, action: Action): Conversation {
 function outcome(state: CardState): string | null {
   switch (state.status) {
     case "pending":
+    case "dropped":
       return null;
     case "confirmed":
       return `Confirmed and saved. The API answered: ${JSON.stringify(state.result)}`;

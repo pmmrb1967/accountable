@@ -335,7 +335,8 @@ def test_a_lookup_shows_its_label_and_its_result_goes_to_the_model(
     assert kinds(events) == ["lookup", "answer", "done"]
     assert events[0]["label"] == f"Reading deal {deal_id}"
     [result] = tool_messages(standin.requests[1])
-    assert result["tool_call_id"] == "call_0_get_deal"
+    [call] = standin.requests[1].messages[-2]["tool_calls"]
+    assert result["tool_call_id"] == call["id"]
     assert json.loads(result["content"])["name"] == "Acme renewal"
     assert events[-1]["messages"][-1] == {
         "role": "assistant",
@@ -408,15 +409,39 @@ def test_each_allowed_change_comes_back_as_a_proposal(
     standin.script(calls(propose(method, path, body)), answer("Confirm it below."))
     events = ask(client, question("Do it"))
     assert kinds(events) == ["proposal", "answer", "done"]
-    assert events[0] == {
+    proposal = events[0]
+    assert proposal == {
         "type": "proposal",
-        "id": "call_0_propose_change",
+        "id": proposal["id"],
         "method": method,
         "path": path,
         "body": body,
     }
     [result] = tool_messages(standin.requests[1])
     assert result["content"] == tools.WAITING
+    assert result["tool_call_id"] == proposal["id"]
+
+
+def test_every_proposal_gets_its_own_id_whatever_the_model_sends(
+    copilot_app, client, standin
+):
+    """Some models reuse ids such as call_0 on every reply, or send none: each card
+    must still be settled on its own (R91)."""
+    move = propose("PATCH", "/api/deals/1", {"stage": "won"})
+    no_id = calls(move)
+    del no_id["tool_calls"][0]["id"]
+    standin.script(calls(move, move), answer("Confirm below."))
+    first = ask(client, question("Win it twice"))
+    standin.script(calls(move), no_id, answer("Confirm below."))
+    second = ask(client, *first[-1]["messages"], question("And again"))
+    ids = [e["id"] for e in first + second if e["type"] == "proposal"]
+    assert len(ids) == 4
+    assert len(set(ids)) == 4
+    assert all(isinstance(i, str) and i.startswith("call_") for i in ids)
+    kept = second[-1]["messages"]
+    asked = [c["id"] for m in kept for c in m.get("tool_calls") or []]
+    answered = [m["tool_call_id"] for m in kept if m["role"] == "tool"]
+    assert asked == answered == ids
 
 
 @pytest.mark.parametrize(

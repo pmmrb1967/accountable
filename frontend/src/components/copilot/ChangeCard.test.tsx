@@ -11,7 +11,7 @@ import { fail, fakeApi, stream } from "../../test/render";
 import { ChangeCard } from "./ChangeCard";
 import { CopilotProvider, useCopilot } from "./CopilotContext";
 import { CopilotPanel } from "./CopilotPanel";
-import type { CardState } from "./conversation";
+import type { Card } from "./conversation";
 
 const ORG = {
   ...AUTHORED,
@@ -81,19 +81,34 @@ const proposal = (
   id = "call_0",
 ): Proposal => ({ id, method, path, body });
 
-function Harness({ proposal }: { proposal: Proposal }) {
-  const [state, setState] = useState<CardState>({ status: "pending" });
-  return <ChangeCard card={{ proposal, state }} onSettle={setState} />;
+function Harness({
+  proposal,
+  waiting,
+}: {
+  proposal: Proposal;
+  waiting: boolean;
+}) {
+  const [card, setCard] = useState<Card>({
+    proposal,
+    state: { status: "pending" },
+  });
+  return (
+    <ChangeCard
+      card={card}
+      waiting={waiting}
+      onSettle={(state, words) => setCard({ proposal, state, words })}
+    />
+  );
 }
 
-function renderCard(p: Proposal) {
+function renderCard(p: Proposal, waiting = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <Harness proposal={p} />
+        <Harness proposal={p} waiting={waiting} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -279,6 +294,55 @@ describe("a change card", () => {
     expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
   });
 
+  it("keeps the words it was confirmed with when the record changes", async () => {
+    const user = userEvent.setup({ delay: null });
+    let deals = [DEAL];
+    const { calls } = fakeApi({
+      ...RECORDS,
+      "GET /deals": () => deals,
+      "PATCH /deals/3": () => {
+        deals = [{ ...DEAL, stage: "negotiation" }];
+        return deals[0];
+      },
+    });
+    renderCard(proposal("PATCH", "/api/deals/3", { stage: "negotiation" }));
+    await user.click(await screen.findByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText("Done")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(calls.filter((c) => c.path === "/deals")).toHaveLength(2),
+    );
+    const lines = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(lines).toEqual(["Stage: Proposal → Negotiation"]);
+  });
+
+  it("still says Done when the record is deleted afterwards", async () => {
+    const user = userEvent.setup({ delay: null });
+    let deals = [DEAL];
+    const { calls } = fakeApi({
+      ...RECORDS,
+      "GET /deals": () => deals,
+      "PATCH /deals/3": () => {
+        deals = [];
+        return { ...DEAL, stage: "won" };
+      },
+    });
+    renderCard(proposal("PATCH", "/api/deals/3", { stage: "won" }));
+    await user.click(await screen.findByRole("button", { name: "Confirm" }));
+    await waitFor(() =>
+      expect(calls.filter((c) => c.path === "/deals")).toHaveLength(2),
+    );
+    expect(screen.getByText("Done")).toBeInTheDocument();
+    expect(screen.queryByText(/Can't find/)).toBeNull();
+  });
+
+  it("can't be confirmed until the Copilot has finished the question", async () => {
+    fakeApi(RECORDS);
+    renderCard(proposal("PATCH", "/api/deals/3", { stage: "won" }), true);
+    expect(
+      await screen.findByRole("button", { name: "Confirm" }),
+    ).toBeDisabled();
+  });
+
   it("says when the record to change can't be found", async () => {
     fakeApi(RECORDS);
     renderCard(proposal("PATCH", "/api/deals/77", { stage: "won" }));
@@ -357,6 +421,27 @@ describe("cards in the panel", () => {
     await user.type(box, "Win Globex{Enter}");
     expect(await screen.findByText("Move deal Acme renewal")).toBeVisible();
     expect(await linesOfCard()).toEqual(["Stage: Proposal → Lost"]);
+  });
+
+  it("drops the cards of a question that fails, so none can be confirmed", async () => {
+    const user = userEvent.setup({ delay: null });
+    const { calls } = fakeApi({
+      ...RECORDS,
+      "GET /copilot": { ready: true, model: "m" },
+      "POST /copilot": stream(
+        { type: "proposal", ...MOVES[0] },
+        { type: "error", kind: "rate_limited" },
+      ),
+    });
+    renderPanel();
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    const box = await screen.findByRole("textbox", { name: "Ask the Copilot" });
+    await waitFor(() => expect(box).toBeEnabled());
+    await user.type(box, "Win it{Enter}");
+    expect(await screen.findByText(/this change was dropped/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
+    expect(box).toHaveValue("Win it");
+    expect(calls.filter((c) => c.method === "PATCH")).toEqual([]);
   });
 
   it("gives each change its own card, settled on its own, and tells the model (R91)", async () => {

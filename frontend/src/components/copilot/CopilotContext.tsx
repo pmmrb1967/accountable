@@ -13,6 +13,7 @@ import {
 import { ApiError, apiStream } from "../../api/client";
 import type { CopilotErrorKind, CopilotEvent } from "../../api/types";
 import { sessionRefused } from "../../auth/connection";
+import type { Description } from "./allowed";
 import {
   EMPTY,
   outgoing,
@@ -28,7 +29,7 @@ interface Copilot {
   setDraft(text: string): void;
   conversation: Conversation;
   ask(question: string): Promise<void>;
-  settle(id: string, state: CardState): void;
+  settle(id: string, state: CardState, words?: Description): void;
 }
 
 const CopilotContext = createContext<Copilot | null>(null);
@@ -78,7 +79,8 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   );
 
   const settle = useCallback(
-    (id: string, state: CardState) => dispatch({ type: "settle", id, state }),
+    (id: string, state: CardState, words?: Description) =>
+      dispatch({ type: "settle", id, state, words }),
     [],
   );
 

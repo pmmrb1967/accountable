@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
+from uuid import uuid4
 
 from accountable.copilot import tools
 from accountable.copilot.openrouter import CopilotError, OpenRouter
@@ -74,6 +75,7 @@ async def run(
             )
         except TimeoutError:
             raise CopilotError("failed") from None
+        _own_ids(reply.tool_calls)
         kept.append(reply.message)
         if not reply.tool_calls:
             yield {"type": "answer", "text": reply.text}
@@ -92,6 +94,15 @@ async def run(
                 }
             )
     raise CopilotError("too_many_steps")
+
+
+def _own_ids(tool_calls: list[Message]) -> None:
+    """Gives each tool call an id of our own, in the reply that is kept too. Some
+    models reuse ids such as call_0 on every reply, or send none, and the browser
+    settles each card by its id (R91)."""
+    for call in tool_calls:
+        if isinstance(call, dict):
+            call["id"] = f"call_{uuid4().hex}"
 
 
 def last_messages(messages: list[Message]) -> list[Message]:

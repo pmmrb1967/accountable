@@ -16,6 +16,7 @@ import {
   describe,
   matchProposal,
   recordLink,
+  type Description,
   type Matched,
   type Records,
   type Shown,
@@ -64,18 +65,29 @@ function Outcome({ state, link }: { state: CardState; link: string | null }) {
       return (
         <p className="change-outcome failed">Couldn't save: {state.detail}</p>
       );
+    case "dropped":
+      return (
+        <p className="change-outcome">
+          The Copilot stopped before it finished, so this change was dropped.
+          Ask again to get it back.
+        </p>
+      );
     default:
       return null;
   }
 }
 
-/** One proposed change, which is made only when the person confirms it (R91). */
+/** One proposed change, which is made only when the person confirms it (R91), and
+ * only once the Copilot has finished the question it belongs to. */
 export function ChangeCard({
   card,
   onSettle,
+  waiting = false,
 }: {
   card: Card;
-  onSettle: (state: CardState) => void;
+  onSettle: (state: CardState, words: Description) => void;
+  /** The Copilot is still working on the card's question. */
+  waiting?: boolean;
 }) {
   const { proposal, state } = card;
   const matched = matchProposal(proposal);
@@ -90,21 +102,29 @@ export function ChangeCard({
         <p className="change-note">The Copilot can't make this change.</p>
       </div>
     );
-  if (!records)
-    return (
-      <div className="change-card">
-        <p className="change-note">Checking…</p>
-      </div>
-    );
-  if (matched.method === "PATCH" && !currentRecord(matched, records))
-    return (
-      <div className="change-card">
-        <p className="change-note">
-          Can't find {matched.kind} {matched.id}, so there's nothing to change.
-        </p>
-      </div>
-    );
-  const { title, lines } = describe(proposal, matched, records);
+  // A settled card keeps the words it was settled with: the record has changed
+  // since, or may be gone.
+  let words = card.words;
+  if (!words) {
+    if (!records)
+      return (
+        <div className="change-card">
+          <p className="change-note">Checking…</p>
+        </div>
+      );
+    if (matched.method === "PATCH" && !currentRecord(matched, records))
+      return (
+        <div className="change-card">
+          <p className="change-note">
+            Can't find {matched.kind} {matched.id}, so there's nothing to
+            change.
+          </p>
+        </div>
+      );
+    words = describe(proposal, matched, records);
+  }
+  const { title, lines } = words;
+  const shown = words;
 
   const confirm = async () => {
     if (sent.current) return; // sent once, however many clicks
@@ -116,9 +136,9 @@ export function ChangeCard({
         apiPath(proposal),
         proposal.body,
       );
-      onSettle({ status: "confirmed", result });
+      onSettle({ status: "confirmed", result }, shown);
     } catch (error) {
-      onSettle({ status: "failed", detail: (error as Error).message });
+      onSettle({ status: "failed", detail: (error as Error).message }, shown);
     } finally {
       void queryClient.invalidateQueries();
     }
@@ -155,7 +175,7 @@ export function ChangeCard({
           <button
             type="button"
             className="btn btn-primary btn-small"
-            disabled={sending}
+            disabled={sending || waiting}
             onClick={() => void confirm()}
           >
             Confirm
@@ -164,7 +184,7 @@ export function ChangeCard({
             type="button"
             className="btn btn-secondary btn-small"
             disabled={sending}
-            onClick={() => onSettle({ status: "cancelled" })}
+            onClick={() => onSettle({ status: "cancelled" }, shown)}
           >
             Cancel
           </button>

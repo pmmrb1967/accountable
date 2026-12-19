@@ -62,7 +62,8 @@ function TurnView({ turn, working }: { turn: Turn; working: boolean }) {
         <ChangeCard
           key={card.proposal.id}
           card={card}
-          onSettle={(state) => settle(card.proposal.id, state)}
+          waiting={working}
+          onSettle={(state, words) => settle(card.proposal.id, state, words)}
         />
       ))}
     </div>
